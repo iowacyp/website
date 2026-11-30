@@ -78,23 +78,17 @@ permalink: /stories/index.html
 
 <section id="event-stories" class="bg-slate-900 py-12 text-white md:py-16" data-reveal>
   <div class="container space-y-10">
-    <h2 class="text-2xl font-semibold text-white md:text-3xl">More recent stories</h2>
-    <div class="max-w-[54rem]" data-story-carousel>
-      <div class="grid auto-cols-[100%] grid-flow-col snap-x snap-mandatory gap-5 overflow-x-auto pb-4 motion-safe:scroll-smooth md:auto-cols-[calc(50%-0.625rem)]" data-story-track>
-        {% set isLatest = true %}
+    <section class="space-y-5 rounded-3xl border border-secondary/40 bg-white/10 p-4 sm:p-6" aria-labelledby="recent-story-highlights">
+      <h2 id="recent-story-highlights" class="text-2xl font-semibold text-white md:text-3xl">Recent Story Highlights</h2>
+      <div class="grid gap-5 md:grid-cols-3">
         {% for story in browseStories.slice(0, 3) %}
           {% include "partials/story-card.njk" %}
         {% endfor %}
       </div>
-      <div class="mt-2 flex justify-end gap-2">
-        <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full bg-white text-primary shadow-lg ring-1 ring-primary/20 transition hover:bg-primary hover:text-white focus-visible:ring-2 focus-visible:ring-secondary disabled:cursor-not-allowed disabled:opacity-40" data-story-prev aria-label="Previous story"><span aria-hidden="true">&larr;</span></button>
-        <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full bg-white text-primary shadow-lg ring-1 ring-primary/20 transition hover:bg-primary hover:text-white focus-visible:ring-2 focus-visible:ring-secondary disabled:cursor-not-allowed disabled:opacity-40" data-story-next aria-label="Next story"><span aria-hidden="true">&rarr;</span></button>
-      </div>
-    </div>
+    </section>
     <div class="space-y-5">
       <h2 class="text-2xl font-semibold text-white md:text-3xl">More stories</h2>
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-        {% set isLatest = false %}
         {% for story in browseStories.slice(3) %}
           {% include "partials/story-card.njk" %}
         {% endfor %}
@@ -115,7 +109,7 @@ permalink: /stories/index.html
         <div class="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth lg:gap-6" data-story-track>
           <article class="flex w-[230px] flex-shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/5 shadow-lg transition lg:mx-auto lg:w-full lg:max-w-[340px] xl:w-[420px] xl:max-w-[420px]" data-story-slide data-published="2026-07-13">
             <figure class="relative aspect-[4/5] overflow-hidden rounded-t-[1.75rem]">
-              <img src="/assets/img/stories/charlee-national-2.jpeg" alt="Charlee Cromwell at the Pentagon briefing podium in Washington, D.C." class="h-full w-full object-cover object-center" {{ imageAttrs('/assets/img/stories/charlee-national-2.jpeg') | safe }} loading="lazy" decoding="async">
+              <img src="/assets/img/stories/charlee-national-2.jpeg" alt="Charlee at the Pentagon briefing podium in Washington, D.C." class="h-full w-full object-cover object-center" {{ imageAttrs('/assets/img/stories/charlee-national-2.jpeg') | safe }} loading="lazy" decoding="async">
               <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/95 via-slate-900/40 to-transparent p-3">
                 <p class="text-[0.55rem] font-semibold uppercase tracking-[0.3em] text-secondary">National youth advocacy</p>
                 <p class="mt-1 text-xs font-medium text-white/90">An Iowa teen carries the voices of National Guard youth into national conversations.</p>
@@ -199,7 +193,7 @@ permalink: /stories/index.html
           </article>
           <article class="flex w-[230px] flex-shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/5 shadow-lg transition lg:mx-auto lg:w-full lg:max-w-[340px] xl:w-[420px] xl:max-w-[420px]" data-story-slide data-published="2026-04-01">
             <figure class="relative aspect-[4/5] overflow-hidden rounded-t-[1.75rem]">
-              <img src="/content/Media/Proc.jpg" alt="Governor Reynolds signing the Month of the Military Child proclamation at the Iowa State Capitol" class="h-full w-full object-cover" style="object-position: center 26%;" {{ imageAttrs('/content/Media/Proc.jpg') }} loading="lazy" decoding="async">
+              <img src="/content/Media/Proc.jpg" alt="The governor signing the Month of the Military Child proclamation at the Iowa State Capitol" class="h-full w-full object-cover" style="object-position: center 26%;" {{ imageAttrs('/content/Media/Proc.jpg') }} loading="lazy" decoding="async">
               <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/95 via-slate-900/40 to-transparent p-3">
                 <p class="text-[0.55rem] font-semibold uppercase tracking-[0.3em] text-secondary">Capitol moment</p>
                 <p class="mt-1 text-xs font-medium text-white/90">Military families and youth stood with the Governor as April was officially proclaimed.</p>
@@ -208,7 +202,7 @@ permalink: /stories/index.html
             <div class="flex flex-1 flex-col space-y-3 p-4 text-left">
               <span class="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.28em] text-white/80">Month of the Military Child</span>
               <p class="text-[0.55rem] uppercase tracking-[0.28em] text-white/60">Published April 1, 2026</p>
-              <h3 class="sr-only">Governor Reynolds Proclaims April as Month of the Military Child at Iowa Capitol</h3>
+              <h3 class="sr-only">The Governor Proclaims April as Month of the Military Child at Iowa Capitol</h3>
               <blockquote class="border-l-4 border-secondary/80 pl-3 text-sm leading-relaxed text-white/85">"The proclamation brought families together in the Capitol and set the tone for a month of recognition across Iowa."</blockquote>
               <p class="text-xs text-white/75 leading-relaxed">More than 35 family members, including 2 State Teen Panel members, joined the ceremony as classroom kits and five statewide events extended the celebration through April.</p>
               <div class="pt-1">
@@ -220,7 +214,7 @@ permalink: /stories/index.html
           </article>
           <article class="flex w-[230px] flex-shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/5 shadow-lg transition lg:mx-auto lg:w-full lg:max-w-[340px] xl:w-[420px] xl:max-w-[420px]" data-story-slide data-published="2026-01-28">
             <figure class="relative aspect-[4/5] overflow-hidden rounded-t-[1.75rem]">
-              <img src="/content/Media/charlee.jpg" alt="Charlee Cromwell volunteering at a food packaging line" class="h-full w-full object-cover object-[center_20%]" {{ imageAttrs('/content/Media/charlee.jpg') }} loading="lazy" decoding="async">
+              <img src="/content/Media/charlee.jpg" alt="Charlee volunteering at a food packaging line" class="h-full w-full object-cover object-[center_20%]" {{ imageAttrs('/content/Media/charlee.jpg') }} loading="lazy" decoding="async">
               <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/95 via-slate-900/40 to-transparent p-3">
                 <p class="text-[0.55rem] font-semibold uppercase tracking-[0.3em] text-secondary">Leadership spotlight</p>
                 <p class="mt-1 text-xs font-medium text-white/90">Perry teen steps into Iowa's Guard Teen Panel leadership for Region 7.</p>
@@ -231,7 +225,7 @@ permalink: /stories/index.html
               <p class="text-[0.55rem] uppercase tracking-[0.28em] text-white/60">Published January 28, 2026</p>
               <h3 class="sr-only">Iowa teen steps into statewide leadership role as GTP representative</h3>
               <blockquote class="border-l-4 border-secondary/80 pl-3 text-sm leading-relaxed text-white/85">&ldquo;That experience helped me realize I wanted to use my voice to support other military teens across our region.&rdquo;</blockquote>
-              <p class="text-xs text-white/75 leading-relaxed">Charlee Cromwell was selected as Iowa's GTP Representative, advocating for Guard youth across Region 7.</p>
+              <p class="text-xs text-white/75 leading-relaxed">Charlee was selected as Iowa's GTP Representative, advocating for Guard youth across Region 7.</p>
               <div class="pt-1">
                 <button type="button" class="btn-secondary inline-flex items-center gap-2 text-xs" data-modal-open="event-story-gtp-representative">
                   <span>Read full story</span>
@@ -283,7 +277,7 @@ permalink: /stories/index.html
           </article>
           <article class="flex w-[230px] flex-shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/5 shadow-lg transition lg:mx-auto lg:w-full lg:max-w-[340px] xl:w-[420px] xl:max-w-[420px]" data-story-slide data-published="2023-04-29">
             <figure class="relative aspect-[4/5] overflow-hidden rounded-t-[1.75rem]">
-              <img src="/content/Media/size0-full.jpg" alt="Klaryssa Klair Dunwoody volunteering with the State Teen Panel" class="h-full w-full object-cover object-[center_30%]" loading="lazy" decoding="async">
+              <img src="/content/Media/size0-full.jpg" alt="Klair volunteering with the State Teen Panel" class="h-full w-full object-cover object-[center_30%]" loading="lazy" decoding="async">
               <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/95 via-slate-900/40 to-transparent p-3">
                 <p class="text-[0.55rem] font-semibold uppercase tracking-[0.3em] text-secondary">Youth spotlight</p>
                 <p class="mt-1 text-xs font-medium text-white/90">Altoona teen honored for service to Iowa Guard families.</p>
@@ -292,7 +286,7 @@ permalink: /stories/index.html
             <div class="flex flex-1 flex-col space-y-3 p-4 text-left">
               <span class="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.28em] text-white/80">Leadership</span>
               <p class="text-[0.55rem] uppercase tracking-[0.28em] text-white/60">Published April 29, 2023</p>
-              <h3 class="sr-only">Youth Spotlight: Klaryssa Klair Dunwoody</h3>
+              <h3 class="sr-only">Youth Spotlight: Klair</h3>
               <blockquote class="border-l-4 border-secondary/80 pl-3 text-sm leading-relaxed text-white/85">&ldquo;Service became her way of shaping the Guard family experience for other kids and it shows.&rdquo;</blockquote>
               <p class="text-xs text-white/75 leading-relaxed">Klair's leadership with the State Teen Panel and deployment events earned her the 2023 Iowa Army National Guard Youth Volunteer Award.</p>
               <div class="pt-1">
@@ -380,7 +374,7 @@ permalink: /stories/index.html
       <div class="flex-1 overflow-y-auto px-6 sm:px-10 py-8 space-y-10">
         <header class="max-w-4xl space-y-3">
           <div class="space-y-1">
-            <p class="text-xs font-semibold uppercase tracking-[0.3em] text-primary/70">Charlee Cromwell | Guard Teen Panel</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.3em] text-primary/70">Charlee | Guard Teen Panel</p>
             <h3 id="event-story-charlee-national-advocacy-title" class="text-3xl sm:text-4xl font-semibold leading-tight text-slate-900">A Voice Bigger Than One State</h3>
           </div>
           <p class="text-[0.65rem] uppercase tracking-[0.28em] text-slate-500">Published July 13, 2026</p>
@@ -518,7 +512,7 @@ permalink: /stories/index.html
           Your browser does not support the video tag.
         </video>
       </div>
-      <p class="text-slate-700 text-sm leading-relaxed">Watch Iowa CYP Program Director Chris Cox talk with local news about the camp and the people who made it possible.</p>
+      <p class="text-slate-700 text-sm leading-relaxed">Watch Iowa CYP Program Director Chris talk with local news about the camp and the people who made it possible.</p>
     </article>
   </div>
 </section>
@@ -550,7 +544,7 @@ permalink: /stories/index.html
         <div class="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <div class="space-y-6 text-slate-700 leading-relaxed">
             <p>Iowa officially launched its Purple Star School Program on April 23, 2026, marking a major milestone in how the state supports military-connected students and their families.</p>
-            <p>This effort did not appear overnight. It was built through collaboration, persistence, and a shared belief that military kids deserve consistent support no matter where life takes them. Leaders across education and military communities worked together to bring the vision to life, including Chris Cox, a member of the Military Interstate Children's Compact Commission, who helped advocate for the legislation that made the program possible.</p>
+            <p>This effort did not appear overnight. It was built through collaboration, persistence, and a shared belief that military kids deserve consistent support no matter where life takes them. Leaders across education and military communities worked together to bring the vision to life, including Chris, a member of the Military Interstate Children's Compact Commission, who helped advocate for the legislation that made the program possible.</p>
             <p>In 2025, Senate File 275 was signed into law with unanimous bipartisan support, laying the foundation for Iowa's Purple Star designation. With implementation underway, Iowa became the 44th state to adopt the nationally recognized program.</p>
             <p>The official inauguration took place at the Iowa State Capitol during the Month of the Military Child. Seven school districts, representing 17 schools, were recognized as Iowa's first Purple Star Schools. Each demonstrated a strong commitment to supporting military-connected students through practical systems, visible resources, and ongoing staff readiness.</p>
             <p>At the ceremony, state and military leaders came together to recognize the impact of the initiative and the schools leading the way. The message was clear: when schools understand and support military families, students are better positioned to thrive.</p>
@@ -600,7 +594,7 @@ permalink: /stories/index.html
     </button>
     <div class="flex h-full flex-col">
       <figure class="relative h-64 sm:h-80 w-full overflow-hidden bg-slate-100 flex items-center justify-center">
-        <img src="/content/Media/Proc.jpg" alt="Governor Reynolds signing the Month of the Military Child proclamation at the Iowa State Capitol" class="h-full w-full object-contain" loading="lazy" decoding="async">
+        <img src="/content/Media/Proc.jpg" alt="The governor signing the Month of the Military Child proclamation at the Iowa State Capitol" class="h-full w-full object-contain" loading="lazy" decoding="async">
         <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent px-4 sm:px-6 py-3">
           <span class="inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-[0.55rem] font-semibold uppercase tracking-[0.3em] text-primary shadow">Capitol moment</span>
         </figcaption>
@@ -609,7 +603,7 @@ permalink: /stories/index.html
         <header class="space-y-3">
           <div class="space-y-1">
             <p class="text-xs font-semibold uppercase tracking-[0.3em] text-primary/70">Month of the Military Child recognition</p>
-            <h3 id="event-story-capitol-proclamation-title" class="text-2xl font-semibold text-slate-900">Governor Reynolds Proclaims April as Month of the Military Child at Iowa Capitol</h3>
+            <h3 id="event-story-capitol-proclamation-title" class="text-2xl font-semibold text-slate-900">The Governor Proclaims April as Month of the Military Child at Iowa Capitol</h3>
           </div>
           <div class="space-y-1">
             <p class="text-sm font-semibold text-primary">Des Moines, Iowa | April 1, 2026</p>
@@ -618,7 +612,7 @@ permalink: /stories/index.html
         </header>
         <div class="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <div class="space-y-6 text-slate-700 leading-relaxed">
-            <p>Military-connected youth and families gathered at the Iowa Capitol as Governor Reynolds officially proclaimed April the Month of the Military Child across the state. The moment honored the resilience, service, and sacrifice of Iowa's military children while giving families a public reminder that their experiences matter.</p>
+            <p>Military-connected youth and families gathered at the Iowa Capitol as the governor officially proclaimed April the Month of the Military Child across the state. The moment honored the resilience, service, and sacrifice of Iowa's military children while giving families a public reminder that their experiences matter.</p>
             <p>The proclamation helped launch a month of statewide visibility efforts, classroom kit outreach, and community celebrations coordinated through Iowa CYP and partner organizations. It also gave youth the chance to stand visibly beside state leadership as their stories were recognized.</p>
             <p>For Guard families, the value of the day was not only symbolic. It signaled that their children are seen not just within military circles, but across schools, communities, and state government.</p>
             <p>Moments like this help turn awareness into support by connecting families, educators, and community leaders around the real experiences of military youth.</p>
@@ -768,7 +762,7 @@ permalink: /stories/index.html
     </button>
     <div class="flex h-full flex-col">
       <figure class="relative h-64 sm:h-80 w-full overflow-hidden bg-slate-100 flex items-center justify-center">
-        <img src="/content/Media/size0-full.jpg" alt="Klaryssa Klair Dunwoody volunteering with the State Teen Panel" class="h-full w-full object-contain object-[center_20%]" loading="lazy" decoding="async">
+        <img src="/content/Media/size0-full.jpg" alt="Klair volunteering with the State Teen Panel" class="h-full w-full object-contain object-[center_20%]" loading="lazy" decoding="async">
         <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent px-4 sm:px-6 py-3">
           <span class="inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-[0.55rem] font-semibold uppercase tracking-[0.3em] text-primary shadow">Youth spotlight</span>
         </figcaption>
@@ -786,7 +780,7 @@ permalink: /stories/index.html
         </header>
         <div class="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <div class="space-y-6 text-slate-700 leading-relaxed">
-            <p>Life as a military child comes with challenges that are often unseen. For Klaryssa Klair Dunwoody, those challenges became an invitation to lead. The Altoona teen and daughter of Iowa Army National Guard Capt. Josh Dunwoody was awarded the 2023 Iowa Army National Guard Youth Volunteer Award for her dedication to Guard Soldiers and families.</p>
+            <p>Life as a military child comes with challenges that are often unseen. For Klair, those challenges became an invitation to lead. The Altoona teen and daughter of Iowa Army National Guard Capt. Josh was awarded the 2023 Iowa Army National Guard Youth Volunteer Award for her dedication to Guard Soldiers and families.</p>
             <p>Klair found her place through the State Teen Panel, where youth leaders help plan and support family events across the state. Her service grew into a reliable presence for younger kids and parents navigating the Guard lifestyle.</p>
             <p>Recognition like this matters because it shows military-connected youth that their leadership is not secondary to the mission. It is part of it. When teens like Klair step forward, they strengthen the Guard community from the inside out.</p>
             <p>The Iowa National Guard Child and Youth Program continues to create opportunities like the State Teen Panel so military youth can connect, lead, and serve.</p>
@@ -821,7 +815,7 @@ permalink: /stories/index.html
     </button>
     <div class="flex h-full flex-col">
       <figure class="relative h-64 sm:h-80 w-full overflow-hidden bg-slate-100 flex items-center justify-center">
-        <img src="/content/Media/charlee.jpg" alt="Charlee Cromwell volunteering at a food packaging line" class="h-full w-full object-contain" loading="lazy" decoding="async">
+        <img src="/content/Media/charlee.jpg" alt="Charlee volunteering at a food packaging line" class="h-full w-full object-contain" loading="lazy" decoding="async">
         <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent px-4 sm:px-6 py-3">
           <span class="inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-[0.55rem] font-semibold uppercase tracking-[0.3em] text-primary shadow">Leadership spotlight</span>
         </figcaption>
@@ -839,7 +833,7 @@ permalink: /stories/index.html
         </header>
         <div class="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <div class="space-y-6 text-slate-700 leading-relaxed">
-            <p>For many military teens, leadership begins quietly by showing up, listening, and choosing to serve. For Charlee Cromwell, that steady commitment led to a statewide role supporting Guard youth across Iowa and Region 7.</p>
+            <p>For many military teens, leadership begins quietly by showing up, listening, and choosing to serve. For Charlee, that steady commitment led to a statewide role supporting Guard youth across Iowa and Region 7.</p>
             <p>As Iowa's Guard Teen Panel representative, Charlee helps carry youth perspective into planning, outreach, and leadership conversations that shape programs for military-connected teens. That role matters because it gives Guard youth an actual voice in the work, not just a seat in the audience.</p>
             <p>Charlee's path also reflects the strength of the State Teen Panel pipeline. Leadership within Iowa CYP is not abstract. It starts with service, responsibility, and trust earned over time.</p>
             <p>When military-connected teens see peers step into visible leadership roles, it changes what feels possible for them too.</p>

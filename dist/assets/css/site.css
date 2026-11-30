@@ -627,6 +627,12 @@ video {
 .isolate {
   isolation: isolate;
 }
+.-z-10 {
+  z-index: -10;
+}
+.-z-20 {
+  z-index: -20;
+}
 .z-10 {
   z-index: 10;
 }
@@ -870,6 +876,12 @@ video {
 .min-h-\[23rem\] {
   min-height: 23rem;
 }
+.min-h-\[24rem\] {
+  min-height: 24rem;
+}
+.min-h-\[30rem\] {
+  min-height: 30rem;
+}
 .min-h-\[48vh\] {
   min-height: 48vh;
 }
@@ -1097,6 +1109,9 @@ video {
 }
 .grid-flow-col {
   grid-auto-flow: column;
+}
+.auto-rows-fr {
+  grid-auto-rows: minmax(0, 1fr);
 }
 .grid-cols-2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1569,6 +1584,9 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(2 6 23 / var(--tw-bg-opacity, 1));
 }
+.bg-slate-950\/35 {
+  background-color: rgb(2 6 23 / 0.35);
+}
 .bg-slate-950\/45 {
   background-color: rgb(2 6 23 / 0.45);
 }
@@ -1652,6 +1670,11 @@ video {
 .bg-gradient-to-t {
   background-image: linear-gradient(to top, var(--tw-gradient-stops));
 }
+.from-black\/30 {
+  --tw-gradient-from: rgb(0 0 0 / 0.3) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
 .from-slate-900\/90 {
   --tw-gradient-from: rgb(15 23 42 / 0.9) var(--tw-gradient-from-position);
   --tw-gradient-to: rgb(15 23 42 / 0) var(--tw-gradient-to-position);
@@ -1674,6 +1697,11 @@ video {
 }
 .from-slate-950\/60 {
   --tw-gradient-from: rgb(2 6 23 / 0.6) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(2 6 23 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+.from-slate-950\/80 {
+  --tw-gradient-from: rgb(2 6 23 / 0.8) var(--tw-gradient-from-position);
   --tw-gradient-to: rgb(2 6 23 / 0) var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
 }
@@ -1749,9 +1777,17 @@ video {
   -o-object-position: 65% 46%;
      object-position: 65% 46%;
 }
+.object-\[center_15\%\] {
+  -o-object-position: center 15%;
+     object-position: center 15%;
+}
 .object-\[center_20\%\] {
   -o-object-position: center 20%;
      object-position: center 20%;
+}
+.object-\[center_25\%\] {
+  -o-object-position: center 25%;
+     object-position: center 25%;
 }
 .object-\[center_28\%\] {
   -o-object-position: center 28%;
@@ -1768,6 +1804,10 @@ video {
 .object-\[center_55\%\] {
   -o-object-position: center 55%;
      object-position: center 55%;
+}
+.object-\[center_70\%\] {
+  -o-object-position: center 70%;
+     object-position: center 70%;
 }
 .object-center {
   -o-object-position: center;
@@ -2514,9 +2554,6 @@ video {
 }
 .\[text-shadow\:0_3px_18px_rgba\(0\2c 0\2c 0\2c 0\.95\)\] {
   text-shadow: 0 3px 18px rgba(0,0,0,0.95);
-}
-.\[transform\:scaleX\(-1\)\] {
-  transform: scaleX(-1);
 }
 
 :root {
@@ -4431,6 +4468,7 @@ footer a:hover {
 
 /* Parallax helper */
 .parallax { background-attachment: fixed; background-size: cover; background-position: center; }
+
 .section {
   padding-top: 4rem;
   padding-bottom: 4rem;
@@ -5455,6 +5493,10 @@ footer a:hover {
     min-height: 21rem;
   }
 
+  .md\:min-h-\[28rem\] {
+    min-height: 28rem;
+  }
+
   .md\:min-h-\[60vh\] {
     min-height: 60vh;
   }
@@ -5511,6 +5553,10 @@ footer a:hover {
     align-items: center;
   }
 
+  .md\:justify-end {
+    justify-content: flex-end;
+  }
+
   .md\:justify-between {
     justify-content: space-between;
   }
@@ -5553,8 +5599,35 @@ footer a:hover {
     align-self: auto;
   }
 
+  .md\:bg-gradient-to-l {
+    background-image: linear-gradient(to left, var(--tw-gradient-stops));
+  }
+
+  .md\:bg-gradient-to-r {
+    background-image: linear-gradient(to right, var(--tw-gradient-stops));
+  }
+
+  .md\:from-slate-950\/80 {
+    --tw-gradient-from: rgb(2 6 23 / 0.8) var(--tw-gradient-from-position);
+    --tw-gradient-to: rgb(2 6 23 / 0) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+  }
+
+  .md\:via-slate-950\/45 {
+    --tw-gradient-to: rgb(2 6 23 / 0)  var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-from), rgb(2 6 23 / 0.45) var(--tw-gradient-via-position), var(--tw-gradient-to);
+  }
+
+  .md\:to-transparent {
+    --tw-gradient-to: transparent var(--tw-gradient-to-position);
+  }
+
   .md\:p-10 {
     padding: 2.5rem;
+  }
+
+  .md\:p-12 {
+    padding: 3rem;
   }
 
   .md\:p-8 {
@@ -5684,6 +5757,14 @@ footer a:hover {
     max-width: 340px;
   }
 
+  .lg\:max-w-none {
+    max-width: none;
+  }
+
+  .lg\:auto-cols-\[calc\(\(100\%-2\.5rem\)\/3\)\] {
+    grid-auto-columns: calc((100% - 2.5rem) / 3);
+  }
+
   .lg\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -5764,6 +5845,10 @@ footer a:hover {
     gap: 1.5rem;
   }
 
+  .lg\:overflow-x-visible {
+    overflow-x: visible;
+  }
+
   .lg\:p-10 {
     padding: 2.5rem;
   }
@@ -5790,6 +5875,10 @@ footer a:hover {
   .lg\:py-16 {
     padding-top: 4rem;
     padding-bottom: 4rem;
+  }
+
+  .lg\:pb-0 {
+    padding-bottom: 0px;
   }
 
   .lg\:text-5xl {
