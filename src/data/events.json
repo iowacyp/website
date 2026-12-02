@@ -40,23 +40,6 @@
       "showOnWebsite": true
     },
     {
-      "adminId": "da077f60-2d98-4f3d-942b-14f17130c0fd",
-      "title": "Military Family Ball",
-      "date": "2027-04-24",
-      "endDate": "2027-04-24",
-      "displayDate": "April 24, 2027",
-      "location": "Camp Dodge - Pool Pavilion",
-      "ctaLabel": "Register",
-      "ctaUrl": "/register/da077f60-2d98-4f3d-942b-14f17130c0fd",
-      "notes": "Dress up and celebrate military-connected youth with an evening of crafts, dancing, dinner, and time together. Families can enjoy a special night out, meet others who understand military life, and create a shared memory on the dance floor.",
-      "image": "",
-      "featured": false,
-      "full": false,
-      "registrationCode": "",
-      "ageRange": "",
-      "showOnWebsite": true
-    },
-    {
       "adminId": "d96271f7-d8f1-4ad4-bc4a-df337cfc53be",
       "title": "Summer Camp",
       "date": "2027-07-18",
@@ -161,6 +144,24 @@
       "ageRange": "",
       "showOnWebsite": true,
       "time": "12:00 PM - 1:30 PM"
+    },
+    {
+      "adminId": "da077f60-2d98-4f3d-942b-14f17130c0fd",
+      "title": "Military Family Ball",
+      "date": "2027-04-17",
+      "endDate": "2027-04-17",
+      "displayDate": "April 17, 2027",
+      "location": "Camp Dodge - Pool Pavilion",
+      "ctaLabel": "Register",
+      "ctaUrl": "/register/da077f60-2d98-4f3d-942b-14f17130c0fd",
+      "notes": "",
+      "image": "",
+      "featured": false,
+      "full": false,
+      "registrationCode": "",
+      "ageRange": "",
+      "showOnWebsite": true,
+      "time": ""
     }
   ],
   "lastYearEvents": [
