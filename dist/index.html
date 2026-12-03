@@ -15,7 +15,27 @@
   <meta name="description" content="Free events, camps, resources, and support for Iowa National Guard children, teens, and families. Find programs and connect with other Guard families.">
   
   <link rel="canonical" href="https://www.iowacyp.com/">
-  <link rel="stylesheet" href="/assets/css/site.css?v=20260818-fall-festival">
+  
+  <script>
+    (() => {
+      const start = Date.parse('2026-12-03T00:00:00-06:00');
+      const end = Date.parse('2027-01-02T00:00:00-06:00');
+      let timer;
+      function updateHolidayTheme() {
+        clearTimeout(timer);
+        const now = Date.now();
+        document.documentElement.classList.toggle('holiday-home', now >= start && now < end);
+        if (now >= start && now < end) {
+          timer = setTimeout(updateHolidayTheme, Math.min(end - now, 86400000));
+        }
+      }
+      updateHolidayTheme();
+      window.addEventListener('pageshow', updateHolidayTheme);
+      document.addEventListener('visibilitychange', updateHolidayTheme);
+    })();
+  </script>
+  
+  <link rel="stylesheet" href="/assets/css/site.css?v=20261203-holiday-home">
   <link rel="icon" href="/assets/pwa/icon-192.png" type="image/png">
   <meta property="og:title" content="Iowa National Guard Child &amp; Youth Program | Family Support">
   <meta property="og:description" content="Free events, camps, resources, and support for Iowa National Guard children, teens, and families. Find programs and connect with other Guard families.">
@@ -83,12 +103,15 @@
 <header class="nav sticky top-0 z-50 border-b border-white/10 bg-primary shadow-md">
   
     
-      <div class="border-b border-amber-200/50 bg-gradient-to-r from-red-950 via-red-800 to-red-950 text-white" data-header-event-end="2026-12-12">
+      <div class="santa-banner border-b border-amber-200/50 bg-gradient-to-r from-red-950 via-red-800 to-red-950 text-white" data-header-event-end="2026-12-12">
         <a class="group mx-auto flex w-fit flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2.5 text-center text-sm focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber-200" href="/register/ae600c2b-e49a-4578-8703-ddac2291d079">
           <span class="text-lg leading-none" aria-hidden="true">🎅 🍪</span>
           <span class="font-bold">Cookies with Santa</span>
           <time class="text-amber-100" datetime="2026-12-12">December 12, 2026</time>
-          <span class="rounded-full bg-amber-100 px-3 py-0.5 font-bold text-red-950 group-hover:bg-white">Register <span aria-hidden="true">→</span></span>
+          
+            <span class="text-amber-100">Camp Dodge</span>
+          
+          <span class="rounded-full bg-amber-100 px-3 py-0.5 font-bold text-red-950 group-hover:bg-white">Register for Cookies with Santa <span aria-hidden="true">→</span></span>
         </a>
       </div>
     
@@ -1285,7 +1308,7 @@
         <source src="/content/Media/website-recap.mp4" type="video/mp4">
       </video>
     </div>
-    <div class="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-[#112d49]/75 to-slate-950/85"></div>
+    <div class="home-hero-overlay absolute inset-0 bg-gradient-to-b from-slate-950/60 via-[#112d49]/75 to-slate-950/85"></div>
     <div class="container relative min-h-[90vh] flex items-center justify-center text-center">
       <div class="max-w-3xl text-white space-y-6 drop-shadow-[0_6px_24px_rgba(0,0,0,0.55)]" data-reveal>
         <h1 class="text-3xl sm:text-4xl lg:text-5xl font-semibold uppercase tracking-[0.1em] text-white">

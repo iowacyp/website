@@ -43,6 +43,40 @@ body > footer {
   background-image: linear-gradient(135deg, transparent, #153653);
 }
 
+.holiday-home header.nav,
+.holiday-home body > footer {
+  background: linear-gradient(110deg, #142d24, #214d3a);
+}
+
+.holiday-home .home-hero-overlay {
+  background: linear-gradient(180deg, rgb(18 38 29 / 65%), rgb(25 61 44 / 78%) 55%, rgb(37 15 19 / 90%));
+}
+
+.holiday-home .hero-cta {
+  background-color: #f9dc9d;
+  color: #471b23;
+  box-shadow: 0 3px 12px rgb(249 220 157 / 30%);
+}
+
+.holiday-home .hero-cta:hover {
+  background-color: #ffedc4;
+}
+
+.holiday-home #main > section:is(.bg-white, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
+}
+
+.santa-banner::before {
+  content: "";
+  display: block;
+  height: 8px;
+  background:
+    radial-gradient(ellipse 3px 3.5px at 8px 4px, #ffe2a0 80%, transparent) 0 0 / 56px 8px repeat-x,
+    radial-gradient(ellipse 3px 3.5px at 8px 4px, #9ad7b2 80%, transparent) 18px 0 / 56px 8px repeat-x,
+    radial-gradient(ellipse 3px 3.5px at 8px 4px, #ff9ca9 80%, transparent) 36px 0 / 56px 8px repeat-x,
+    linear-gradient(#e8c585, #e8c585) top / 100% 1px no-repeat;
+}
+
 .nav-link {
   @apply text-white/90 text-xs font-semibold uppercase tracking-[0.15em] transition-colors duration-150;
   @apply underline decoration-transparent decoration-2 underline-offset-[6px];

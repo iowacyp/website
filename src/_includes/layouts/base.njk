@@ -17,7 +17,27 @@
   <meta name="robots" content="{{ robots }}">
   {%- endif %}
   <link rel="canonical" href="{{ site.domain }}{{ page.url }}">
-  <link rel="stylesheet" href="/assets/css/site.css?v=20260818-fall-festival">
+  {% if page.url == '/' %}
+  <script>
+    (() => {
+      const start = Date.parse('2026-12-03T00:00:00-06:00');
+      const end = Date.parse('2027-01-02T00:00:00-06:00');
+      let timer;
+      function updateHolidayTheme() {
+        clearTimeout(timer);
+        const now = Date.now();
+        document.documentElement.classList.toggle('holiday-home', now >= start && now < end);
+        if (now >= start && now < end) {
+          timer = setTimeout(updateHolidayTheme, Math.min(end - now, 86400000));
+        }
+      }
+      updateHolidayTheme();
+      window.addEventListener('pageshow', updateHolidayTheme);
+      document.addEventListener('visibilitychange', updateHolidayTheme);
+    })();
+  </script>
+  {% endif %}
+  <link rel="stylesheet" href="/assets/css/site.css?v=20261203-holiday-home">
   <link rel="icon" href="/assets/pwa/icon-192.png" type="image/png">
   <meta property="og:title" content="{{ title or site.shortName }}">
   <meta property="og:description" content="{{ description or site.tagline }}">

@@ -2636,6 +2636,40 @@ body > footer {
   background-image: linear-gradient(135deg, transparent, #153653);
 }
 
+.holiday-home header.nav,
+.holiday-home body > footer {
+  background: linear-gradient(110deg, #142d24, #214d3a);
+}
+
+.holiday-home .home-hero-overlay {
+  background: linear-gradient(180deg, rgb(18 38 29 / 65%), rgb(25 61 44 / 78%) 55%, rgb(37 15 19 / 90%));
+}
+
+.holiday-home .hero-cta {
+  background-color: #f9dc9d;
+  color: #471b23;
+  box-shadow: 0 3px 12px rgb(249 220 157 / 30%);
+}
+
+.holiday-home .hero-cta:hover {
+  background-color: #ffedc4;
+}
+
+.holiday-home #main > section:is(.bg-white, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
+}
+
+.santa-banner::before {
+  content: "";
+  display: block;
+  height: 8px;
+  background:
+    radial-gradient(ellipse 3px 3.5px at 8px 4px, #ffe2a0 80%, transparent) 0 0 / 56px 8px repeat-x,
+    radial-gradient(ellipse 3px 3.5px at 8px 4px, #9ad7b2 80%, transparent) 18px 0 / 56px 8px repeat-x,
+    radial-gradient(ellipse 3px 3.5px at 8px 4px, #ff9ca9 80%, transparent) 36px 0 / 56px 8px repeat-x,
+    linear-gradient(#e8c585, #e8c585) top / 100% 1px no-repeat;
+}
+
 .nav-link {
   font-size: 0.75rem;
   line-height: 1rem;
@@ -2715,6 +2749,11 @@ footer a:hover {
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
+.holiday-home #main > section:is(.card-link:hover, [aria-labelledby="event-types-heading"]),.holiday-home #main > section:is(
+.card-link:focus-within, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
+}
+
 .card-link h3 a {
   --tw-text-opacity: 1;
   color: rgb(31 77 122 / var(--tw-text-opacity, 1));
@@ -2750,6 +2789,10 @@ footer a:hover {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+
+.holiday-home #main > section:is(.menu-toggle, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
 }
 
 .menu-toggle__lines {
@@ -2844,6 +2887,11 @@ footer a:hover {
   --tw-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+.holiday-home #main > section:is(.resource-card:hover, [aria-labelledby="event-types-heading"]),.holiday-home #main > section:is(
+.resource-card:focus-visible, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
 }
 
 .resource-card:focus-visible {
@@ -2952,6 +3000,13 @@ footer a:hover {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 200ms;
+}
+
+.holiday-home #main > section:is(.virtual-program-card, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
+}
+
+.virtual-program-card {
   box-shadow: var(--shadow-card);
 }
 
@@ -3058,6 +3113,13 @@ footer a:hover {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 200ms;
+}
+
+.holiday-home #main > section:is(.resource-directory-card, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
+}
+
+.resource-directory-card {
   box-shadow: var(--shadow-card);
 }
 
@@ -3182,6 +3244,10 @@ footer a:hover {
   padding: 0px;
 }
 
+.holiday-home #main > section:is(.event-card--uniform, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
+}
+
 .event-card__date {
   display: flex;
   width: 5.25rem;
@@ -3258,6 +3324,11 @@ footer a:hover {
   --tw-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+.holiday-home #main > section:is(.event-card:hover, [aria-labelledby="event-types-heading"]),.holiday-home #main > section:is(
+.event-card:focus-within, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
 }
 
 .event-card--full {
@@ -3527,6 +3598,11 @@ footer a:hover {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 200ms;
+}
+.holiday-home #main > section:is(.feature-card, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
+}
+.feature-card {
   box-shadow: var(--shadow-card);
 }
 
@@ -3596,6 +3672,10 @@ footer a:hover {
   transition-duration: 200ms;
 }
 
+.holiday-home #main > section:is(.content-card, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
+}
+
 @media (min-width: 768px) {
 
   .content-card {
@@ -3627,6 +3707,10 @@ footer a:hover {
   --tw-shadow: 0 0 #0000;
   --tw-shadow-colored: 0 0 #0000;
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+.holiday-home #main > section:is(.content-card--outline-gold, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
 }
 
 .content-card--outline-gold[data-interactive="true"]:hover,
@@ -3663,6 +3747,10 @@ footer a:hover {
   --tw-shadow: 0 0 #0000;
   --tw-shadow-colored: 0 0 #0000;
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+.holiday-home #main > section:is(.content-card--shell-inner, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
 }
 
 .content-card--shell-inner[data-interactive="true"]:hover,
@@ -3893,6 +3981,10 @@ footer a:hover {
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
+.holiday-home #main > section:is(.event-season, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
+}
+
 .event-season__header {
   display: flex;
   align-items: center;
@@ -4112,6 +4204,10 @@ footer a:hover {
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
+.holiday-home #main > section:is(.quote-carousel__slides, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
+}
+
 @media (min-width: 768px) {
 
   .quote-carousel__slides {
@@ -4234,6 +4330,10 @@ footer a:hover {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 200ms;
+}
+
+.holiday-home #main > section:is(.quote-card, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
 }
 
 @media (min-width: 768px) {
@@ -4794,6 +4894,13 @@ footer a:hover {
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
   --tw-shadow-color: rgb(31 77 122 / 0.15);
   --tw-shadow: var(--tw-shadow-colored);
+}
+
+.holiday-home #main > section:is(.btn-secondary, [aria-labelledby="event-types-heading"]) {
+  background-color: #fbf5e9;
+}
+
+.btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;

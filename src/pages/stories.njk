@@ -78,14 +78,14 @@ permalink: /stories/index.html
 
 <section id="event-stories" class="bg-slate-900 py-12 text-white md:py-16" data-reveal>
   <div class="container space-y-10">
-    <section class="space-y-5 rounded-3xl border border-secondary/40 bg-white/10 p-4 sm:p-6" aria-labelledby="recent-story-highlights">
+    <div class="space-y-5 rounded-3xl border border-secondary/40 bg-white/10 p-4 sm:p-6" role="region" aria-labelledby="recent-story-highlights">
       <h2 id="recent-story-highlights" class="text-2xl font-semibold text-white md:text-3xl">Recent Story Highlights</h2>
       <div class="grid gap-5 md:grid-cols-3">
         {% for story in browseStories.slice(0, 3) %}
           {% include "partials/story-card.njk" %}
         {% endfor %}
       </div>
-    </section>
+    </div>
     <div class="space-y-5">
       <h2 class="text-2xl font-semibold text-white md:text-3xl">More stories</h2>
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
