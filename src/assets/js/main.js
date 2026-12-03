@@ -373,6 +373,40 @@ const setupVideoFades = () => {
       });
     }
 
+    if (video.dataset.holidayVideo) {
+      const poster = shell?.querySelector('.hero-video-poster');
+      const regularPoster = video.getAttribute('poster');
+      let holidayVideoFailed = false;
+
+      const selectHeroVideo = () => {
+        const holidayVideo = video.dataset.holidayVideo;
+        const useHolidayVideo = !holidayVideoFailed && document.documentElement.classList.contains('holiday-home');
+        const nextSource = useHolidayVideo ? holidayVideo : null;
+        if (video.getAttribute('src') === nextSource) return;
+
+        if (nextSource) video.setAttribute('src', nextSource);
+        else video.removeAttribute('src');
+
+        const nextPoster = useHolidayVideo ? video.dataset.holidayPoster : regularPoster;
+        video.setAttribute('poster', nextPoster);
+        if (poster) poster.src = nextPoster;
+        shell?.setAttribute('data-video-loaded', 'false');
+        video.setAttribute('data-video-loaded', 'false');
+        video.load();
+      };
+
+      video.addEventListener('loadeddata', () => markLoadedAndPlay(video));
+      video.addEventListener('error', () => {
+        if (video.getAttribute('src') !== video.dataset.holidayVideo) return;
+        holidayVideoFailed = true;
+        selectHeroVideo();
+      });
+      document.addEventListener('holidaythemechange', selectHeroVideo);
+      selectHeroVideo();
+      if (!video.hasAttribute('src')) video.load();
+      return;
+    }
+
     video.load();
 
     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {

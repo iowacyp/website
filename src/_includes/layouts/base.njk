@@ -26,8 +26,13 @@
       function updateHolidayTheme() {
         clearTimeout(timer);
         const now = Date.now();
-        document.documentElement.classList.toggle('holiday-home', now >= start && now < end);
-        if (now >= start && now < end) {
+        const active = now >= start && now < end;
+        const root = document.documentElement;
+        if (root.classList.contains('holiday-home') !== active) {
+          root.classList.toggle('holiday-home', active);
+          document.dispatchEvent(new Event('holidaythemechange'));
+        }
+        if (active) {
           timer = setTimeout(updateHolidayTheme, Math.min(end - now, 86400000));
         }
       }
@@ -104,6 +109,6 @@
     {{ content | safe }}
   </main>
   {% include "partials/footer.njk" %}
-  <script src="/assets/js/main.js?v=20260818-fall-festival" defer></script>
+  <script src="/assets/js/main.js?v=20261203-holiday-hero" defer></script>
 </body>
 </html>
