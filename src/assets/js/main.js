@@ -1,5 +1,11 @@
 document.documentElement.classList.add('js');
 
+const centralDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const headerEvent = document.querySelector('[data-header-event-end]');
+if (headerEvent && headerEvent.dataset.headerEventEnd < centralDate()) {
+  headerEvent.hidden = true;
+}
+
 const campPhoto = document.querySelector('.camp-photo-banner > img');
 if (campPhoto) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -712,7 +718,7 @@ async function renderEvents() {
       ? data.events.filter((event) => event?.showOnWebsite === true)
       : [];
     const programYear = { ...DEFAULT_PROGRAM_YEAR, ...(data.programYear || {}) };
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const today = centralDate();
     const upcomingEvents = normalizeProgramEvents(eventList.filter((event) => (event.endDate || event.date) >= today), programYear);
     const pastTarget = document.getElementById('pastEventsList');
     if (pastTarget) {

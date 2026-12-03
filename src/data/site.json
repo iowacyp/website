@@ -11,6 +11,7 @@
     "instagram": "https://www.instagram.com/iowacyp/"
   },
   "links": {
+    "unitSupplyRequest": "https://cyp-admin.netlify.app/inventory/request",
     "eventsSubscribe": "/subscribe/",
     "onlineAdventureKits": "https://docs.google.com/forms/d/e/1FAIpQLSdh8K47PeqrfDedQaminFAvfqKiXbwZUklDEm4PY1RalSzCuw/viewform?usp=share_link&ouid=100941830380849796397",
     "summerCampDetails": "https://desmoinesycamp.campbrainregistration.com/",

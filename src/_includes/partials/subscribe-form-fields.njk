@@ -17,6 +17,7 @@
   class="content-card space-y-6"
   {% if formDataAttr %}{{ formDataAttr | safe }}{% endif %}
 >
+  {% include "partials/form-network-notice.njk" %}
   <p class="hidden">
     <label>Don’t fill this out if you’re human: <input name="bot-field"></label>
   </p>

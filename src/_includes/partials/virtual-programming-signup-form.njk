@@ -8,6 +8,7 @@
 {% set prefix = signupFieldIdPrefix ~ '-' %}
 
 <form id="{{ signupFormId }}" class="content-card space-y-6" data-virtual-programming-signup-form>
+  {% include "partials/form-network-notice.njk" %}
   <p class="hidden">
     <label>Don’t fill this out if you’re human: <input name="bot-field"></label>
   </p>

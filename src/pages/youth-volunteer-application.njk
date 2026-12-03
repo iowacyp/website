@@ -24,6 +24,7 @@ robots: noindex, follow
       <div id="youthVolunteerStatus" class="hidden rounded-2xl border p-4 text-sm" role="status" aria-live="polite"></div>
 
       <form id="youthVolunteerForm" class="space-y-8" novalidate>
+        {% include "partials/form-network-notice.njk" %}
         <fieldset class="space-y-5">
           <legend class="text-xl font-semibold text-slate-900">About the youth volunteer</legend>
           <div class="grid gap-5 md:grid-cols-2">

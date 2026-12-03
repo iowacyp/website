@@ -994,9 +994,6 @@ video {
 .max-w-\[1500px\] {
   max-width: 1500px;
 }
-.max-w-\[54rem\] {
-  max-width: 54rem;
-}
 .max-w-lg {
   max-width: 32rem;
 }
@@ -1104,12 +1101,6 @@ video {
 .list-none {
   list-style-type: none;
 }
-.auto-cols-\[100\%\] {
-  grid-auto-columns: 100%;
-}
-.grid-flow-col {
-  grid-auto-flow: column;
-}
 .auto-rows-fr {
   grid-auto-rows: minmax(0, 1fr);
 }
@@ -1142,9 +1133,6 @@ video {
 }
 .items-stretch {
   align-items: stretch;
-}
-.justify-end {
-  justify-content: flex-end;
 }
 .justify-center {
   justify-content: center;
@@ -1199,6 +1187,9 @@ video {
 .gap-x-6 {
   -moz-column-gap: 1.5rem;
        column-gap: 1.5rem;
+}
+.gap-y-1 {
+  row-gap: 0.25rem;
 }
 .gap-y-10 {
   row-gap: 2.5rem;
@@ -1373,6 +1364,9 @@ video {
   --tw-border-opacity: 1;
   border-color: rgb(156 183 218 / var(--tw-border-opacity, 1));
 }
+.border-amber-200\/50 {
+  border-color: rgb(253 230 138 / 0.5);
+}
 .border-amber-400 {
   --tw-border-opacity: 1;
   border-color: rgb(251 191 36 / var(--tw-border-opacity, 1));
@@ -1479,6 +1473,10 @@ video {
 .bg-\[\#1f4d7a\] {
   --tw-bg-opacity: 1;
   background-color: rgb(31 77 122 / var(--tw-bg-opacity, 1));
+}
+.bg-amber-100 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 243 199 / var(--tw-bg-opacity, 1));
 }
 .bg-amber-400 {
   --tw-bg-opacity: 1;
@@ -1675,6 +1673,11 @@ video {
   --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
 }
+.from-red-950 {
+  --tw-gradient-from: #450a0a var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(69 10 10 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
 .from-slate-900\/90 {
   --tw-gradient-from: rgb(15 23 42 / 0.9) var(--tw-gradient-from-position);
   --tw-gradient-to: rgb(15 23 42 / 0) var(--tw-gradient-to-position);
@@ -1719,6 +1722,10 @@ video {
   --tw-gradient-to: rgb(17 45 73 / 0)  var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), rgb(17 45 73 / 0.75) var(--tw-gradient-via-position), var(--tw-gradient-to);
 }
+.via-red-800 {
+  --tw-gradient-to: rgb(153 27 27 / 0)  var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), #991b1b var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
 .via-slate-900\/30 {
   --tw-gradient-to: rgb(15 23 42 / 0)  var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), rgb(15 23 42 / 0.3) var(--tw-gradient-via-position), var(--tw-gradient-to);
@@ -1746,6 +1753,9 @@ video {
 .via-slate-950\/90 {
   --tw-gradient-to: rgb(2 6 23 / 0)  var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), rgb(2 6 23 / 0.9) var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+.to-red-950 {
+  --tw-gradient-to: #450a0a var(--tw-gradient-to-position);
 }
 .to-slate-950\/5 {
   --tw-gradient-to: rgb(2 6 23 / 0.05) var(--tw-gradient-to-position);
@@ -2200,6 +2210,10 @@ video {
   --tw-text-opacity: 1;
   color: rgb(31 77 122 / var(--tw-text-opacity, 1));
 }
+.text-amber-100 {
+  --tw-text-opacity: 1;
+  color: rgb(254 243 199 / var(--tw-text-opacity, 1));
+}
 .text-emerald-700 {
   --tw-text-opacity: 1;
   color: rgb(4 120 87 / var(--tw-text-opacity, 1));
@@ -2258,6 +2272,10 @@ video {
 .text-red-900 {
   --tw-text-opacity: 1;
   color: rgb(127 29 29 / var(--tw-text-opacity, 1));
+}
+.text-red-950 {
+  --tw-text-opacity: 1;
+  color: rgb(69 10 10 / var(--tw-text-opacity, 1));
 }
 .text-secondary {
   --tw-text-opacity: 1;
@@ -5148,8 +5166,16 @@ footer a:hover {
   outline-width: 2px;
 }
 
+.focus-visible\:-outline-offset-2:focus-visible {
+  outline-offset: -2px;
+}
+
 .focus-visible\:outline-offset-2:focus-visible {
   outline-offset: 2px;
+}
+
+.focus-visible\:outline-amber-200:focus-visible {
+  outline-color: #fde68a;
 }
 
 .focus-visible\:outline-primary:focus-visible {
@@ -5257,6 +5283,11 @@ footer a:hover {
   background-color: rgb(244 180 27 / var(--tw-bg-opacity, 1));
 }
 
+.group:hover .group-hover\:bg-white {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}
+
 .group\/child:hover .group-hover\/child\:text-primary {
   --tw-text-opacity: 1;
   color: rgb(31 77 122 / var(--tw-text-opacity, 1));
@@ -5285,13 +5316,6 @@ footer a:hover {
 .peer:checked ~ .peer-checked\:text-white {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
-}
-
-@media (prefers-reduced-motion: no-preference) {
-
-  .motion-safe\:scroll-smooth {
-    scroll-behavior: smooth;
-  }
 }
 
 @media (min-width: 640px) {
@@ -5334,6 +5358,10 @@ footer a:hover {
 
   .sm\:w-1\/2 {
     width: 50%;
+  }
+
+  .sm\:w-auto {
+    width: auto;
   }
 
   .sm\:grid-cols-2 {
@@ -5511,10 +5539,6 @@ footer a:hover {
 
   .md\:w-auto {
     width: auto;
-  }
-
-  .md\:auto-cols-\[calc\(50\%-0\.625rem\)\] {
-    grid-auto-columns: calc(50% - 0.625rem);
   }
 
   .md\:grid-cols-2 {
@@ -5757,14 +5781,6 @@ footer a:hover {
     max-width: 340px;
   }
 
-  .lg\:max-w-none {
-    max-width: none;
-  }
-
-  .lg\:auto-cols-\[calc\(\(100\%-2\.5rem\)\/3\)\] {
-    grid-auto-columns: calc((100% - 2.5rem) / 3);
-  }
-
   .lg\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -5845,10 +5861,6 @@ footer a:hover {
     gap: 1.5rem;
   }
 
-  .lg\:overflow-x-visible {
-    overflow-x: visible;
-  }
-
   .lg\:p-10 {
     padding: 2.5rem;
   }
@@ -5875,10 +5887,6 @@ footer a:hover {
   .lg\:py-16 {
     padding-top: 4rem;
     padding-bottom: 4rem;
-  }
-
-  .lg\:pb-0 {
-    padding-bottom: 0px;
   }
 
   .lg\:text-5xl {

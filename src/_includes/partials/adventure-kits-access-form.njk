@@ -5,6 +5,7 @@
 {% set serviceAreas = ['Des Moines', 'Sioux City', 'Council Bluffs', 'Waterloo', 'Cedar Rapids', 'Davenport'] %}
 
 <form id="{{ formId }}" class="content-card space-y-6" data-adventure-kits-access-form data-access-endpoint="/.netlify/functions/virtual-programming-signup-proxy">
+  {% include "partials/form-network-notice.njk" %}
   <p class="hidden"><label>Don’t fill this out if you’re human: <input name="bot-field"></label></p>
   <div class="grid gap-5 md:grid-cols-2">
     <div class="space-y-2"><label class="block text-sm font-semibold text-slate-800" for="{{ prefix }}parent_first_name">Parent/guardian first name</label><input id="{{ prefix }}parent_first_name" name="parent_first_name" required autocomplete="given-name" class="w-full rounded-2xl border border-slate-300 px-4 py-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"></div>

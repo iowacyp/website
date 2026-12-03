@@ -23,6 +23,7 @@ permalink: /resources/index.html
       <p class="text-white/95 text-base md:text-lg leading-relaxed">Find tutoring, deployment support, activities for kids, or help planning for school after graduation.</p>
       <div class="flex flex-wrap justify-center gap-3">
         <a class="btn-secondary w-fit" href="#cyp-programs">Iowa CYP programs</a>
+        <a class="hero-cta" href="/unit-supply-request/">Request supplies for your unit or FRG</a>
         <a class="w-fit inline-flex items-center rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10" href="#resource-directory">Browse all resources</a>
       </div>
     </div>
@@ -78,6 +79,9 @@ permalink: /resources/index.html
             {% if isComingSoon %}
               <a class="btn-secondary w-fit mt-auto" href="mailto:iaarngcyp@gmail.com?subject=Notify%20me%3A%20{{ program.label | urlencode }}">{{ program.cta or 'Get notified' }}</a>
             {% else %}
+              {% if program.url.startsWith("https://docs.google.com/forms/") %}
+                {% include "partials/form-network-notice.njk" %}
+              {% endif %}
               <a class="btn w-fit mt-auto" href="{{ program.url }}"{% if not (program.url.startsWith('/') or program.url.startsWith('mailto:')) %} target="_blank" rel="noopener"{% endif %}>{{ program.cta or 'Open' }}</a>
             {% endif %}
           </div>

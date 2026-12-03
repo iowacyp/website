@@ -53,6 +53,7 @@ permalink: /events/
       <p class="text-sm uppercase tracking-[0.15em] text-primary/70">2026–27 Program Year</p>
       <h2 class="text-2xl md:text-3xl font-semibold text-slate-900">Plan your year with Iowa CYP</h2>
       <p class="text-slate-700 leading-relaxed">Browse events by season. Check each listing for dates and registration details as they’re posted.</p>
+      {% include "partials/form-network-notice.njk" %}
     </div>
     <div id="eventsList" class="space-y-6" aria-live="polite" aria-busy="false">
       {% for event in events.events | upcomingEvents %}
@@ -115,6 +116,7 @@ permalink: /events/
                       <li>Continue through the remaining steps, complete the required forms, and submit payment.</li>
                     </ol>
 
+                    {% include "partials/form-network-notice.njk" %}
                     <p class="text-sm leading-relaxed text-slate-600">The downloadable guide includes screenshots showing each step in the registration system.</p>
                   </div>
                 </div>
@@ -226,6 +228,9 @@ permalink: /events/
           </blockquote>
         {% endif %}
         {% if program.cta %}
+          {% if not program.cta.disabled and program.cta.url and program.cta.url.startsWith("https://docs.google.com/forms/") %}
+            {% include "partials/form-network-notice.njk" %}
+          {% endif %}
           <div class="flex flex-wrap gap-3">
             {% if program.cta.disabled %}
               <span class="btn w-fit cursor-default" aria-disabled="true">{{ ctaLabel }}</span>

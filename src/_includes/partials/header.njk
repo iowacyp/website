@@ -53,6 +53,18 @@
 {% set currentUrl = page.url or '/' %}
 
 <header class="nav sticky top-0 z-50 border-b border-white/10 bg-primary shadow-md">
+  {% for event in events.events | upcomingEvents %}
+    {% if event.title == "Cookies with Santa" and event.ctaUrl and not event.ctaDisabled and not event.full %}
+      <div class="border-b border-amber-200/50 bg-gradient-to-r from-red-950 via-red-800 to-red-950 text-white" data-header-event-end="{{ event.endDate or event.date }}">
+        <a class="group mx-auto flex w-fit flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2.5 text-center text-sm focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber-200" href="{{ event.ctaUrl }}">
+          <span class="text-lg leading-none" aria-hidden="true">🎅 🍪</span>
+          <span class="font-bold">{{ event.title }}</span>
+          <time class="text-amber-100" datetime="{{ event.date }}">{{ event.displayDate }}</time>
+          <span class="rounded-full bg-amber-100 px-3 py-0.5 font-bold text-red-950 group-hover:bg-white">Register <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    {% endif %}
+  {% endfor %}
   <div class="container flex items-center justify-between gap-4 px-4 sm:px-6 py-3">
 
     <!-- Logo -->
