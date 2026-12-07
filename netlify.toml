@@ -5,6 +5,19 @@
 [functions."build-your-future"]
   included_files = ["netlify/private/build-your-future/*.html"]
 
+[functions."mission-ready"]
+  included_files = ["netlify/private/mission-ready/*.html", "netlify/private/mission-ready/*.pdf"]
+
+[[redirects]]
+  from = "/mission-ready/game/"
+  to = "/.netlify/functions/mission-ready"
+  status = 200
+
+[[redirects]]
+  from = "/mission-ready/game/handout.pdf"
+  to = "/.netlify/functions/mission-ready?page=handout"
+  status = 200
+
 [[redirects]]
   from = "/build-your-future/game/"
   to = "/.netlify/functions/build-your-future"

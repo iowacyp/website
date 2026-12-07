@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission READY</title>
+<meta name="claude:search" content="A bubble shooter game for kids with a parent who is deployed. Pop and collect coping tools like feelings, flexibility, support, healthy habits, belonging and fun, then spend them to handle real deployment moments such as a canceled call or a quiet first night. Each round moves through the deployment cycle toward homecoming, with bonus questions and toolbox pages. Similar to Snood or Puzzle Bobble.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fun first, warm and honest underneath; the parent's voice carries the big messages, never a lecture
+   IDEA: the long night of a deployment, getting lighter with every round until homecoming at sunrise
+   PICTURE: the bubble board over a neighbourhood skyline whose sky brightens round by round, beside a simple deployment timeline
+   COLOUR and TYPE: night blue to sunrise orange, six READY tool colours; Fredoka + Atkinson Hyperlegible
+   LAYOUT: board left, chain + toolbox right; on phones the board first, full width */
+:root{color-scheme:dark;--bg:#0f1730;--bg2:#141e3d;--panel:#1a2548;--line:#2d3a6a;--ink:#f6f2ea;--mute:#b2b6cf;--sun:#ffb35c;--ok:#8fd45a;--hot:#ff7a6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.band{padding:clamp(16px,3vw,40px) max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1120px;margin:0 auto 14px}
+.top h1{font-size:clamp(34px,5.4vw,52px);color:var(--sun)}
+.top p{margin:2px 0 0;color:var(--mute)}
+</style>
+<header class="band" style="padding-bottom:0">
+  <div class="top"><h1>Mission READY</h1><p>Pop the tools you need. Use them when things get hard. Every round brings them closer to home.</p></div>
+</header>
+
+<style>
+.game{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:840px){.game{grid-template-columns:minmax(0,1fr)}}
+.board{position:relative;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:#0b1126;max-width:min(460px,calc((100svh - 70px) * .66));width:100%;margin:0 auto}
+.board canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mini{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-right:auto;font-size:13px;font-variant-numeric:tabular-nums}
+.mini .pl{position:relative;display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 2px;border-radius:999px;background:#0d1430;overflow:hidden;font-weight:700}
+.mini .pl::before{content:'';position:absolute;inset:0;width:var(--p);background:var(--c);opacity:.45}
+.mini .pl>*{position:relative}
+@media(max-width:600px){.top h1{font-size:30px}.top p{display:none}.band{padding-top:10px}}
+.hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 8px;padding:6px 10px;background:#141e3d;border-top:1px solid var(--line)}
+.hud button{pointer-events:auto;background:#24305c;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;white-space:nowrap}
+.hud button.wild{border-color:var(--sun);color:var(--sun)}
+.hud button[hidden]{display:none}
+.ov{position:absolute;inset:0;background:rgba(12,18,40,.95);display:none;touch-action:pan-y;-webkit-overflow-scrolling:touch;flex-direction:column;gap:12px;padding:24px 22px;overflow:auto}
+.ov.show{display:flex}
+.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
+.ov h2{font-size:clamp(26px,4vw,34px)}
+.ov p{margin:0}
+.kick{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;color:var(--sun);font-size:16px}
+.sub{color:var(--mute);font-size:15px}
+.go{background:var(--sun);color:#2a1600;border:0;border-radius:12px;padding:12px 20px;font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:19px;min-height:48px;align-self:flex-start}
+.go:hover:not(:disabled){filter:brightness(1.06)}
+.go:disabled{opacity:.35;cursor:not-allowed}
+.ghost{background:none;border:1px solid var(--line);border-radius:12px;padding:11px 16px;min-height:48px}
+.ghost:hover{border-color:var(--sun)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.who button{background:#24305c;border:1px solid var(--line);border-radius:999px;padding:10px 18px;min-height:44px}
+.who button.on{background:var(--sun);color:#2a1600;border-color:var(--sun);font-weight:700}
+.txt{background:#10183a;border:1px solid var(--line);border-radius:999px;color:var(--ink);padding:10px 16px;font-size:16px;min-height:44px;width:12em}
+.msg{background:#1c2852;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px}
+.msg .from{font-family:"Fredoka",system-ui,sans-serif;font-weight:500;color:var(--mute);font-size:14px;margin-bottom:2px}
+.pg{border-left:3px solid var(--sun);padding:2px 0 2px 12px;font-size:15px;color:var(--mute)}
+.pg b{color:var(--ink);display:block;font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#1c2852;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 3px;font-size:15px;font-weight:700;white-space:nowrap}
+.chip svg{flex:none;display:block}
+.chip.ok{border-color:var(--ok)}.chip.short{border-color:var(--hot)}
+.tools{display:grid;gap:8px}
+.tools button{display:grid;gap:6px;text-align:left;background:#1c2852;border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:48px;font-size:16px}
+.tools button:hover:not(:disabled){border-color:var(--sun)}
+.tools button:disabled{opacity:.45;cursor:not-allowed}
+.qopt{display:grid;gap:8px}
+.qopt button{text-align:left;background:#1c2852;border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:48px;font-size:16px}
+.qopt button:hover:not(:disabled){border-color:var(--sun)}
+.qopt button.right{border-color:var(--ok);background:#1f3a2a}
+.qopt button.wrong{border-color:var(--hot);background:#3a2028}
+.stars{font-size:26px;letter-spacing:4px;color:var(--sun)}
+.preview{font-size:15px;color:var(--mute);display:grid;gap:4px}
+.preview div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+</style>
+<main class="band" style="padding-top:0">
+<div class="game">
+  <div class="board">
+    <canvas id="cv" width="440" height="620" aria-label="Bubble board. Aim with mouse, finger or arrow keys. Fire with click, release or space."></canvas>
+    <div class="hud"><div class="mini" id="mini" aria-label="Toolbox"></div><button id="wild" class="wild" type="button" hidden>Good day ★</button><button id="swap" type="button">Swap</button></div>
+    <div class="ov show" id="ov" aria-live="polite"></div>
+  </div>
+
+<style>
+.side{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h3{font-size:22px;margin-bottom:8px}
+.stage{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:clamp(26px,3.2vw,34px);line-height:1.05}
+.stage small{display:block;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-weight:400;font-size:15px;color:var(--mute);margin-top:4px}
+.card svg{display:block;width:100%;max-width:440px;height:auto;margin:10px auto 0}
+.inv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.tb{display:grid;grid-template-columns:28px minmax(0,1fr) 2.2em;align-items:center;gap:8px}
+.tb small{display:block;font-size:13px;color:var(--mute);line-height:1.2;margin-bottom:3px}
+.trk{height:12px;border-radius:7px;background:#0d1430;overflow:hidden;box-shadow:inset 0 0 0 1px #26325e}
+.trk i{display:block;height:100%;border-radius:7px;transition:width .4s ease}
+.tb b{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:20px;text-align:right;font-variant-numeric:tabular-nums}
+.tb.full b{color:var(--sun)}
+@media(max-width:380px){.inv{grid-template-columns:minmax(0,1fr)}}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin-top:12px;font-size:15px;color:var(--mute)}
+.meta b{color:var(--ink)}
+.link{background:none;border:0;color:var(--sun);text-decoration:underline;padding:8px 0;min-height:44px;text-align:left}
+.how{font-size:15px;color:var(--mute);margin:6px 0 0;padding-left:18px}
+</style>
+  <aside class="side">
+    <div class="card"><div class="stage" id="stage"></div><svg id="chain" viewBox="0 0 360 84" role="img" aria-label="Deployment timeline"></svg></div>
+    <div class="card">
+      <h3>My toolbox</h3>
+      <div class="inv" id="inv"></div>
+      <div class="meta"><span>Score <b id="sScore">0</b></span><span>Questions right <b id="sQ">0</b></span><span id="sP"></span><button class="link" id="openBook" type="button">Toolbox pages</button><button class="link" data-a="settings" type="button">Settings</button></div>
+      <ul class="how"><li>Aim, then let go to fire. Match 3 or more to pop them. Popped orbs give 1 tool. Orbs you knock loose give 2. Pop 5 or more at once for a +2 bonus.</li><li>Each bar holds up to 30 of a tool. A full bar can't take any more, so spend them.</li><li>After each round, spend tools to handle what comes next. Each choice gives a different bonus.</li><li>Gray worry clouds can't be popped. Knock loose whatever is holding them up.</li><li>Miss too often and a new row drops. Keep everything above the dashed line.</li><li>The gift orb gives +3 of every tool.</li><li>Bonus questions matter. A wrong answer raises Pressure: extra rows and faster drops next round. A right answer clears it.</li></ul>
+    </div>
+  </aside>
+</div>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(6,10,24,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.show{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:22px}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.note{border-top:1px solid var(--line);padding:12px 0}
+.note h4{margin:0 0 4px;font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:19px;color:var(--sun)}
+.note p{margin:0;font-size:16px}
+.note.lock h4{color:var(--mute)}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Toolbox pages"><div class="sheet" id="sheet"></div></div>
+
+<style>
+.grown{max-width:1120px;margin:0 auto;border-top:1px solid var(--line);padding-top:22px;color:var(--mute)}
+.grown summary{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:22px;color:var(--ink);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.grown .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:12px}
+.grown h3{font-size:19px;color:var(--ink);margin-bottom:6px}
+.grown ul{margin:0;padding-left:20px}.grown a{color:var(--sun)}
+</style>
+<footer class="band">
+  <details class="grown">
+    <summary>For parents and caregivers</summary>
+    <p><a href="/mission-ready/game/handout.pdf" target="_blank" rel="noopener">Open the Mission READY handout (PDF)</a></p>
+    <div class="cols">
+      <div><h3>What's built into the game</h3><p>The nine rounds follow the emotional cycle of deployment, from preparing to say goodbye through reconnecting as a family. The six tools kids collect line up with READY: <b>R</b>ecognize my feelings, <b>E</b>mbrace change (flexibility), <b>A</b>sk for help (support), <b>D</b>evelop healthy habits, <b>Y</b>ou belong, plus Fun, because kids still get to be kids. The deployed parent's messages carry the core messages: you didn't cause this, you're still loved, you'll be taken care of, all feelings are okay, plans sometimes change, and you're not alone. Deploying parents can replace the in-game messages with their own from the start screen. Settings let you pick Easy, Normal or Hard, short or full reading, and read-aloud for kids who aren't reading yet.</p></div>
+      <div><h3>Talk about it after</h3><ul><li>Which tool did you use most? What's your real-life version of it?</li><li>Who's in your support squad?</li><li>What's one thing in your circle of control this week?</li><li>Did any message from the parent in the game sound like something you need to hear from us?</li><li>What would you say if someone at school asked where your parent is?</li></ul></div>
+      <div><h3>More support</h3><ul><li><a href="https://iowacyp.com">Iowa National Guard Child &amp; Youth Program</a></li><li><a href="https://www.militaryonesource.mil">Military OneSource</a>: free counseling and resources, 24/7 (800-342-9647)</li><li><a href="https://sesamestreetformilitaryfamilies.org">Sesame Street for Military Families</a> (great for younger kids)</li><li>School counselors and Military &amp; Family Life Counselors (MFLCs)</li></ul></div>
+    </div>
+  </details>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const R=20,COLS=11,W=440,H=620,RH=R*Math.sqrt(3),LX=W/2,LY=578,DEAD=528,SPD=13,WILD=9;
+const TOOL=['Feelings','Flexibility','Support','Habits','Belonging','Fun'];
+const COL=['#ff7aa8','#3fd6c4','#5aa2ff','#8fd45a','#ffcf4a','#b68cff'];
+const SAVE='mission-ready-v1';
+let N=9;
+const CAP=30;
+const DIFF={easy:{n:'Easy',age:'ages 5–8',rows:-1,drop:4,cost:.8,aim:55,hidden:false,rocks:.5},normal:{n:'Normal',age:'ages 8–11',rows:0,drop:0,cost:1.3,aim:26,hidden:true,rocks:1},hard:{n:'Hard',age:'ages 12+',rows:1,drop:-2,cost:1.8,aim:12,hidden:true,rocks:1.5}};
+const PERK={0:['slow','Deep breath','rows drop slower next round'],1:['aim','Focus','long aim line next round'],2:['wild','Good day','2 rainbow orbs next round'],3:['less','Routine','start next round with one less row'],4:['gift2','Teamwork','an extra gift orb next round'],5:['fun','Recharge','+4 of your lowest tool right now']};
+const SHORTMSG=["This is NOT because of anything you did. I love you.","I'll love you from every single mile.","The grown-ups have the grown-up jobs. Your job is being a kid.","You decide what to tell people at school.","Sorry I couldn't call. I always want to talk to you.","I'm proud of you. Proud and sad together is okay.","Go have fun. Seriously!","Countdown's on! Excited and nervous is normal.","I'm home! Let's figure out the new normal together."];
+const PAGE_SHORT={feelings:'All your feelings are okay, even lots of them at once.',control:'Put your energy into what you CAN control: your effort, your words and taking care of you.'};
+
+const PAGES={
+ cause:['You didn\'t cause this','Deployment is part of your parent\'s job. Nothing you said or did made it happen, and nothing you could do would have stopped it.'],
+ loved:['Still loved, every mile','Being far away doesn\'t change how much your parent loves you or how important you are to them.'],
+ cared:['You\'ll be taken care of','The grown-ups at home have the grown-up jobs: meals, rides and making sure you\'re okay. You can ask who\'s doing what.'],
+ ask:['Hard questions are allowed','You can ask anything, even the scary questions. Asking doesn\'t make you a burden. It helps grown-ups know how to help you.'],
+ routine:['Some things change, not everything','School, practice, bedtime, pizza night: the routines that stay the same give you solid ground to stand on.'],
+ feelings:['All feelings are okay','Sad, mad, scared, proud, even excited. You can feel lots of them at once, and none of them are wrong.'],
+ breathe:['Calm-down tools','Slow breathing (in for 4, out for 6), moving your body, music or drawing help big feelings settle down.'],
+ connect:['Staying connected','Letters, drawings, videos and stories saved up for later all keep you close, even when calls can\'t happen.'],
+ plans:['Plans sometimes change','Call times, mail and even homecoming dates can move. It\'s frustrating, and it\'s normal. It doesn\'t mean anything bad happened.'],
+ control:['Circle of control','You can\'t control the deployment. You can control your effort, your words, how you treat people and how you take care of yourself. Put your energy there.'],
+ selftalk:['Positive self-talk','Swap "This is terrible forever" for "This is hard, and I can handle hard things." You can miss them and still have a good day.'],
+ squad:['Your support squad','Pick at least three trusted people you can go to when things feel heavy. Asking for help is a skill, not a weakness.'],
+ notalone:['You\'re not alone','Lots of military kids go through deployments, even if nobody at your school does. Child & Youth Program (CYP) events are full of kids who get it, no explaining needed.'],
+ kid:['You still get to be a kid','You don\'t have to replace your deployed parent or carry grown-up problems. Your job is being you.'],
+ fun:['Fun is allowed','Having a great day while your parent is away isn\'t being disloyal. They want you to have fun.'],
+ rough:['Rough days happen','A hard day doesn\'t mean you\'re doing it wrong. Take a breath and try again tomorrow.'],
+ school:['Telling people at school','You get to choose what to share. "My parent is deployed with the National Guard for a while" is plenty. Letting your teacher know means one more grown-up in your corner.'],
+ reconnect:['Coming back together takes time','Homecoming is exciting, and it can feel a little strange too. Everyone changed a bit. Getting used to each other again takes time, and that\'s okay.']
+};
+const PAGE_ORDER=Object.keys(PAGES);
+
+const STAGES=[
+ {n:'Getting ready',cyc:'Preparing to say goodbye',rows:5,colors:4,drop:9,tip:'Big news is coming. Warm up your aim.',
+  msg:"I'm going to be away for a while for my job, first for training and then the deployment. I want you to hear this from me: this is not because of anything you did. Not even a little.",mp:'cause',pr:'Tell them this is not their fault, and what is about to happen.',
+  ch:'{X} leaves in three weeks. You keep thinking about it at bedtime.',
+  tools:[{l:'Ask your questions out loud',c:{2:6,0:4},p:'ask',r:'You ask the big one: "Will you be safe?" {X} tells you about their training and the people whose job is helping keep them safe.'},
+   {l:'Make a family plan together',c:{3:6,2:4},p:'cared',r:'Who drives to practice, who checks homework, when calls might happen. It\'s all on the fridge now.'},
+   {l:'Draw how you feel',c:{0:8,1:2},p:'feelings',r:'It\'s a scribbly storm cloud with a tiny sun in the corner. Feels about right.'}]},
+ {n:'Goodbye day',cyc:'Saying goodbye',rows:6,colors:4,drop:8,tip:'Hard rounds happen. Bank shots off the walls.',
+  msg:"I'll love you from every single mile. Every night I'm gone, I'll be thinking about you.",mp:'loved',pr:'Say goodbye. Tell them how much you love them.',
+  ch:'The house feels way too quiet the first night.',
+  tools:[{l:'Keep your normal bedtime routine',c:{3:8,0:2},p:'routine',r:'Teeth, book, lights out. Same as always. Some things don\'t have to change.'},
+   {l:'Slow breathing: in for 4, out for 6',c:{0:5,1:5},p:'breathe',r:'Five slow breaths. Your shoulders come down from your ears.'},
+   {l:'Plan a hangout with a friend',c:{2:8},p:'squad',r:'"Want to come over tomorrow?" Yes. Yes you do.'}],squadAfter:true},
+ {n:'A new normal',cyc:'Finding a new normal',rows:6,colors:5,drop:8,rocks:5,tip:'Gray worry clouds can\'t be popped. Knock loose what\'s holding them up.',
+  msg:"The grown-ups at home have the grown-up jobs covered. Your job is school, friends and being you. That's a full-time job already.",mp:'kid',pr:'Tell them who is handling things at home, and that their job is just to be a kid.',
+  ch:'Everything got shuffled. New ride to practice, dinner at a different time, and nobody makes pancakes the right way.',
+  tools:[{l:'Keep the routines that still work',c:{3:10},p:'routine',r:'Friday movie night survives. Some things stay the same.'},
+   {l:'Help plan the new schedule',c:{1:6,3:4},p:'control',r:'You can\'t change who\'s deployed. You can pick which day is taco night.'},
+   {l:'Start a new tradition: weird pancakes',c:{4:6,0:4},p:'fun',r:'Pancakes shaped like states. Iowa is easy. Florida is not.'}]},
+ {n:'At school',cyc:'Finding a new normal',rows:7,colors:5,drop:8,tip:'Lots of the same color up top. Look for the big drops.',
+  msg:"You get to decide how much to tell people at school. If you want, let your teacher know what's going on. More grown-ups in your corner is a good thing.",mp:'school',pr:'Encourage them to share at school only what they want to, and to let a teacher know.',
+  ch:'A kid in class asks why {X} never picks you up anymore. Everyone at the table is listening.',
+  tools:[{l:'Use your one-liner: "They\'re deployed with the National Guard."',c:{1:5,4:5},p:'school',r:'"Whoa, that\'s cool. Is that like the Army?" Kind of. Conversation over. That was easy.'},
+   {l:'Let your teacher know what\'s going on',c:{2:8,0:2},p:'squad',r:'Your teacher says, "Thanks for telling me. If you ever need a minute, just give me a thumbs-down." Deal.'},
+   {l:'Change the subject: "Want to play four square?"',c:{4:6,1:4},p:'control',r:'You don\'t owe anybody the whole story. Four square it is.'}]},
+ {n:'Plans change',cyc:'Finding a new normal',rows:7,colors:5,drop:8,hidden:true,tip:'A foggy week. You can only see what\'s right in front of you.',
+  msg:"Sorry the call didn't happen. Sometimes I can't call when I want to. It's never because I don't want to talk to you.",mp:'plans',pr:'Explain that calls and plans sometimes change, and it is never because you do not want to talk.',
+  ch:'The video call you waited all week for got canceled. Again.',
+  tools:[{l:'Flexible thinking: "Maybe tomorrow"',c:{1:10},p:'selftalk',r:'It still stinks. But "maybe tomorrow" is easier to carry than "never."'},
+   {l:'Record a video they can watch later',c:{4:6,1:4},p:'connect',r:'Ninety seconds of news, a dog cameo and one terrible joke. Sent.'},
+   {l:'Tell someone you\'re bummed',c:{2:5,0:5},p:'ask',r:'"That\'s really disappointing." Hearing someone say it out loud helps more than you\'d think.'}]},
+ {n:'Growing',cyc:'Growing through deployment',rows:7,colors:6,drop:7,tip:'All six tools now. You\'ve got skills.',
+  msg:"I heard you've been helping out and trying new things. I'm proud of you. It's okay to be proud and sad at the same time. I am too.",mp:'feelings',pr:'Tell them you are proud of them, and that mixed feelings are okay.',
+  ch:'Your friend\'s whole family came to the big game. {X} couldn\'t.',
+  tools:[{l:'Self-talk: "I miss them AND I played great"',c:{0:6,1:6},p:'selftalk',r:'Both are true. You did play great.'},
+   {l:'Celebrate with your squad',c:{2:5,5:5},p:'notalone',r:'Pizza with the team. One of them says, "My mom\'s deployed too." Huh.'},
+   {l:'Send them the highlights',c:{4:8,5:2},p:'connect',r:'Your best play, in slow motion, three times. {X} will watch it ten.'}]},
+ {n:'Still a kid',cyc:'Growing through deployment',rows:7,colors:6,drop:7,rocks:6,tip:'More worry clouds. Knocking orbs loose is your best move.',
+  msg:"Go have fun. Seriously. Hearing about your good days is the best part of my week.",mp:'fun',pr:'Give them permission to have fun while you are gone.',
+  ch:'A relative says, "You have to be strong for your family now." That feels like a lot.',
+  tools:[{l:'Remember: strong kids still have feelings',c:{0:8,5:2},p:'feelings',r:'Strong doesn\'t mean hiding stuff. You can cry and still be strong.'},
+   {l:'Tell a trusted adult it felt like too much',c:{2:8,3:2},p:'squad',r:'"You don\'t have to carry that. That\'s our job." Okay. Good.'},
+   {l:'Go be a kid: bikes, games, snacks',c:{5:8,3:2},p:'kid',r:'Three hours of just being a kid. Exactly what the job description says.'}]},
+ {n:'Almost home',cyc:'Preparing for homecoming',rows:8,colors:6,drop:7,tip:'The sky is getting lighter. Almost there.',
+  msg:"Countdown's on! I'm excited and a little nervous, and I bet you are too. That's normal. We'll figure it out together.",mp:'notalone',pr:'Get them excited for homecoming, nerves and all.',
+  ch:'Homecoming is in three weeks. You\'re excited... and your stomach is doing flips.',
+  tools:[{l:'Make a welcome-home sign',c:{5:6,4:4},p:'fun',r:'Glitter was involved. The kitchen will never fully recover.'},
+   {l:'Talk about what might feel different',c:{0:5,2:5},p:'reconnect',r:'Turns out the grown-ups are a little nervous too. Everybody is.'},
+   {l:'Make a countdown chain',c:{3:6,1:4},p:'control',r:'Twenty-one paper links. Tearing one off every night is very satisfying.'}]},
+ {n:'Together again',cyc:'Reconnecting as a family',rows:8,colors:6,drop:6,rocks:4,tip:'Final round. Bring it home.',
+  msg:"I'm home. Some things will feel different for a while, for both of us. That's okay. We'll figure it out together.",mp:'reconnect',pr:'Tell them things may feel different for a while, and you will figure it out together.',
+  ch:'{X} is home! But they put the cups in the wrong cabinet and want to do bedtime the old way.',
+  tools:[{l:'Show them your new routines',c:{3:6,4:4},p:'routine',r:'They\'re impressed. They also had no idea pizza night moved to Thursday.'},
+   {l:'Give it time',c:{1:8,0:2},p:'reconnect',r:'A week later, the cups are in a third cabinet that everyone agrees on.'},
+   {l:'Family game night',c:{5:6,4:4},p:'fun',r:'{X} is still terrible at cards. Some things never change. Thank goodness.'}]}
+];
+
+const QS=[
+ {q:'What does it mean when a parent "deploys"?',a:'They go away for a while to do their military job somewhere else',w:['They go on a long vacation','The whole family moves away','They\'re going to summer camp'],e:'A deployment can last months. The family usually stays home while the Soldier goes where the mission is.'},
+ {q:'Your parent is deploying. Whose fault is that?',a:'Nobody\'s. It\'s part of their job.',w:['Your teacher\'s','The family dog\'s','The mail carrier\'s'],e:'Kids sometimes worry they caused it. You didn\'t, and nothing you could do would have stopped it.'},
+ {q:'Which feelings are okay to have during a deployment?',a:'All of them: sad, mad, scared, proud, even excited',w:['Only proud','Only happy ones','None. Hide them.'],e:'Feelings aren\'t right or wrong. Naming them, by talking, writing or drawing, helps them feel smaller.'},
+ {q:'The homecoming date moves back two weeks. What\'s true?',a:'Plans sometimes change, and it\'s okay to be frustrated',w:['The calendar is broken','You should stop being excited','Nobody needs to tell you about it'],e:'Dates move for lots of normal reasons. Being frustrated about it is fair.'},
+ {q:'Which of these is inside your circle of control?',a:'How you treat people today',w:['When your parent can call','Where your parent is sent','When the deployment ends'],e:'Put your energy into what you can control: your effort, your words and taking care of yourself.'},
+ {q:'You\'re having an awesome day at a friend\'s house. Is that okay?',a:'Yes. Your parent wants you to have fun.',w:['No, you should be sad the whole time','Only on weekends','Only if you call them first'],e:'Enjoying your life while a parent is away isn\'t disloyal. It\'s exactly what they hope for.'},
+ {q:'How many trusted people should be in your support squad?',a:'At least three',w:['Zero. Handle it alone.','Just one','Only your deployed parent'],e:'Parents, grandparents, teachers, coaches, counselors and friends\' parents all count.'},
+ {q:'Which is a good calm-down tool for big feelings?',a:'Breathe in for 4, out for 6',w:['Eat a whole bag of candy','Watch the clock until it passes','Count backward from a million'],e:'Slow breathing tells your body it\'s safe. Moving, music and drawing work too.'},
+ {q:'You miss your parent a lot today. Which is the best self-talk?',a:'"This is hard, and I can handle hard things."',w:['"I should pretend I\'m fine."','"Feelings are silly."','"I\'ll think about it later. Like, never."'],e:'Helpful self-talk is honest and kind. It doesn\'t pretend things are easy.'},
+ {q:'Someone says, "You\'re the man of the house now!" What\'s actually true?',a:'You\'re an important part of the family, and the grown-ups still handle the grown-up jobs',w:['You have to do everything your parent did','You can\'t have feelings anymore','You\'re in charge of your siblings'],e:'People mean well when they say it, but you don\'t have to replace your parent. You still get to be a kid.'},
+ {q:'Is it okay to ask your parent, "Will you be safe?"',a:'Yes. You can ask hard questions.',w:['No, never ask that','Only once','Only grown-ups can ask that'],e:'Hard questions are allowed. Grown-ups would rather know what you\'re worried about.'},
+ {q:'Calls are spotty this month. What\'s a good way to stay connected?',a:'Write letters, draw, or keep a journal of stories to share later',w:['Wait until they\'re home','Wait by the phone all day','Only connect on holidays'],e:'Connection doesn\'t need Wi-Fi. A journal of saved-up stories is a great homecoming gift.'},
+ {q:'What is "reintegration"?',a:'The time after homecoming when a family gets used to being together again',w:['A type of military training','The flight home','The goodbye ceremony'],e:'Homecoming is happy and can feel a little strange. Adjusting together takes time.'},
+ {q:'Nobody at your school has a deployed parent. Where can you meet kids who get it?',a:'Child & Youth Program events for military kids',w:['Only at the mall','Only online','Only at the airport'],e:'Lots of Guard kids go to civilian schools. CYP events bring military kids together so nobody has to explain.'},
+
+ {q:'A classmate asks where your parent is. How much do you have to tell them?',a:'Only what you want to. A short answer is fine.',w:['Everything, or it\'s lying','Nothing. Never talk about it.','Only if a teacher says so'],e:'A one-liner like "They\'re deployed with the National Guard for a while" is plenty. Telling your teacher is a good idea too.'},
+ {q:'Which should you NOT post online while your parent is deployed?',a:'Where they are and when they\'re coming home',w:['That you miss them','A picture you drew','That you made the team'],e:'Keeping locations and travel dates private helps keep Soldiers safe. That\'s called OPSEC.'}
+];
+
+const fresh=ex=>({ex:ex||'Mom',stage:0,inv:[0,0,0,0,0,0],pages:[],score:0,fails:0,qUsed:[],qRight:0,boost:{aim:0,slow:0,wild:0,less:0,gift2:0},squad:['','',''],custom:[],diff:'normal',read:'full',voice:false,press:0,done:false});
+let G=fresh();
+try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s)G=Object.assign(fresh(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}};
+const X=s=>s.replace(/\{X\}/g,esc(G.ex));
+const XN=()=>esc(G.ex);
+const msgOf=i=>((G.custom||[])[i]||'').trim()||(G.read==='short'?SHORTMSG[i]:STAGES[i].msg);
+const D=()=>DIFF[G.diff]||DIFF.normal;
+const first=t=>{const m=String(t).match(/^[\s\S]*?[.!?]["”'’)]?(?=\s|$)/);return m?m[0]:String(t)};
+const S=t=>G.read==='short'?first(t):t;
+const cost=c=>Object.fromEntries(Object.entries(c).map(([k,v])=>[k,Math.max(1,Math.round(v*D().cost))]));
+const PMAX=()=>G.diff==='easy'?2:3;
+const ICONP=['<path d="M0 6C-9 0-6-8 0-3C6-8 9 0 0 6Z"/>','<path d="M5.5-3.5A6 6 0 1 0 6 1.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M2-6.5L6-3.5 2.5-0.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>','<circle cy="-4" r="3"/><circle cx="-4.6" cy="3.5" r="3"/><circle cx="4.6" cy="3.5" r="3"/>','<path d="M-5.5 0L-1.5 4.2 5.5-4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>','<path d="M-6.5 0L0-6.5 6.5 0H4.6V6H-4.6V0Z"/>','<path d="M0-7.5L2.1-2.6 7.2-2.3 3.3 1 4.5 6 0 3.3-4.5 6-3.3 1-7.2-2.3-2.1-2.6Z"/>'];
+const ICON=(k,z)=>`<svg width="${z||18}" height="${z||18}" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="10" fill="${COL[k]}"/><g fill="#191431" color="#191431" opacity=".7">${ICONP[k]}</g></svg>`;
+const mainOf=c=>+Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0];
+
+let B=null,mode='title',aim=Math.PI/2,anims=[],stars=[],roofs=[];
+for(let i=0;i<70;i++)stars.push([Math.random()*W,Math.random()*400,Math.random()*1.2+.3,Math.random()*.55+.2]);
+{let x=0;while(x<W){const w=40+rnd(40),h=30+rnd(40);roofs.push([x,w,h,rnd(3)]);x+=w-4}}
+
+const cv=$('cv'),ctx=cv.getContext('2d');
+function fit(){const d=Math.min(window.devicePixelRatio||1,2);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+fit();addEventListener('resize',fit);
+
+/* ---------- board ---------- */
+const odd=r=>((r+B.par)&1)===1;
+const maxC=r=>odd(r)?COLS-1:COLS;
+const xy=(r,c)=>[R+c*2*R+(odd(r)?R:0),R+r*RH+B.top];
+const cell=(r,c)=>B.g[r]?B.g[r][c]:null;
+function nbrs(r,c){const o=odd(r);const l=o?[[r,c-1],[r,c+1],[r-1,c],[r-1,c+1],[r+1,c],[r+1,c+1]]:[[r,c-1],[r,c+1],[r-1,c-1],[r-1,c],[r+1,c-1],[r+1,c]];return l.filter(([a,b])=>a>=0&&b>=0&&b<maxC(a))}
+function colorsLeft(){const s=new Set();B.g.forEach(row=>row.forEach(x=>{if(x&&x.c>=0)s.add(x.c)}));return[...s]}
+function nextColor(){const l=colorsLeft();return l.length?l[rnd(l.length)]:rnd(B.st.colors)}
+function makeRow(r,n){const row=new Array(COLS).fill(null);for(let c=0;c<maxC(r);c++){let col=rnd(n);const left=row[c-1],up=B.g[r-1]&&B.g[r-1][c];if(Math.random()<.45){if(left&&left.c>=0)col=left.c;else if(up&&up.c>=0)col=up.c}row[c]={c:col}}return row}
+
+function newBoard(i){const st=STAGES[i],d=D(),bo=G.boost;const pr=G.press||0;const rows=Math.max(3,st.rows+d.rows-(bo.less?1:0)+pr);
+ B={st,rows,hidden:!!st.hidden&&d.hidden,drop:Math.max(3,st.drop+d.drop+(bo.slow?4:0)-pr*2),pr,longAim:!!bo.aim,wild:bo.wild?2:0,g:[],par:0,top:0,shots:0,danger:0,cur:0,next:0,shot:null,got:[0,0,0,0,0,0],gift:false,
+  perks:[bo.slow&&'Deep breath (slower rows)',bo.aim&&'Focus (long aim line)',bo.wild&&'Good day orbs ×2',bo.less&&'Routine (one less row)',bo.gift2&&'Teamwork (extra gift orb)'].filter(Boolean)};
+ G.boost={aim:0,slow:0,wild:0,less:0,gift2:0};
+ for(let r=0;r<rows;r++)B.g.push(makeRow(r,st.colors));
+ for(let k=0;k<Math.round((st.rocks||0)*d.rocks);k++){const r=rnd(rows),c=rnd(maxC(r));B.g[r][c]={c:-1}}
+ const cand=shuffle(B.g.flatMap((row,r)=>r>=1?row.filter(x=>x&&x.c>=0):[]));cand.slice(0,bo.gift2?2:1).forEach(x=>x.gift=true);
+ B.cur=nextColor();B.next=nextColor();hud()}
+
+function insertRow(){B.par^=1;B.g.unshift(null);B.g[0]=makeRow(0,B.st.colors);const l=colorsLeft();B.g[0].forEach(x=>{if(x&&x.c>=0&&!l.includes(x.c)&&l.length)x.c=l[rnd(l.length)]});B.danger=0}
+
+function snap(x,y){let best=null,bd=1e9;const r0=Math.max(0,Math.round((y-R-B.top)/RH));
+ for(let r=Math.max(0,r0-1);r<=r0+1;r++){const o=((r+B.par)&1)===1;for(let c=0;c<(o?COLS-1:COLS);c++){if(B.g[r]&&B.g[r][c])continue;const cx=R+c*2*R+(o?R:0),cy=R+r*RH+B.top;const d=(cx-x)**2+(cy-y)**2;if(d<bd){bd=d;best=[r,c]}}}
+ return best}
+
+function addInv(k,v){const b=G.inv[k];G.inv[k]=Math.min(CAP,b+v);if(B)B.got[k]+=G.inv[k]-b}
+function collect(x,m){if(x.c>=0)addInv(x.c,m||1);if(x.gift){B.gift=true;for(let i=0;i<6;i++)addInv(i,3)}}
+
+function place(r,c,col){while(B.g.length<=r)B.g.push(new Array(COLS).fill(null));
+ if(col===WILD){const cnt={};for(const[a,b]of nbrs(r,c)){const x=cell(a,b);if(x&&x.c>=0)cnt[x.c]=(cnt[x.c]||0)+1}const ks=Object.keys(cnt);col=ks.length?+ks.sort((p,q)=>cnt[q]-cnt[p])[0]:nextColor()}
+ B.g[r][c]={c:col};
+ const grp=[[r,c]],seen=new Set([r*16+c]);
+ for(let i=0;i<grp.length;i++)for(const[a,b]of nbrs(...grp[i])){const k=a*16+b,x=cell(a,b);if(!seen.has(k)&&x&&x.c===col){seen.add(k);grp.push([a,b])}}
+ let popped=0,dropped=0;
+ if(grp.length>=3){grp.forEach(([a,b])=>{const[px,py]=xy(a,b);const x=B.g[a][b];collect(x,1);anims.push({t:'pop',x:px,y:py,c:x.c,gift:x.gift,k:0});B.g[a][b]=null});popped=grp.length;if(popped>=5&&col>=0)addInv(col,2);
+  const hold=new Set(),q=[];(B.g[0]||[]).forEach((x,cc)=>{if(x){hold.add(cc);q.push([0,cc])}});
+  for(let i=0;i<q.length;i++)for(const[a,b]of nbrs(...q[i])){const k=a*16+b;if(!hold.has(k)&&cell(a,b)){hold.add(k);q.push([a,b])}}
+  B.g.forEach((row,a)=>row.forEach((x,b)=>{if(x&&!hold.has(a*16+b)){const[px,py]=xy(a,b);collect(x,2);anims.push({t:'fall',x:px,y:py,c:x.c,gift:x.gift,vx:(Math.random()-.5)*3,vy:-2-Math.random()*2});B.g[a][b]=null;dropped++}}));
+  B.danger=Math.max(0,B.danger-1)}
+ else B.danger++;
+ G.score+=popped*10+dropped*20;
+ while(B.g.length&&B.g[B.g.length-1].every(x=>!x))B.g.pop();
+ if(B.danger>=B.drop)insertRow();
+ side();
+ if(!colorsLeft().length){mode='wait';setTimeout(cleared,650);return}
+ for(let a=0;a<B.g.length;a++)for(let b=0;b<COLS;b++)if(B.g[a][b]&&xy(a,b)[1]+R>DEAD){mode='wait';setTimeout(failed,350);return}
+ const l=colorsLeft();if(!l.includes(B.next))B.next=nextColor();
+ B.cur=B.next;B.next=nextColor();hud()}
+
+function fire(){if(mode!=='play'||B.shot)return;B.shot={x:LX,y:LY,vx:Math.cos(aim)*SPD,vy:-Math.sin(aim)*SPD,c:B.cur};B.shots++}
+
+function step(){const s=B.shot;if(!s)return;
+ for(let i=0;i<4;i++){s.x+=s.vx/4;s.y+=s.vy/4;
+  if(s.x<R){s.x=R;s.vx*=-1}if(s.x>W-R){s.x=W-R;s.vx*=-1}
+  let hit=s.y-R<=B.top;
+  if(!hit)for(let r=0;r<B.g.length&&!hit;r++)for(let c=0;c<COLS;c++){if(!B.g[r][c])continue;const[cx,cy]=xy(r,c);if((cx-s.x)**2+(cy-s.y)**2<(2*R-5)**2){hit=true;break}}
+  if(hit){const p=snap(s.x,s.y);B.shot=null;if(p)place(p[0],p[1],s.c);return}}}
+
+/* ---------- drawing ---------- */
+function shade(h,f){const n=parseInt(h.slice(1),16);const m=v=>Math.round(v*f);return`rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`}
+function mix(a,b,t){const p=parseInt(a.slice(1),16),q=parseInt(b.slice(1),16);const f=s=>Math.round(((p>>s)&255)*(1-t)+((q>>s)&255)*t);return`rgb(${f(16)},${f(8)},${f(0)})`}
+function glyph(x,y,c){ctx.fillStyle='rgba(25,20,45,.5)';ctx.strokeStyle='rgba(25,20,45,.5)';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+ if(c===0){ctx.moveTo(x,y+7);ctx.bezierCurveTo(x-11,y-1,x-6,y-10,x,y-4);ctx.bezierCurveTo(x+6,y-10,x+11,y-1,x,y+7);ctx.fill()}
+ else if(c===1){ctx.arc(x,y,6.5,-.6,Math.PI*1.45);ctx.stroke();ctx.beginPath();ctx.moveTo(x+6,y-9);ctx.lineTo(x+6.5,y-3.5);ctx.lineTo(x+1,y-3);ctx.stroke()}
+ else if(c===2){[[0,-5],[-5.5,4],[5.5,4]].forEach(([dx,dy])=>{ctx.beginPath();ctx.arc(x+dx,y+dy,3.6,0,7);ctx.fill()})}
+ else if(c===3){ctx.moveTo(x-7,y);ctx.lineTo(x-2,y+5);ctx.lineTo(x+7,y-6);ctx.stroke()}
+ else if(c===4){ctx.moveTo(x-8,y);ctx.lineTo(x,y-8);ctx.lineTo(x+8,y);ctx.lineTo(x+6,y);ctx.lineTo(x+6,y+7);ctx.lineTo(x-6,y+7);ctx.lineTo(x-6,y);ctx.closePath();ctx.fill()}
+ else if(c===5){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?3.4:8;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.fill()}}
+function orb(x,y,c,o){o=o||{};const r=o.r||R-1;
+ if(c<0){ctx.fillStyle='#8d93ad';[[-6,3,8],[6,3,8],[0,-3,9]].forEach(([dx,dy,rr])=>{ctx.beginPath();ctx.arc(x+dx,y+dy,rr,0,7);ctx.fill()});ctx.fillStyle='#6d7390';ctx.fillRect(x-12,y+5,24,4);return}
+ if(o.hid){ctx.fillStyle='#2a3358';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='#8a90b8';ctx.font='600 16px Fredoka,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',x,y+1);return}
+ let g;if(c===WILD){g=ctx.createLinearGradient(x-r,y-r,x+r,y+r);COL.forEach((h,i)=>g.addColorStop(i/5,h))}
+ else{g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.25,COL[c]);g.addColorStop(1,shade(COL[c],.55))}
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+ if(o.r&&o.r<16)return;
+ if(c===WILD){ctx.fillStyle='#fff';ctx.font='700 18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('★',x,y+1);return}
+ if(o.gift){ctx.fillStyle='#fff7e8';ctx.fillRect(x-9,y-6,18,14);ctx.fillStyle='#ff7aa8';ctx.fillRect(x-2,y-6,4,14);ctx.fillRect(x-9,y-1,18,3);ctx.beginPath();ctx.ellipse(x-4,y-8,4,2.5,-.5,0,7);ctx.ellipse(x+4,y-8,4,2.5,.5,0,7);ctx.fill();return}
+ glyph(x,y,c)}
+
+function draw(){ctx.clearRect(0,0,W,H);
+ const t=Math.min(1,G.stage/(N-1));
+ const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,mix('#0b1230','#4a6fb5',t));bg.addColorStop(.6,mix('#1b2350','#f2a35e',t));bg.addColorStop(1,mix('#2a2b55','#ffd39a',t));ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#fff';stars.forEach(([x,y,r,o])=>{ctx.globalAlpha=o*(1-t);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()});ctx.globalAlpha=1;
+ if(t>0){ctx.fillStyle=`rgba(255,214,140,${.3+.5*t})`;ctx.beginPath();ctx.arc(W*.78,H-38-t*22,22+t*14,0,7);ctx.fill()}
+ roofs.forEach(([x,w,h,k])=>{const y=H-h;ctx.fillStyle=mix('#121838','#3a2a45',t);ctx.beginPath();ctx.moveTo(x,H);ctx.lineTo(x,y+12);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w,y+12);ctx.lineTo(x+w,H);ctx.fill();if(k!==1){ctx.fillStyle=k?'#ffd27a':'#ffb35c';ctx.globalAlpha=.85;ctx.fillRect(x+w/2-5,y+20,10,10);ctx.globalAlpha=1}});
+ if(!B)return;
+ ctx.fillStyle='rgba(240,236,255,.18)';ctx.fillRect(0,0,W,4+B.top);
+ ctx.strokeStyle='rgba(255,255,255,.55)';ctx.setLineDash([10,8]);ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,DEAD);ctx.lineTo(W,DEAD);ctx.stroke();ctx.setLineDash([]);
+ const covered=(r,c)=>nbrs(r,c).some(([a,b])=>a===r+1&&cell(a,b));
+ B.g.forEach((row,r)=>row.forEach((x,c)=>{if(!x)return;const[px,py]=xy(r,c);orb(px,py,x.c,{gift:x.gift,hid:B.hidden&&x.c>=0&&covered(r,c)})}));
+ if(mode==='play'&&!B.shot){let x=LX,y=LY,vx=Math.cos(aim),vy=-Math.sin(aim);ctx.fillStyle='rgba(255,255,255,.7)';const n=B.longAim?70:D().aim;
+  for(let i=0;i<n;i++){x+=vx*14;y+=vy*14;if(x<R){x=2*R-x;vx*=-1}if(x>W-R){x=2*(W-R)-x;vx*=-1}if(y<B.top+R)break;ctx.globalAlpha=1-i/(n+2);ctx.beginPath();ctx.arc(x,y,2.6,0,7);ctx.fill()}ctx.globalAlpha=1}
+ ctx.save();ctx.translate(LX,LY);ctx.rotate(-aim+Math.PI/2);ctx.fillStyle='#f6f2ea';ctx.fillRect(-6,-44,12,30);ctx.restore();
+ ctx.fillStyle='#24305c';ctx.beginPath();ctx.arc(LX,LY+12,36,Math.PI,0);ctx.fill();
+ if(!B.shot)orb(LX,LY,B.cur);
+ ctx.fillStyle='#f6f2ea';ctx.font='14px "Atkinson Hyperlegible",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('next',LX+48,LY-2);orb(LX+92,LY-2,B.next,{r:13});
+ const dw=110,fr=Math.min(1,B.danger/B.drop);ctx.fillStyle='rgba(10,14,34,.7)';ctx.fillRect(14,LY-10,dw,10);ctx.fillStyle=fr>.7?'#ff7a6b':'#ffb35c';ctx.fillRect(14,LY-10,dw*fr,10);ctx.fillStyle='#f6f2ea';ctx.fillText('row drop',14,LY+14);
+ if(B.shot)orb(B.shot.x,B.shot.y,B.shot.c);
+ anims=anims.filter(a=>{if(a.t==='pop'){a.k+=.08;ctx.globalAlpha=Math.max(0,1-a.k);orb(a.x,a.y,a.c,{r:(R-1)*(1+a.k*.6),gift:a.gift});ctx.globalAlpha=1;return a.k<1}
+  a.vy+=.45;a.x+=a.vx;a.y+=a.vy;orb(a.x,a.y,a.c,{gift:a.gift});return a.y<H+R})}
+
+function loop(){if(mode==='play'&&B)step();draw();requestAnimationFrame(loop)}
+
+/* ---------- screens ---------- */
+function show(h){const o=$('ov');o.innerHTML=h+'<button type="button" class="link" data-a="say" style="font-size:15px">Read this to me</button>';o.classList.add('show');o.scrollTop=0;const b=o.querySelector('.go:not(:disabled)');if(b)b.focus({preventScroll:true});if(G.voice)sayOv()}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function sayOv(){const o=$('ov');speak([...o.querySelectorAll('.kick,h2,p,.msg,.pg,.tools button>span:first-child,.qopt button')].map(e=>e.textContent.trim()).filter(Boolean).join('. '))}
+function hide(){$('ov').classList.remove('show')}
+function unlock(k){if(k&&PAGES[k]&&!G.pages.includes(k)){G.pages.push(k);return true}return false}
+const pageHTML=(k,isNew)=>`<div class="pg"><b>${isNew?'New toolbox page: ':''}${PAGES[k][0]}</b>${G.read==='short'?(PAGE_SHORT[k]||first(PAGES[k][1])):PAGES[k][1]}</div>`;
+const afford=c=>Object.entries(cost(c)).every(([k,v])=>G.inv[k]>=v);
+const costChips=c=>`<span class="chips">${Object.entries(cost(c)).map(([k,v])=>`<span class="chip ${G.inv[k]>=v?'ok':'short'}" title="${v} ${TOOL[k]}" aria-label="${v} ${TOOL[k]}">${ICON(k,20)}${v}</span>`).join('')}</span>`;
+const gotChips=got=>`<div class="chips">${got.map((v,k)=>v?`<span class="chip" title="${TOOL[k]}" aria-label="plus ${v} ${TOOL[k]}">${ICON(k,20)}+${v}</span>`:'').join('')||'<span class="chip">Nothing this time</span>'}</div>`;
+
+function settingsHTML(){const opt=(k,v,l,sm)=>`<button type="button" data-set="${k}:${v}" class="${String(G[k])===String(v)?'on':''}">${l}${sm?` <small style="opacity:.75">${sm}</small>`:''}</button>`;
+ return`<div style="display:grid;gap:8px"><span class="sub">Difficulty</span><div class="who">${Object.entries(DIFF).map(([k,d])=>opt('diff',k,d.n,d.age)).join('')}</div>
+ <span class="sub">Reading</span><div class="who">${opt('read','short','Short and simple')}${opt('read','full','Full')}</div>
+ <span class="sub">Read everything out loud</span><div class="who">${opt('voice',true,'On')}${opt('voice',false,'Off')}</div></div>`}
+function settingsSheet(){$('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">Settings</h3><button class="link" data-a="close">Close</button></div><p class="sub" style="margin-bottom:10px">Difficulty changes start with the next round.</p>${settingsHTML()}`;$('modal').classList.add('show');$('sheet').dataset.k='set'}
+function title(){mode='title';B=null;
+ show(`<div class="kick">Before we start</div><h2>Who's deploying?</h2><p>${G.read==='short'?'Pop orbs to collect tools. Use them when things get hard.':'Your parent is heading out on a deployment. You\'ve got your own mission: get through it with the right tools. Every round gets them one step closer to home.'}</p>
+ <div class="who">${['Mom','Dad'].map(n=>`<button type="button" data-who="${n}" class="${G.ex===n?'on':''}">${n}</button>`).join('')}<input class="txt" id="exn" maxlength="16" placeholder="Or type a name" aria-label="Name of your deployed parent"></div>
+ <div class="row"><button class="go" data-a="start">${G.stage>0&&!G.done?`Continue: round ${G.stage+1}`:'Start'}</button>${G.stage>0?'<button class="ghost" data-a="reset">Start over</button>':''}</div>
+ <p class="sub">${D().n} (${D().age}) · ${G.read==='short'?'Short reading':'Full reading'} · Read aloud ${G.voice?'on':'off'} · <button class="link" style="padding:0;min-height:0" data-a="settings">Change</button></p>
+ <p class="sub">Deploying soon? <button class="link" style="padding:0;min-height:0" data-a="parent">Write your own messages for your kid</button>${(G.custom||[]).some(x=>x&&x.trim())?' · Messages saved':''}</p>`);side()}
+
+function brief(){mode='brief';newBoard(G.stage);const st=STAGES[G.stage];
+ show(`<div class="kick">Round ${G.stage+1} of ${N} · ${st.cyc}</div><h2>${st.n}</h2><p>${st.tip}</p>
+ <div class="preview"><span>Coming up after this round: <b style="color:var(--ink)">${X(S(st.ch))}</b></span><span>Collect enough for one of these:</span>${st.tools.map(t=>`<div>${costChips(t.c)}</div>`).join('')}</div>
+ ${B.perks.length?`<p style="color:var(--sun);font-size:15px">Bonus this round: ${B.perks.join(' · ')}</p>`:''}
+ ${B.pr?`<p style="color:var(--hot);font-size:15px"><b>Pressure ${B.pr}:</b> ${B.pr} extra row${B.pr>1?'s':''} and faster drops this round. Answer the next bonus question right to clear it.</p>`:''}
+ <button class="go" data-a="play">Play</button>`);side()}
+
+function cleared(){G.fails=0;const par=B.rows*B.st.colors,sc=B.shots<=par?3:B.shots<=par*1.6?2:1;G.score+=sc*50;save();side();
+ challenge(`<div class="kick">Round cleared</div><div class="stars" aria-label="${sc} of 3 stars">${'★'.repeat(sc)}${'☆'.repeat(3-sc)}</div>${B.gift?'<p style="color:var(--sun)">You caught the gift orb: +3 of every tool.</p>':''}<p class="sub">Collected:</p>${gotChips(B.got)}`)}
+
+function challenge(head){mode='chal';const st=STAGES[G.stage];const any=st.tools.some(t=>afford(t.c));
+ show(`${head||''}<div class="kick" style="margin-top:6px">What happens next</div><h2 style="font-size:clamp(22px,3.2vw,28px)">${X(S(st.ch))}</h2>
+ <p class="sub">${any?'Pick a tool to handle it. Each one gives a different bonus.':S('You need a few more tools for this one. Play another round to collect more. You keep what you have.')}</p>
+ <div class="tools">${st.tools.map((t,i)=>{const pk=PERK[mainOf(t.c)];return`<button type="button" data-tool="${i}" ${afford(t.c)?'':'disabled'}><span>${esc(t.l)}</span>${costChips(t.c)}<span class="sub" style="font-size:14px">Bonus: ${pk[1]}, ${pk[2]}</span></button>`}).join('')}</div>
+ ${any?'':'<button class="go" data-a="replay">Play another round</button>'}`)}
+
+function useTool(i){const st=STAGES[G.stage],t=st.tools[i];if(!afford(t.c))return;Object.entries(cost(t.c)).forEach(([k,v])=>G.inv[k]-=v);const nw=unlock(t.p);G.score+=25;
+ const pk=PERK[mainOf(t.c)];if(pk[0]==='fun'){const lo=G.inv.indexOf(Math.min(...G.inv));G.inv[lo]=Math.min(CAP,G.inv[lo]+4)}else G.boost[pk[0]]=1;save();side();mode='used';
+ show(`<div class="kick">You used: ${esc(t.l)}</div><p style="font-size:18px">${X(S(t.r))}</p><p style="color:var(--sun);font-size:15px">Bonus: ${pk[1]}, ${pk[2]}.</p>${pageHTML(t.p,nw)}
+ <button class="go" data-a="${st.squadAfter&&!G.squad.some(Boolean)?'squad':'msg'}">Continue</button>`)}
+
+function squad(){mode='squad';
+ show(`<div class="kick">Real-life mission</div><h2>Build your support squad</h2><p>${G.read==='short'?'Name 3 people you trust.':'Who are three people you could go to when things feel heavy? A parent, grandparent, teacher, coach, counselor, friend\'s parent... anyone you trust.'}</p>
+ ${[0,1,2].map(i=>`<input class="txt" style="width:100%;border-radius:12px" id="sq${i}" maxlength="30" placeholder="Person ${i+1}" value="${esc(G.squad[i]||'')}" aria-label="Support squad person ${i+1}">`).join('')}
+ <div class="row"><button class="go" data-a="saveSquad">Save my squad</button><button class="ghost" data-a="msg">Skip for now</button></div>`)}
+
+function message(){const done=G.stage,st=STAGES[done];const nw=unlock(st.mp);const mine=!!((G.custom||[])[done]||'').trim();G.stage++;save();side();
+ if(G.stage>=N){G.done=true;save();return ending(nw)}
+ mode='msg';
+ show(`<div class="kick">Round ${done+1} of ${N} complete</div>
+ <div class="msg"><div class="from">${mine?'A message '+XN()+' wrote for you':'Message from '+XN()}</div>${esc(msgOf(done))}</div>
+ ${pageHTML(st.mp,nw)}<button class="go" data-a="quiz">Bonus question</button>`)}
+
+function quiz(){mode='quiz';let pool=QS.map((q,i)=>i).filter(i=>!G.qUsed.includes(i));if(!pool.length){G.qUsed=[];pool=QS.map((q,i)=>i)}
+ const qi=pool[rnd(pool.length)];G.qUsed.push(qi);save();const q=QS[qi],opts=shuffle([q.a,...q.w]);
+ show(`<div class="kick">Bonus question · Get it right or the next round gets harder</div>${G.press?`<p style="color:var(--hot);font-size:15px">Pressure is at ${G.press}. A right answer clears it.</p>`:''}<h2 style="font-size:clamp(22px,3.2vw,28px)">${esc(q.q)}</h2>
+ <div class="qopt">${opts.map((o,i)=>`<button type="button" data-o="${i}">${esc(o)}</button>`).join('')}</div><div id="qfb"></div>`);
+ $('ov').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const right=opts[+b.dataset.o]===q.a;
+  $('ov').querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(opts[+x.dataset.o]===q.a)x.classList.add('right')});if(!right)b.classList.add('wrong');
+  const had=G.press||0;if(right){G.score+=100;G.inv[4]=Math.min(CAP,G.inv[4]+3);G.qRight++;G.press=0}else G.press=Math.min(PMAX(),had+1);
+  const stake=right?(had?`<b style="color:var(--ok)">Pressure cleared!</b> `:'')+'+100 points, +3 Belonging. ':`<b style="color:var(--hot)">Pressure up to ${G.press}.</b> Next round: ${G.press} extra row${G.press>1?'s':''} and faster drops. `;save();side();
+  $('qfb').innerHTML=`<p style="margin:4px 0 10px"><b style="color:${right?'var(--ok)':'var(--sun)'}">${right?'You got it.':'Not quite. The right answer is highlighted.'}</b> ${esc(S(q.e))}</p><p style="margin:0 0 10px;font-size:15px">${stake}</p><button class="go" data-a="next">Next round →</button>`;$('qfb').querySelector('.go').focus();if(G.voice)speak($('qfb').querySelector('p').textContent)})}
+
+function failed(){mode='fail';G.fails++;const r1=unlock('rough');const h=G.fails>=2&&unlock('squad');save();side();
+ show(`<div class="kick">Orbs crossed the line</div><h2>Rough round.</h2><p>${S('You keep every tool you collected. Try again, or see if you already have enough to handle what\'s next.')}</p>
+ <p class="sub">Collected:</p>${gotChips(B.got)}
+ ${r1?pageHTML('rough',true):''}${h?pageHTML('squad',true):''}
+ <div class="row"><button class="go" data-a="replay">Try again</button><button class="ghost" data-a="chal">Use my tools</button></div>`)}
+
+function ending(nw){mode='end';B=null;const sq=G.squad.filter(Boolean);
+ show(`<div class="kick">Deployment complete</div><h2>${XN()} is home.</h2>
+ <div class="msg"><div class="from">Message from ${XN()}</div>${esc(msgOf(N-1))}</div>
+ ${pageHTML('reconnect',nw)}
+ ${sq.length?`<p><b>Your support squad:</b> ${sq.map(esc).join(', ')}</p>`:''}
+ <p>Score <b>${G.score.toLocaleString()}</b> · ${G.qRight} questions right · ${G.pages.length} of ${PAGE_ORDER.length} toolbox pages</p>
+ <p class="sub">Each round has three ways to handle what happens. Play again to find the other toolbox pages.</p>
+ <div class="row"><button class="go" data-a="again">Play again</button><button class="ghost" data-a="book">Toolbox pages</button></div>`)}
+
+function side(){const s=Math.min(G.stage,N);
+ $('stage').innerHTML=s>=N?`Home<small>${XN()} made it. So did you.</small>`:`Round ${s+1}: ${esc(STAGES[s].n)}<small>${esc(STAGES[s].cyc)} · ${N-s} round${N-s>1?'s':''} until homecoming</small>`;
+ $('inv').innerHTML=TOOL.map((n,k)=>`<div class="tb${G.inv[k]>=CAP?' full':''}" role="meter" aria-label="${n}" aria-valuemin="0" aria-valuemax="${CAP}" aria-valuenow="${G.inv[k]}">${ICON(k,28)}<div><small>${n}${G.inv[k]>=CAP?' · full':''}</small><div class="trk"><i style="width:${G.inv[k]/CAP*100}%;background:${COL[k]}"></i></div></div><b>${G.inv[k]}</b></div>`).join('');
+ $('sScore').textContent=G.score.toLocaleString();$('mini').innerHTML=TOOL.map((n,k)=>`<span class="pl" style="--c:${COL[k]};--p:${G.inv[k]/CAP*100}%" title="${n}: ${G.inv[k]}">${ICON(k,16)}<span>${G.inv[k]}</span></span>`).join('')+(G.press?`<span style="color:var(--hot)">P${G.press}</span>`:'');$('sQ').textContent=G.qRight;$('sP').innerHTML=G.press?`Pressure <b style="color:var(--hot)">${G.press}</b>`:'';
+ const X0=14,X1=346,xs=i=>X0+(X1-X0)*i/(N-1),cur=Math.min(s,N-1),done=s>=N;
+ let m=`<line x1="${X0}" y1="30" x2="${X1}" y2="30" stroke="#2d3a6a" stroke-width="3" stroke-linecap="round"/>`;
+ if(s>0)m+=`<line x1="${X0}" y1="30" x2="${xs(done?N-1:cur)}" y2="30" stroke="#ffb35c" stroke-width="3" stroke-linecap="round"/>`;
+ for(let i=0;i<N;i++){const x=xs(i),past=i<s,now=i===s;m+=now?`<circle cx="${x}" cy="30" r="8" fill="#0f1730" stroke="#ffb35c" stroke-width="3"/>`:`<circle cx="${x}" cy="30" r="${past?5:4}" fill="${past?'#ffb35c':'#0f1730'}" stroke="${past?'#ffb35c':'#4a5788'}" stroke-width="2"/>`}
+ [[0,1,'Before'],[2,6,'During'],[7,8,'After']].forEach(([a,b,l])=>{const x1=xs(a)-6,x2=xs(b)+6,act=s>=a&&s<=b;m+=`<path d="M${x1} 50 V54 H${x2} V50" fill="none" stroke="${act?'#ffb35c':'#3a4778'}" stroke-width="1.5"/><text x="${(x1+x2)/2}" y="72" text-anchor="middle" font-size="13" font-family="Atkinson Hyperlegible,sans-serif" fill="${act?'#f6f2ea':'#8d93b5'}">${l}</text>`});
+ m+=`<text x="${X0}" y="12" font-size="12" font-family="Atkinson Hyperlegible,sans-serif" fill="#8d93b5">Leave</text><text x="${X1}" y="12" text-anchor="end" font-size="12" font-family="Atkinson Hyperlegible,sans-serif" fill="${done?'#ffb35c':'#8d93b5'}">Home</text>`;
+ $('chain').innerHTML=m;hud()}
+function hud(){$('wild').hidden=!(B&&B.wild>0&&mode==='play');if(B)$('wild').textContent=`Good day ★ ×${B.wild}`}
+
+function parentSheet(){$('sheet').dataset.k='';$('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">For the deployed parent</h3><button class="link" data-a="close">Close</button></div>
+ <p>Your kid will see one message from you after each round. Write your own in your words, or leave a box empty to use ours. Short is fine. Messages save on this device only, so write them on the phone or tablet your kid will play on.</p>
+ ${STAGES.map((st,i)=>`<div class="note"><h4>Round ${i+1} · ${esc(st.cyc)}</h4><p class="sub" style="margin-bottom:6px">${esc(st.pr)}</p><textarea id="cm${i}" rows="3" maxlength="400" placeholder="${esc(st.msg)}" style="width:100%;background:#10183a;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 12px;font:16px/1.45 'Atkinson Hyperlegible',sans-serif;resize:vertical">${esc((G.custom||[])[i]||'')}</textarea></div>`).join('')}
+ <div class="row" style="margin-top:12px"><button class="go" data-a="saveParent">Save my messages</button><button class="ghost" data-a="close">Cancel</button></div>`;
+ $('modal').classList.add('show');$('sheet').querySelector('textarea').focus()}
+
+function book(){$('sheet').dataset.k='';$('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">Toolbox pages · ${G.pages.length}/${PAGE_ORDER.length}</h3><button class="link" data-a="close">Close</button></div>`+
+ (G.squad.some(Boolean)?`<div class="note"><h4>My support squad</h4><p>${G.squad.filter(Boolean).map(esc).join(' · ')}</p></div>`:'')+
+ PAGE_ORDER.map(k=>G.pages.includes(k)?`<div class="note"><h4>${PAGES[k][0]}</h4><p>${PAGES[k][1]}</p></div>`:`<div class="note lock"><h4>Locked page</h4><p style="color:var(--mute)">Try different tools to find this one.</p></div>`).join('');
+ $('modal').classList.add('show');$('sheet').querySelector('button').focus()}
+
+/* ---------- input ---------- */
+function setAim(e){const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height;let a=Math.atan2(LY-py,px-LX);if(a<0)a=a<-Math.PI/2?Math.PI-.15:.15;aim=Math.max(.15,Math.min(Math.PI-.15,a))}
+let down=false;
+cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;down=true;cv.setPointerCapture(e.pointerId);setAim(e)});
+cv.addEventListener('pointermove',e=>{if(mode==='play'&&(down||e.pointerType==='mouse'))setAim(e)});
+cv.addEventListener('pointerup',e=>{if(!down)return;down=false;setAim(e);fire()});
+cv.addEventListener('pointercancel',()=>down=false);
+const doSwap=()=>{if(mode==='play'&&B&&!B.shot)[B.cur,B.next]=[B.next,B.cur]};
+const doWild=()=>{if(mode==='play'&&B&&!B.shot&&B.wild>0&&B.cur!==WILD){B.next=B.cur;B.cur=WILD;B.wild--;hud()}};
+$('swap').addEventListener('click',doSwap);$('wild').addEventListener('click',doWild);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('show');if(mode!=='play')return;
+ if(e.key==='ArrowLeft'){aim=Math.min(Math.PI-.15,aim+.05);e.preventDefault()}
+ if(e.key==='ArrowRight'){aim=Math.max(.15,aim-.05);e.preventDefault()}
+ if(e.key===' '||e.key==='ArrowUp'){fire();e.preventDefault()}
+ if(e.key==='x')doSwap();if(e.key==='w')doWild()});
+$('openBook').addEventListener('click',book);
+
+const EXTRAS=[['slow','Deep breath','Rows drop slower next round',{0:5,3:4}],['aim','Focus','Long aim line next round',{1:7}],['wild','Good day','2 rainbow orbs that match anything',{2:5,3:4}]];
+function extrasHTML(){return`<p class="sub" style="margin-top:6px">Extras for your next round (only spent if you pick one):</p><div class="tools">${EXTRAS.map(([k,n,d,c])=>`<button type="button" data-buy="${k}" ${G.boost[k]||!afford(c)?'disabled':''}><span>${n}: <span class="sub">${G.boost[k]?'ready for next round':d}</span></span>${costChips(c)}</button>`).join('')}</div>`}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='modal')$('modal').classList.remove('show');return}
+ if(b.dataset.who){G.ex=b.dataset.who;$('exn').value='';document.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(b.dataset.tool!==undefined)return useTool(+b.dataset.tool);
+ if(b.dataset.set){const[k,v]=b.dataset.set.split(':');const nm=$('exn');if(nm&&nm.value.trim())G.ex=nm.value.trim();G[k]=k==='voice'?v==='true':v;save();if(k==='voice'&&!G[k])try{speechSynthesis.cancel()}catch(e){}
+  if($('modal').classList.contains('show')&&$('sheet').dataset.k==='set')settingsSheet();else if(mode==='title')title();else if(k==='read'&&$('ov').classList.contains('show')){}side();return}
+ if(b.dataset.buy){const it=EXTRAS.find(x=>x[0]===b.dataset.buy);if(!afford(it[3]))return;Object.entries(cost(it[3])).forEach(([k,v])=>G.inv[k]-=v);G.boost[it[0]]=1;save();side();const f=$('extras');if(f)f.innerHTML=extrasHTML();return}
+ const a=b.dataset.a;if(!a)return;
+ if(a==='start'){const v=($('exn')?.value||'').trim();if(v)G.ex=v;if(G.done)G=Object.assign(fresh(G.ex),{pages:G.pages,squad:G.squad,custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();brief()}
+ if(a==='reset'){G=Object.assign(fresh(G.ex),{custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();title()}
+ if(a==='play'){hide();mode='play';hud();side();if(innerWidth<840)try{document.querySelector('.board').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+ if(a==='replay')brief();
+ if(a==='chal')challenge();
+ if(a==='squad')squad();
+ if(a==='saveSquad'){G.squad=[0,1,2].map(i=>($('sq'+i).value||'').trim());const nw=G.squad.some(Boolean)&&unlock('squad');save();message();if(nw){const o=$('ov');o.insertAdjacentHTML('afterbegin',pageHTML('squad',true))}}
+ if(a==='msg')message();
+ if(a==='quiz')quiz();
+ if(a==='next'){mode='extras';show(`<div class="kick">Up next: round ${G.stage+1} · ${esc(STAGES[G.stage].n)}</div><h2>Gear up</h2><p>Spend leftover tools on something to help next round, or save them for what comes after.</p><div id="extras">${extrasHTML()}</div><button class="go" data-a="replay">Let's go</button>`)}
+ if(a==='again'){G=Object.assign(fresh(G.ex),{pages:G.pages,squad:G.squad,custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();brief()}
+ if(a==='book')book();
+ if(a==='settings')settingsSheet();
+ if(a==='say')sayOv();
+ if(a==='parent')parentSheet();
+ if(a==='saveParent'){G.custom=STAGES.map((st,i)=>($('cm'+i).value||'').trim());save();$('modal').classList.remove('show');if(mode==='title')title()}
+ if(a==='close'){$('modal').classList.remove('show');if(mode==='title')title()}});
+
+title();loop();
+}
+</script>
+</body>
+</html>
