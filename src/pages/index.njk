@@ -53,6 +53,31 @@ permalink: /
   </div>
 </section>
 
+{% for missionReady in resources.items %}
+{% if missionReady.id == 'mission-ready' %}
+<section class="bg-white py-10 md:py-14" aria-labelledby="mission-ready-heading">
+  <div class="container">
+    <div class="grid items-center overflow-hidden rounded-3xl border border-primary/15 bg-primary/5 md:grid-cols-2">
+      <img
+        src="{{ missionReady.image }}"
+        alt=""
+        class="aspect-video h-auto w-full object-cover"
+        {{ imageAttrs(missionReady.image) }}
+        loading="lazy"
+        decoding="async"
+      >
+      <div class="space-y-4 p-6 md:p-8 lg:p-10">
+        <p class="inline-flex rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white">New</p>
+        <h2 id="mission-ready-heading" class="text-2xl font-semibold text-slate-900 md:text-4xl">{{ missionReady.label }}</h2>
+        <p class="leading-relaxed text-slate-700">{{ missionReady.summary }}</p>
+        <a class="btn w-fit" href="{{ missionReady.url }}">{{ missionReady.cta }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endfor %}
+
 <section class="bg-white py-20" data-reveal>
   <div class="container text-center space-y-5">
     <p class="text-sm uppercase tracking-[0.15em] text-primary/80">At camp and across Iowa</p>

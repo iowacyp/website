@@ -52,7 +52,7 @@ permalink: /resources/index.html
       {% for program in virtualItems %}
         {% set isComingSoon = program.status == 'coming-soon' or not program.url %}
         <article id="virtual-{{ program.id | lower }}" class="virtual-program-card{% if isComingSoon %} virtual-program-card--soon{% endif %}" data-reveal>
-          <div class="virtual-program-card__media">
+          <div class="virtual-program-card__media{% if program.wideImage %} aspect-video !h-auto{% endif %}">
             {% if program.image %}
               <img
                 src="{{ program.image }}"

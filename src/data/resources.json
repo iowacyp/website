@@ -132,6 +132,20 @@
       "notes": "Monitor for URL updates each fiscal year."
     },
     {
+      "id": "mission-ready",
+      "label": "Mission READY",
+      "url": "/mission-ready/",
+      "summary": "The video call got canceled. What can your child do while they wait? In this free browser game, military kids practice handling moments like that and build a toolbox of coping skills they can use during a parent’s deployment.",
+      "category": "Iowa CYP programs",
+      "section": "cyp",
+      "status": "live",
+      "audience": ["kids", "caregivers"],
+      "format": "game",
+      "image": "/assets/img/resources/mission-ready.webp",
+      "wideImage": true,
+      "cta": "Sign up and play"
+    },
+    {
       "id": "R009A",
       "label": "Lemonade Boss Curriculum App",
       "url": "/lemonade-boss/",
