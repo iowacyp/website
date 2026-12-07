@@ -2,6 +2,19 @@
   command = "npm run build:prod"
   publish = "dist"
 
+[functions."build-your-future"]
+  included_files = ["netlify/private/build-your-future/*.html"]
+
+[[redirects]]
+  from = "/build-your-future/game/"
+  to = "/.netlify/functions/build-your-future"
+  status = 200
+
+[[redirects]]
+  from = "/build-your-future/game/play.html"
+  to = "/.netlify/functions/build-your-future?page=play"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]

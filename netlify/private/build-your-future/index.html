@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build Your Future</title>
+<meta name="claude:search" content="Landing page for Build Your Future, a free browser money game where young people live a financial life from age 10 to retirement. A bright sky hero shows a house being built in stages across a timeline of ages, followed by how the game works, a start-early bar comparison, the six money skills it practices, questions for parents and a session plan for youth programs. Like a game launch page or a financial literacy program flyer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm and plain, like a youth program flyer a parent trusts.
+   IDEA: a timeline of one life where a house gets built a stage at a time, the game's own picture.
+   PICTURE: a daytime sky over rolling hills; an empty lot at 10 grows to a finished home at 65.
+   COLOUR and TYPE: sky blue and growing green, coin gold accent, dark night band for the game; Fredoka titles, Nunito text.
+   LAYOUT: hero with title, buttons and the timeline picture; how it works; start early; skills; parents; leaders; footer. */
+:root{color-scheme:light;--sky:#7cc8f6;--sky2:#e8f8ff;--grass:#4aa557;--ink:#16202e;--mute:#4d5b70;--gold:#f2b51d;--goldd:#8a6200;--paper:#fffdf6;--card:#ffffff;--line:#e3e0d4;--night:#11151d;--grow:#2f9e5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+.i{width:1.2em;height:1.2em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:14px;font:600 19px Fredoka,sans-serif;text-decoration:none}
+.btn.main{background:var(--gold);color:#241a00;box-shadow:0 4px 0 #b8860b}
+.btn.main:hover{filter:brightness(1.05)}
+.btn.ghost{background:#ffffffcc;color:var(--ink);border:2px solid #ffffff}
+.btn:focus-visible{outline:3px solid #1d6fd6;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(#5fb5ef,#bfe6ff 70%,#e8f8ff);position:relative;overflow:hidden}
+.hero .wrap{padding-top:clamp(28px,5vw,56px)}
+.org{font-weight:800;font-size:15px;color:#0f3a5c;margin:0 0 14px}
+.hero h1{font-size:clamp(44px,8vw,84px);color:#0f2a44}
+.hero p.sub{font-size:clamp(19px,2.4vw,23px);color:#163e60;max-width:34ch;margin:12px 0 22px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.scene{display:block;width:100%;height:clamp(190px,25vw,300px);margin-top:clamp(10px,3vw,24px)}
+@keyframes drift{from{transform:translateX(-20px)}to{transform:translateX(20px)}}
+.cl{animation:drift 12s ease-in-out infinite alternate}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <p class="org">Iowa Army National Guard Child &amp; Youth Program</p>
+    <h1>Build Your Future</h1>
+    <p class="sub">Live a whole money life, from age 10 to retirement, in about 20 minutes.</p>
+    <div class="ctas">
+      <a class="btn main" href="play.html"><svg class="i" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Play now, free</a>
+      <a class="btn ghost" href="#parents">For parents and leaders</a>
+    </div>
+  </div>
+  <svg class="scene" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A house built in stages along a timeline from an empty lot at age 10 to a finished home at 65">
+    <g class="cl" fill="#fff" opacity=".85"><ellipse cx="180" cy="40" rx="60" ry="18"/><ellipse cx="150" cy="46" rx="36" ry="14"/><ellipse cx="215" cy="46" rx="40" ry="14"/></g>
+    <g class="cl" style="animation-delay:-5s" fill="#fff" opacity=".7"><ellipse cx="960" cy="30" rx="50" ry="15"/><ellipse cx="990" cy="36" rx="36" ry="12"/></g>
+    <circle cx="1090" cy="70" r="34" fill="#ffe27a" opacity=".7"/><circle cx="1090" cy="70" r="20" fill="#fff3b0"/>
+    <path d="M0 230 Q300 190 600 215 T1200 205 V300 H0Z" fill="#5fbf6a"/>
+    <path d="M0 252 Q340 226 700 246 T1200 240 V300 H0Z" fill="#4aa557"/>
+    <line x1="60" x2="1140" y1="282" y2="282" stroke="#2f7d3c" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <g id="stages"></g>
+  </svg>
+</header>
+
+<style>
+.band{padding:clamp(40px,6vw,76px) 0}
+.band h2{font-size:clamp(30px,4.4vw,46px);margin-bottom:10px}
+.lead{color:var(--mute);font-size:19px;max-width:62ch;margin:0 0 28px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.step .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:28px;margin-bottom:12px}
+.step h3{font-size:22px;margin-bottom:6px}
+.step p{margin:0;color:var(--mute)}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="lead">Every turn, life hands players a choice. Their decisions add up, year after year, until retirement.</p>
+    <div class="steps">
+      <div class="step"><div class="ic" style="background:#fff3cf;color:#8a6200"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div><h3>Make real-life choices</h3><p>A birthday check, a first car, a credit card offer, a job with a 401(k) match, a market crash.</p></div>
+      <div class="step"><div class="ic" style="background:#dff4e6;color:#1f7a45"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><h3>Invest, spend, live</h3><p>Set up savings, shop for cars and houses, and spend time on work, school or family.</p></div>
+      <div class="step"><div class="ic" style="background:#e3f1fd;color:#1d5f9e"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></div><h3>Build your home</h3><p>As net worth grows, an empty lot becomes a house. Race Cousin Max, who waits until 35 to save.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.early{background:var(--night);color:#eef1f5}
+.early .lead{color:#a3afc1}
+.bars{display:grid;gap:14px;max-width:860px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
+.bar b{font:600 18px Fredoka,sans-serif}
+.track{background:#232b38;border-radius:10px;height:44px;position:relative;overflow:hidden}
+.fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#2f9e5b,#4fd18b);display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font:600 18px Fredoka,sans-serif;color:#06170d;white-space:nowrap;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.fill.low{justify-content:flex-start;color:#eef1f5;background:linear-gradient(90deg,#3f86c4,#6cc6ff)}
+.note{color:#a3afc1;font-size:15px;margin-top:16px}
+@media(max-width:520px){.bar{grid-template-columns:76px minmax(0,1fr)}.fill{font-size:15px}}
+</style>
+<section class="band early">
+  <div class="wrap">
+    <h2>The big lesson: start early</h2>
+    <p class="lead">The same $50 a month grows very differently depending on when you start. In the game, players watch it happen.</p>
+    <div class="bars" id="bars"></div>
+    <p class="note">$50 a month until age 65, at 7% a year, the long-run average for a broad stock index fund. Real years go up and down.</p>
+  </div>
+</section>
+
+<style>
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.sk{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.sk .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:#f3f0e4;color:var(--ink)}
+.sk h3{font-size:20px;margin-bottom:4px}
+.sk p{margin:0;color:var(--mute);font-size:16px}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Six money skills, practiced</h2>
+    <p class="lead">The game covers all six areas of the National Standards for Personal Financial Education.</p>
+    <div class="skills">
+      <div class="sk"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></svg></div><div><h3>Earning</h3><p>College, trade school, the military with the TSP match, or work. New skills raise pay.</p></div></div>
+      <div class="sk"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div><div><h3>Spending</h3><p>New cars lose value fast. Small habits and subscriptions add up.</p></div></div>
+      <div class="sk"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg></div><div><h3>Saving</h3><p>An emergency fund and a budget helper that shows how much can safely be invested.</p></div></div>
+      <div class="sk"><div class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg></div><div><h3>Investing</h3><p>Index funds, bonds and riskier stocks, and staying calm when the market crashes.</p></div></div>
+      <div class="sk"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div><div><h3>Credit</h3><p>22% credit card debt versus planned loans for school, a car or a home.</p></div></div>
+      <div class="sk"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg></div><div><h3>Risk</h3><p>Surprise bills, layoffs and recessions happen. Savings soften the blow.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,30px)}
+.panel h2{font-size:clamp(26px,3.4vw,34px);display:flex;gap:10px;align-items:center}
+.panel ol,.panel ul{padding-left:22px;margin:12px 0}
+.panel li{margin:8px 0}
+.panel p{color:var(--mute)}
+.plan{list-style:none;padding:0!important}
+.plan li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);margin:0}
+.plan li:last-child{border-bottom:0}
+.plan b{font:600 20px Fredoka,sans-serif;color:var(--goldd);white-space:nowrap}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.facts span{background:#f3f0e4;border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px}
+</style>
+<section class="band" id="parents" style="background:#f6f2e4">
+  <div class="wrap two">
+    <div class="panel">
+      <h2><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-3 4.5 4.5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>For parents</h2>
+      <p>After your child plays, ask:</p>
+      <ol>
+        <li>Where did your money come from at the end?</li>
+        <li>What's one thing you'd skip buying next time?</li>
+        <li>Why did Cousin Max end up with less, even though he saved more each month?</li>
+      </ol>
+      <p>Then play together: one run investing from age 10, one waiting until 25. Compare the endings.</p>
+    </div>
+    <div class="panel">
+      <h2><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>For youth programs</h2>
+      <ul class="plan">
+        <li><b>5 min</b><span>Intro: meet Cousin Max and pick a goal.</span></li>
+        <li><b>20 min</b><span>Play one full life, alone or in pairs.</span></li>
+        <li><b>5 min</b><span>Debrief: compare Life Scores and the three parent questions.</span></li>
+      </ul>
+      <div class="facts"><span>Ages 10+</span><span>Free</span><span>No login or download</span><span>Phone, tablet or computer</span><span>No personal data collected</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cta{text-align:center}
+.cta h2{font-size:clamp(32px,5vw,52px);margin-bottom:16px}
+footer{background:var(--night);color:#a3afc1;padding:28px 0;font-size:15px}
+footer a{color:#eef1f5;font-weight:800}
+footer p{margin:6px 0;max-width:80ch}
+</style>
+<section class="band cta">
+  <div class="wrap">
+    <h2>Ready to build your future?</h2>
+    <a class="btn main" href="play.html"><svg class="i" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Play now, free</a>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <p>Brought to you by the Iowa Army National Guard Child &amp; Youth Program. More resources at <a href="https://iowacyp.com">iowacyp.com</a>.</p>
+    <p>A teaching game, not financial advice. To stay simple it leaves out taxes, inflation and insurance. Only a best score is saved, on the player's own device.</p>
+  </div>
+</footer>
+
+<script>
+{
+const r=.07/12,fv=y=>50*(Math.pow(1+r,y*12)-1)/r;
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+const rows=[10,18,25,35].map(a=>({a,v:fv(65-a)})),max=rows[0].v;
+const bars=document.getElementById('bars');
+bars.innerHTML=rows.map(x=>{const w=x.v/max*100;return `<div class="bar"><b>Start at ${x.a}</b><div class="track"><div class="fill ${w<28?'low':''}" data-w="${Math.max(w,3)}">${fmt(x.v)}</div></div></div>`}).join('');
+const grow=()=>bars.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');
+try{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){grow();io.disconnect()}},{threshold:.3});io.observe(bars)}catch(e){grow()}
+setTimeout(grow,2500);
+
+const st=document.getElementById('stages');
+const S=[[10,'Empty lot',0],[18,'Foundation',1],[25,'Framing',2],[35,'Cottage',3],[45,'Second story',5],[55,'New wing',6],[65,'Your home',7]];
+const house=(t)=>{let s='';const two=t>=5,h=two?92:50;
+ if(t===0)s+='<line x1="-50" y1="0" x2="-50" y2="-14" stroke="#a0703f" stroke-width="3"/><line x1="50" y1="0" x2="50" y2="-14" stroke="#a0703f" stroke-width="3"/><line x1="-50" y1="-12" x2="50" y2="-12" stroke="#e05a47" stroke-width="1.5"/>';
+ if(t>=1)s+='<rect x="-62" y="-7" width="124" height="7" fill="#b8b2a7"/>';
+ if(t===2){for(let x=-56;x<=56;x+=14)s+=`<rect x="${x-2}" y="-50" width="4" height="43" fill="#d9a066"/>`;s+='<rect x="-58" y="-54" width="116" height="5" fill="#c98f55"/><path d="M-60 -54L0 -86L60 -54" stroke="#c98f55" stroke-width="4" fill="none"/>'}
+ if(t>=3){
+  if(t>=7)s+='<rect x="-104" y="-74" width="46" height="74" fill="#e6d6b8"/><path d="M-110 -74L-81 -96L-52 -74Z" fill="#8f3f2e"/><rect x="-92" y="-62" width="12" height="11" fill="#ffe28a"/>';
+  if(t>=6)s+='<rect x="56" y="-62" width="46" height="62" fill="#f0e2c6"/><path d="M52 -62L79 -84L106 -62Z" fill="#a44a35"/><rect x="73" y="-48" width="12" height="11" fill="#ffe28a"/><rect x="60" y="2" width="44" height="8" rx="3" fill="#5fd0ff"/>';
+  s+=`<rect x="-56" y="${-h-7}" width="112" height="${h}" fill="#e9d7b5"/><path d="M-66 ${-h-7}L0 ${-h-45}L66 ${-h-7}Z" fill="#b5523b"/><rect x="-8" y="-31" width="16" height="24" fill="#5a3a24"/><rect x="-42" y="-38" width="12" height="11" fill="#ffe28a"/><rect x="30" y="-38" width="12" height="11" fill="#ffe28a"/>`;
+  if(two)s+='<rect x="-42" y="-82" width="12" height="11" fill="#ffe28a"/><rect x="-6" y="-82" width="12" height="11" fill="#ffe28a"/><rect x="30" y="-82" width="12" height="11" fill="#ffe28a"/>'}
+ return s};
+st.innerHTML=S.map(([age,name,t],i)=>{const x=90+i*170,y=262-[0,4,8,10,12,10,8][i],k=.62+i*.035;
+ return `<g transform="translate(${x} ${y}) scale(${k})">${house(t)}</g><text x="${x}" y="296" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" fill="#0f3a1c" font-weight="600">${age}</text>`}).join('');
+}
+</script>
+</body>
+</html>

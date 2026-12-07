@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build Your Future</title>
+<meta name="claude:search" content="A turn-based life simulation game that takes a player from age 10 to retirement. Each turn brings a life choice card, three time points to spend on work, learning, family or market research, a portfolio of index funds, bonds, sector stocks and crypto that react to market eras, and a shop of cars, houses, rentals and businesses that lose or gain value. It ends with a Life Score that weighs money and happiness, a run goal and a retirement receipt. A section below explains what players learn, with questions for parents and session tips for youth programs. Similar to a personal-finance roguelike or the Game of Life.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly game coach, never a lecture.
+   IDEA: a board game of a whole life, played one year-card at a time.
+   PICTURE: your lot being built into a home as net worth grows, next to Cousin Max's, under a sky that moves through a day of life.
+   COLOUR and TYPE: night ground, growing green, coin gold, loss coral; Fredoka titles, Nunito text.
+   LAYOUT: HUD strip, trees and race chart left, the playing card and tabs right, life log below. */
+:root{color-scheme:dark;--bg:#11151d;--panel:#1a202b;--panel2:#232b38;--line:#313b4c;--ink:#eef1f5;--mute:#a3afc1;--grow:#4fd18b;--gold:#ffc94a;--loss:#ff7a6b;--sky:#6cc6ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.45}
+.i{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.money{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+@keyframes drift{from{transform:translateX(-28px)}to{transform:translateX(28px)}}
+@keyframes rainf{from{transform:translateY(-10px);opacity:0}30%{opacity:.8}to{transform:translateY(14px);opacity:0}}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@keyframes glow{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes rise{0%{transform:translateY(26px) scaleY(.15);opacity:0}70%{transform:translateY(-4px) scaleY(1.04);opacity:1}100%{transform:none}}
+@keyframes dust{from{transform:scale(.3);opacity:.8}to{transform:scale(1.6) translateY(-6px);opacity:0}}
+@keyframes drive{from{transform:translateX(-160px)}80%{transform:translateX(6px)}to{transform:none}}
+@keyframes deal{from{transform:translateY(-18px) rotate(-3deg) scale(.96);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes floatUp{0%{transform:translateY(-6px);opacity:0}15%{transform:translateY(2px);opacity:1}75%{opacity:1}100%{transform:translateY(12px);opacity:0}}
+@keyframes fall{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(260px) rotate(540deg);opacity:.2}}
+@keyframes sweep{0%{opacity:0;transform:scale(.85)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+.drift{animation:drift 14s ease-in-out infinite alternate}
+.rainf line{animation:rainf .7s linear infinite}
+.tw{animation:twinkle 2.4s ease-in-out infinite}
+.bob{animation:bob 2.2s ease-in-out infinite}
+.glow{animation:glow 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.rise{animation:rise .9s cubic-bezier(.2,.9,.3,1.2) both;transform-box:fill-box;transform-origin:bottom}
+.dust{animation:dust 1s ease-out both;transform-box:fill-box;transform-origin:center}
+.drive{animation:drive 1.1s ease-out both}
+.deal{animation:deal .45s cubic-bezier(.2,.9,.3,1.1) both}
+.shake{animation:shake .5s ease both}
+.flt{position:absolute;left:0;top:100%;font:800 13px Nunito,sans-serif;pointer-events:none;animation:floatUp 1.6s ease-out both;white-space:nowrap;background:#0d1118;padding:1px 6px;border-radius:6px;z-index:6}
+.st{position:relative}
+.conf{position:absolute;top:0;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:fall 1.8s ease-in both}
+.treebox{position:relative}
+#yearfx{position:fixed;inset:0;display:grid;place-items:center;z-index:25;pointer-events:none}
+#yearfx div{background:rgba(13,17,24,.88);border:1px solid var(--gold);border-radius:22px;padding:18px 34px;text-align:center;animation:sweep 1.3s ease both}
+#yearfx b{display:block;font:700 clamp(34px,6vw,56px)/1 Fredoka,sans-serif;color:var(--gold)}
+#yearfx span{color:var(--mute);font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{position:sticky;top:0;z-index:5;background:#0d1118;border-bottom:1px solid var(--line);padding:10px max(3vw,14px)}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;max-width:1240px;margin:0 auto}
+.brand h1{font-size:22px;color:var(--gold)}
+.brand span{font-size:13px;color:var(--mute)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;margin-left:auto}
+.st{display:flex;flex-direction:column;line-height:1.15}
+.st span{font-size:13px;color:var(--mute)}
+.st b{font:600 20px Fredoka,sans-serif}
+.st.age b{font-size:26px;color:var(--gold)}
+.neg{color:var(--loss)!important}
+.joybar{width:120px;height:10px;border-radius:6px;background:var(--panel2);overflow:hidden;margin-top:5px}
+.joybar i{display:block;height:100%;background:linear-gradient(90deg,var(--loss),var(--gold),var(--grow));transition:width .4s}
+#hMood{font-size:13px;font-weight:800}
+.track{max-width:1240px;margin:8px auto 0;display:grid;grid-template-columns:3fr 5fr 12fr 15fr 11fr 9fr;gap:3px}
+.track div{height:6px;border-radius:3px;background:var(--panel2)}
+.track div.on{background:var(--grow)}
+.track div.now{background:linear-gradient(90deg,var(--grow) var(--p),var(--panel2) var(--p))}
+.tlabels{max-width:1240px;margin:2px auto 0;display:grid;grid-template-columns:3fr 5fr 12fr 15fr 11fr 9fr;gap:3px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.tlabels{display:none}.st b{font-size:17px}.st.age b{font-size:22px}.stats{margin-left:0}}
+</style>
+<header class="hud" id="top">
+  <div class="hrow">
+    <div class="brand"><h1>Build Your Future</h1><span id="hGoal">Age 10 to retirement. Every dollar has a future.</span></div>
+    <div class="stats">
+      <div class="st age"><span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="9" rx="1.5"/><path d="M4 15q2 2 4 0t4 0 4 0 4 0"/><path d="M12 11V7"/></svg> <span id="hStage">Kid</span></span><b id="hAge">10</b></div>
+      <div class="st"><span><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg> Cash</span><b class="money" id="hCash">$0</b></div>
+      <div class="st"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg> Invested</span><b class="money" id="hInv" style="color:var(--grow)">$0</b></div>
+      <div class="st"><span><svg class="i" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg> Card debt</span><b class="money" id="hDebt">$0</b></div><div class="st"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg> Loans</span><b class="money" id="hLoans" style="color:var(--mute)">$0</b></div>
+      <div class="st"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg> Net worth</span><b class="money" id="hNw">$0</b></div>
+      <div class="st"><span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg> <b id="hMood">Okay</b></span><div class="joybar"><i id="hJoy" style="width:60%"></i></div></div>
+    </div>
+  </div>
+  <div class="track" id="track"></div>
+  <div class="tlabels"><span>Kid</span><span>Teen</span><span>Launch</span><span>Build</span><span>Peak</span><span>Home stretch</span></div>
+</header>
+
+<style>
+.grid{max-width:1240px;margin:0 auto;padding:18px max(3vw,14px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.treebox{background:#0e1320}
+#tree{display:block;width:100%;height:auto}
+.treecap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;padding:10px 16px 14px;font-size:14px;color:var(--mute)}
+.treecap b{color:var(--grow);font-size:16px}
+.treecap .mx b{color:var(--sky)}
+.chartbox{margin-top:18px;padding:14px 16px 10px}
+.chead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline}
+.chead h3{font-size:19px}
+.key{font-size:13px;color:var(--mute);display:flex;gap:12px;align-items:center}
+.key i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.fig{position:relative;min-height:220px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<main class="grid">
+  <section>
+    <div class="box treebox">
+      <svg id="tree" viewBox="0 0 420 250" role="img" aria-label="The home you are building with your net worth, next to Cousin Max's"></svg>
+      <div class="treecap"><span>Your place: <b id="tYou">Empty lot</b></span><span id="tNote"></span><span class="mx">Max's place: <b id="tMax">Empty lot</b></span></div>
+    </div>
+    <div class="box chartbox">
+      <div class="chead"><h3>The race to retirement</h3><span class="key"><span><i style="background:var(--grow)"></i>You</span><span><i style="background:var(--sky)"></i>Max ($600/mo from 35)</span></span></div>
+      <div class="fig"><svg id="chart"></svg></div>
+    </div>
+  </section>
+
+<style>
+.tabs{display:flex;gap:6px;padding:8px;background:var(--panel2);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:1;padding:8px 10px;background:transparent;font-weight:800;color:var(--mute)}
+.tabs button.on{background:var(--bg);color:var(--ink)}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:6px}.tabs button[hidden]{display:none}
+#pane{padding:16px}
+.news{display:flex;gap:10px;align-items:flex-start;background:#2a2412;border:1px solid #6b5a22;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:15px}
+.news b{color:var(--gold);white-space:nowrap}
+.news small{display:block;color:var(--mute)}
+.card{background:linear-gradient(160deg,color-mix(in srgb,var(--st,#26324a) 32%,#1b2230),#1b2230 70%);border:1px solid #3a4862;border-radius:16px;padding:18px}
+.ctop{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:8px}
+.ctop b{color:var(--st,var(--gold));font:600 16px Fredoka,sans-serif}
+.card h2{font-size:clamp(21px,3vw,27px);margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin-top:8px;background:#2d3a54;border:1px solid #415173;transition:transform .12s,background .12s}
+.opt:hover:not(:disabled){background:#35466a;transform:translateX(3px)}
+.opt b{display:block;font-weight:800}
+.opt small{color:var(--mute);font-size:14px}
+.result{background:#13261d;border:1px solid #2c6b4a;border-radius:12px;padding:12px 14px;margin:0}
+.time{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.time h3{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pips{display:flex;gap:5px}
+.pips i{width:16px;height:16px;border-radius:50%;background:var(--gold)}
+.pips i.used{background:transparent;border:2px solid #5a6478}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.act2{text-align:left;padding:10px 12px;background:#2d3a54;border:1px solid #415173}
+.act2 b{display:block;font-size:15px}
+.act2 small{color:var(--mute);font-size:13px;line-height:1.3;display:block}
+.act2 .cnt{float:right;color:var(--gold);font-size:13px;font-weight:800}
+.go{width:100%;padding:12px;margin-top:14px;background:var(--gold);color:#1b1505;font:600 19px Fredoka,sans-serif}
+.go:hover:not(:disabled){filter:brightness(1.07)}
+.hint{color:var(--mute);font-size:14px;margin:10px 2px 0}
+.yr{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.yr b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{padding:6px 14px;min-height:38px;background:var(--panel2);font-size:14px;font-weight:800}
+.chips button.on{background:var(--gold);color:#1b1505}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ic{width:44px;height:44px;border-radius:12px;background:var(--panel2);display:grid;place-items:center}
+.ic svg{width:26px;height:26px}
+.it b{font-weight:800}
+.it small{display:block;color:var(--mute);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;margin-top:3px}
+.tags .p{color:var(--ink);font-weight:800}.tags .f{color:var(--gold)}.tags .d{color:var(--loss)}.tags .u{color:var(--grow)}
+.act{display:flex;flex-direction:column;gap:6px}
+.act button{padding:6px 12px;min-height:40px;font-size:14px;font-weight:800;background:var(--grow);color:#06170d;white-space:nowrap}
+.act button.alt{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+@media(max-width:480px){.item{grid-template-columns:36px minmax(0,1fr)}.ic{width:36px;height:36px}.act{grid-column:1/-1;flex-direction:row}.act button{flex:1}}
+.sec{margin-bottom:20px}
+.sec h3{font-size:18px;margin-bottom:8px}
+.sec p{margin:4px 0;color:var(--mute);font-size:15px}
+.bigv{font:600 34px Fredoka,sans-serif;color:var(--grow)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.presets button{min-height:40px;padding:6px 12px;background:var(--panel2);font-weight:800;font-size:14px}
+.presets button.on{background:var(--grow);color:#06170d}
+.warn{color:var(--loss)!important}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.row span:last-child{font-weight:800;white-space:nowrap}
+.row button{min-height:34px;padding:2px 10px;font-size:13px;font-weight:800;background:var(--panel2);border:1px solid var(--line);margin-left:8px}
+.meter{height:10px;border-radius:6px;background:var(--panel2);overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;background:var(--grow)}
+.mixbar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--panel2);margin:8px 0 4px}
+.aic{font-size:24px;display:grid}
+.asset{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.asset .sw{width:12px;height:36px;border-radius:4px}
+.asset small{display:block;color:var(--mute);font-size:13px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:38px;min-height:38px;background:var(--panel2);border:1px solid var(--line);font-weight:800;font-size:18px}
+.step span{width:44px;text-align:center;font-weight:800}
+.own{padding:12px 0;border-bottom:1px solid var(--line)}
+.own .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.own .bar{height:8px;border-radius:4px;background:#3a2226;overflow:hidden;margin:8px 0 4px}
+.own .bar i{display:block;height:100%}
+.own small{color:var(--mute);font-size:13px}
+.own button{padding:6px 12px;min-height:38px;background:var(--panel2);border:1px solid var(--line);font-size:14px;font-weight:800}
+.helper{background:#13261d;border:1px solid #2c6b4a;border-radius:14px;padding:12px 14px;margin:10px 0}
+.helper.bad{background:#2b1616;border-color:#7a3530}
+.helper>b{font:600 17px Fredoka,sans-serif;display:block;margin-bottom:4px}
+.helper .tot{font-weight:800;border-bottom:0;font-size:16px}
+.helper p{color:var(--ink)!important}
+.helper .small{font-size:13px;color:var(--mute)!important}
+.helper .okline{color:var(--grow)!important;font-weight:800}
+.helper details{margin-top:8px;font-size:14px}.helper summary{cursor:pointer;color:var(--mute);font-weight:800}
+.fit{width:100%;background:var(--grow);color:#06170d;font-weight:800;margin-top:4px}
+.presets button.overb{border:1px solid var(--loss);color:var(--loss)}
+.presets button.overb.on{background:var(--loss);color:#2b0d08}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+</style>
+  <section class="box">
+    <nav class="tabs" id="tabs">
+      <button data-t="life" class="on"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 15s-3-2-3.8-3.8a1.9 1.9 0 0 1 3.8-1.3 1.9 1.9 0 0 1 3.8 1.3C15 13 12 15 12 15z"/></svg> Life</button>
+      <button data-t="invest"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg> Invest</button>
+      <button data-t="shop"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg> Shop</button>
+      <button data-t="garage"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg> Garage</button>
+      <button data-t="money"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg> Budget</button>
+    </nav>
+    <div id="pane"></div>
+  </section>
+</main>
+
+<style>
+.logband{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px) 40px}
+.logband h3{font-size:19px;margin-bottom:8px}
+#log{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:280px;overflow:auto}
+#log li{display:flex;gap:10px;font-size:15px;padding:6px 10px;background:var(--panel);border-radius:10px}
+#log li em{font-style:normal;color:var(--mute);min-width:24px;font-weight:800}
+#log li .i{margin-top:3px}#log li.good .i{color:var(--grow)}#log li.bad .i{color:var(--loss)}#log li.spend .i{color:var(--gold)}#log li .i{color:var(--mute)}
+#log li.good span{color:var(--grow)}#log li.bad span{color:var(--loss)}#log li.spend span{color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:#0d1118;border:1px solid var(--gold);color:var(--ink);padding:12px 18px;border-radius:14px;max-width:min(92vw,460px);z-index:20;transition:transform .3s;font-weight:600}
+#toast.show{transform:translate(-50%,0)}
+.over{position:fixed;inset:0;z-index:30;background:rgba(6,9,14,.88);display:grid;place-items:center;padding:16px;overflow:auto}
+.over[hidden]{display:none}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:22px;max-width:660px;width:100%;padding:clamp(20px,4vw,34px);max-height:94vh;overflow:auto}
+.dlg h2{font-size:clamp(30px,5vw,44px);color:var(--gold);margin-bottom:8px}
+.dlg p{color:var(--mute)}
+.dlg ul{padding-left:20px}
+.dlg li{margin:6px 0}
+.kick{font-size:14px;color:var(--grow);font-weight:800;margin:0 0 4px}
+.goals{display:grid;gap:8px;margin-top:12px}
+.goals button{text-align:left;padding:12px 14px;background:#2d3a54;border:1px solid #415173}
+.goals button b{display:block}
+.goals button small{color:var(--mute);font-size:14px}
+.goals button .done{float:right;color:var(--grow);font-size:13px;font-weight:800}
+.score{display:flex;gap:16px;align-items:center;margin:14px 0}
+.score .gr{font:700 64px/1 Fredoka,sans-serif;color:var(--gold);width:92px;height:92px;border-radius:50%;border:4px solid var(--gold);display:grid;place-items:center;flex:none}
+.score p{margin:0}
+.goalres{padding:10px 14px;border-radius:12px;font-weight:800;margin:10px 0}
+.goalres.ok{background:#13261d;border:1px solid #2c6b4a;color:var(--grow)}
+.goalres.no{background:#2b1616;border:1px solid #7a3530;color:var(--loss)}
+.rec{background:#f4efe2;color:#1d1a14;border-radius:12px;padding:16px 18px;margin:16px 0;font-variant-numeric:tabular-nums}
+.rec .row{border-bottom:1px dashed #b9ae95}
+.rec .tot{font-weight:800;font-size:18px;border-bottom:0}
+.rec .g{color:#137a45}.rec .l{color:#b23b2b}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}
+</style>
+<section class="logband"><h3>Life log</h3><ol id="log"></ol></section>
+
+<style>
+.about{max-width:1240px;margin:0 auto;padding:10px max(3vw,14px) 60px}
+.about h2{font-size:clamp(28px,4vw,40px);color:var(--gold);margin:0 0 6px}
+.about .lede{color:var(--mute);font-size:18px;max-width:70ch;margin:0 0 22px}
+.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-bottom:26px}
+.big3 div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.big3 .i{font-size:30px;color:var(--gold);margin-bottom:6px}
+.big3 h3{font-size:20px;margin-bottom:4px}
+.big3 p{margin:0;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.col h3{font-size:20px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.col ul{margin:0;padding-left:0;list-style:none}
+.col li{padding:7px 0;border-bottom:1px dashed var(--line)}
+.col li:last-child{border-bottom:0}
+.col li b{color:var(--ink)}
+.col li span{color:var(--mute)}
+.col ol{margin:0;padding-left:20px}
+.col ol li{border:0;padding:5px 0}
+.fine{color:var(--mute);font-size:14px;margin-top:20px;max-width:80ch}
+.playbtn{display:inline-block;margin-top:18px;padding:12px 22px;background:var(--gold);color:#1b1505;font:600 18px Fredoka,sans-serif;border-radius:12px}
+</style>
+<section class="about" id="about">
+  <h2>Why this game</h2>
+  <p class="lede">Build Your Future lets a young person live a whole financial life, from age 10 to retirement, in about 20 minutes. They make the choices; the game shows where those choices lead.</p>
+  <div class="big3">
+    <div><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Start early</h3><p>A little invested at 15 beats a lot invested at 35. Players watch it happen against Cousin Max.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 6c0 4 3 7 8 6z"/><path d="M12 14c0-3 3-6 8-5 0 4-3 6-8 5z"/></svg><h3>Small choices add up</h3><p>Packing lunch, keeping the old car, skipping a subscription. The game totals what those choices become.</p></div>
+    <div><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg><h3>Money isn't the whole score</h3><p>Happiness counts too. Saving everything and skipping life earns a low grade, just like spending everything.</p></div>
+  </div>
+  <div class="cols">
+    <div class="col"><h3><svg class="i" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/></svg> What players practice</h3><ul>
+      <li><b>Earning:</b> <span>college, trade school, the military (with the TSP match) or work. Skills raise pay.</span></li>
+      <li><b>Spending:</b> <span>new cars lose value fast. Subscriptions and habits add up.</span></li>
+      <li><b>Saving:</b> <span>emergency funds and paying yourself first.</span></li>
+      <li><b>Investing:</b> <span>compound growth, index funds, risk and staying calm in a crash.</span></li>
+      <li><b>Credit:</b> <span>22% card debt versus planned loans. What a car payment really costs.</span></li>
+      <li><b>Risk:</b> <span>surprise bills, layoffs and recessions happen. Planning softens them.</span></li></ul></div>
+    <div class="col"><h3><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-3 4.5 4.5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg> For parents</h3>
+      <p style="color:var(--mute);margin:0 0 8px">After your kid plays, ask:</p><ol>
+      <li>Where did your money come from at the end?</li>
+      <li>What's one thing you'd skip buying next time?</li>
+      <li>Why did Cousin Max end up with less, even though he saved more each month?</li></ol>
+      <p style="color:var(--mute);margin:12px 0 0">Then play together. Try a run where you start investing at 10 and one where you wait until 25.</p></div>
+    <div class="col"><h3><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></svg> For programs and leaders</h3><ul>
+      <li><b>Fits a 30-minute session:</b> <span>5 minutes intro, 20 minutes play, 5 minutes debrief.</span></li>
+      <li><b>Ages 10 and up.</b> <span>Features unlock with age, so younger players aren't overwhelmed.</span></li>
+      <li><b>Built for replay:</b> <span>five different goals and a letter-grade Life Score.</span></li>
+      <li><b>Free and private:</b> <span>runs in any web browser, no login or download. Only a best score is saved, on the player's own device.</span></li>
+      <li><b>Covers all six areas</b> <span>of the national personal finance standards: earning, spending, saving, investing, credit and risk.</span></li></ul></div>
+  </div>
+  <p class="fine">A teaching game, not financial advice. To stay simple it leaves out taxes, inflation and insurance, and uses a 7% long-run average for a broad stock index fund. Real markets go up and down, and nobody can predict next year.</p>
+  <a class="playbtn" href="#top" id="playNow">Play the game</a>
+</section>
+<div id="toast" role="status"></div>
+<div id="yearfx" aria-hidden="true"></div>
+<div id="over" class="over" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fmt=n=>{const a=Math.abs(n),g=n<0?'-':'';if(a>=1e6)return g+'$'+(a/1e6).toFixed(2)+'M';if(a>=1e5)return g+'$'+Math.round(a/1e3)+'K';return g+'$'+Math.round(a).toLocaleString('en-US')};
+const pct=r=>(r>=0?'+':'')+(r*100).toFixed(1)+'%';
+const pay=(P,r,n)=>P*r/(1-Math.pow(1+r,-n));
+const rnd=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fvAnn=(m,yrs)=>{const r=.07/12,n=Math.max(0,yrs)*12;return n?m*(Math.pow(1+r,n)-1)/r:0};
+const pick=o=>{let x=Math.random();for(const k in o){x-=o[k];if(x<=0)return k}return Object.keys(o)[0]};
+
+const RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+const ph=ms=>`style="animation-delay:-${Date.now()%ms}ms"`;
+let FX={tierPrev:null,carPrev:null,cardNew:false,histLen:0,hud:{}};
+const IC={
+cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+chart:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+bank:'<path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+cake:'<rect x="4" y="11" width="16" height="9" rx="1.5"/><path d="M4 15q2 2 4 0t4 0 4 0 4 0"/><path d="M12 11V7"/><path d="M12 3.5q1.2 1.5 0 2.5-1.2-1 0-2.5z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
+hustle:'<rect x="1" y="7" width="13" height="9" rx="1"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/>',
+learn:'<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/>',
+family:'<path d="M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-3 4.5 4.5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',
+health:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+research:'<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',
+bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
+down:'<path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/>',
+sprout:'<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 6c0 4 3 7 8 6z"/><path d="M12 14c0-3 3-6 8-5 0 4-3 6-8 5z"/>',
+tool:'<path d="M14.5 5.5a4 4 0 0 0 5 5L11 19a2.1 2.1 0 0 1-3-3l8.5-8.5"/>',
+star:'<path d="M12 3l2.8 5.8 6.2.8-4.5 4.3 1.1 6.1L12 17l-5.6 3 1.1-6.1L3 9.6l6.2-.8z"/>',
+warn:'<path d="M12 3l10 17H2z"/><path d="M12 9v5M12 17h.01"/>',
+news:'<path d="M3 11v3l11 5V6z"/><path d="M14 8a4 4 0 0 1 0 8M6 14v5"/>',
+index:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/>',
+bonds:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+tech:'<rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+energy:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+crypto:'<circle cx="12" cy="12" r="9"/><path d="M9 8h4.5a2 2 0 0 1 0 4H9h5a2 2 0 0 1 0 4H9zM9 8v8M11 6v2M11 16v2"/>',
+life:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 15s-3-2-3.8-3.8a1.9 1.9 0 0 1 3.8-1.3 1.9 1.9 0 0 1 3.8 1.3C15 13 12 15 12 15z"/>'};
+const ic=(n,c)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${c?` style="color:${c}"`:''}>${IC[n]}</svg>`;
+const ASSETS=[
+{k:'index',n:'Index fund',d:'A slice of the whole market. Steady over time.',c:'#4fd18b'},
+{k:'bonds',n:'Bonds',d:'Loans to governments and companies. Safe and slow.',c:'#c9d2e0'},
+{k:'tech',n:'Tech stocks',d:'Huge upside, huge drops.',c:'#c99bff'},
+{k:'energy',n:'Energy stocks',d:'Oil, power and solar. Loves shortages.',c:'#ff9f43'},
+{k:'crypto',n:'Crypto',d:'Anything can happen. It usually does.',c:'#ff7a6b'}];
+const ERAS={
+ steady:{n:'Steady Growth',h:'Economists expect a calm, steady year.',r:{index:[.08,.12],bonds:[.035,.03],tech:[.1,.22],energy:[.06,.18],crypto:[.12,.6]},house:.03,next:{steady:.5,techboom:.15,energy:.12,housing:.13,recession:.1}},
+ techboom:{n:'Tech Boom',h:'Everyone is talking about the next big app. Tech stocks are flying.',r:{index:[.15,.1],bonds:[.02,.02],tech:[.45,.25],energy:[.03,.15],crypto:[.8,.8]},house:.04,next:{techbust:.55,steady:.3,techboom:.15}},
+ techbust:{n:'Tech Bust',h:'Tech companies are burning cash. Some say the bubble is about to pop.',r:{index:[-.12,.08],bonds:[.06,.03],tech:[-.35,.15],energy:[.02,.12],crypto:[-.55,.25]},house:.02,next:{recovery:.7,recession:.3}},
+ energy:{n:'Energy Shock',h:'Oil prices are spiking and inflation is creeping up.',r:{index:[-.02,.1],bonds:[-.04,.04],tech:[-.08,.2],energy:[.38,.2],crypto:[-.15,.4]},house:.02,next:{steady:.5,recession:.35,energy:.15}},
+ housing:{n:'Housing Boom',h:'Home prices are climbing fast. Everyone wants to buy.',r:{index:[.09,.1],bonds:[.03,.02],tech:[.1,.2],energy:[.05,.15],crypto:[.1,.5]},house:.12,next:{steady:.45,recession:.4,housing:.15}},
+ recession:{n:'Recession',h:'Layoffs are rising. The market looks shaky.',r:{index:[-.16,.08],bonds:[.08,.03],tech:[-.22,.15],energy:[-.15,.12],crypto:[-.45,.25]},house:-.06,next:{recovery:.85,recession:.15}},
+ recovery:{n:'Recovery',h:'Hiring is picking up. Cautious optimism everywhere.',r:{index:[.2,.08],bonds:[.02,.02],tech:[.3,.18],energy:[.14,.15],crypto:[.45,.5]},house:.05,next:{steady:.7,techboom:.15,housing:.15}}};
+const GOALS=[
+ {k:'max',n:'Beat Cousin Max',d:'Finish with more invested than Max.',end:65},
+ {k:'triple',n:'Triple Max',d:'Finish with three times what Max has invested.',end:65},
+ {k:'early',n:'Retire at 55',d:'The game ends at 55. Have a $1M net worth by then.',end:55},
+ {k:'debtfree',n:'Debt-free life',d:'Never carry more than $1,000 on a credit card, and owe nothing at 65.',end:65},
+ {k:'happy',n:'Millionaire and happy',d:'A $1M net worth and average happiness of 60 or more.',end:65}];
+const ACTS=[
+ {k:'work',n:'Extra shifts',kn:'Extra chores',d:'+10% pay, tiring',kd:'+$120/yr'},
+ {k:'hustle',n:'Side hustle',kn:'Sell crafts',d:'+$4K/yr, very tiring',kd:'+$250/yr'},
+ {k:'learn',n:'Learn a skill',kn:'Study hard',d:'+3% pay for life',kd:'Better first job'},
+ {k:'family',n:'Family and friends',kn:'Time with friends',d:'+happiness, +memory',kd:'+happiness'},
+ {k:'health',n:'Health and rest',kn:'Sports and sleep',d:'+happiness, fewer surprises',kd:'+happiness'},
+ {k:'research',n:'Research markets',kn:'Read about investing',d:'Trust the forecast',kd:''}];
+
+const ICON={
+fun:'<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5" fill="#ffc94a"/><circle cx="16" cy="11" r="1.4" fill="#1a202b"/><circle cx="18" cy="13.5" r="1.4" fill="#1a202b"/><path d="M6 12.5h4M8 10.5v4" stroke="#1a202b" stroke-width="1.8" stroke-linecap="round"/></svg>',
+ride:'<svg viewBox="0 0 24 24"><path d="M3 15v-3l2.5-4.5h9L18 12h2.5a1.5 1.5 0 0 1 1.5 1.5V15z" fill="#ff7a6b"/><circle cx="7" cy="16" r="2.4" fill="#eef1f5"/><circle cx="17" cy="16" r="2.4" fill="#eef1f5"/><path d="M7 11.5l1.5-2.8h5l2 2.8z" fill="#1a202b"/></svg>',
+home:'<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z" fill="#4fd18b"/><rect x="10" y="14" width="4" height="6" fill="#1a202b"/></svg>',
+bet:'<svg viewBox="0 0 24 24"><rect x="3" y="13" width="4" height="8" rx="1" fill="#ffc94a"/><rect x="10" y="8" width="4" height="13" rx="1" fill="#ffc94a"/><rect x="17" y="3" width="4" height="18" rx="1" fill="#ffc94a"/></svg>',
+trip:'<svg viewBox="0 0 24 24"><path d="M2 14l20-7-6 13-3-5z" fill="#6cc6ff"/><path d="M13 15l-3 5v-6" fill="#3d8ec0"/></svg>',
+sub:'<svg viewBox="0 0 24 24"><path d="M5 9a7 7 0 0 1 12.5-3M19 15a7 7 0 0 1-12.5 3" stroke="#c99bff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M18 2v4.5h-4.5M6 22v-4.5h4.5" stroke="#c99bff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>'};
+const CATS={fun:'Fun stuff',ride:'Rides',home:'Homes',bet:'Big bets',trip:'Trips',sub:'Subscriptions'};
+
+const ITEMS=[
+{id:'sneakers',c:'fun',n:'Limited sneakers',p:150,lot:.3,dep:.5,j:4,min:10,d:'Fresh for about a month.'},
+{id:'bike',c:'fun',n:'Mountain bike',p:350,lot:.15,dep:.15,j:4,min:10,d:'Freedom on two wheels.'},
+{id:'console',c:'fun',n:'Game console',p:450,lot:.2,dep:.25,j:7,min:10,d:'Every friend is online tonight.'},
+{id:'phone',c:'fun',n:'Newest phone',p:1100,lot:.2,dep:.35,j:6,min:12,d:'Like last year\'s, but shinier.'},
+{id:'oldphone',c:'fun',n:'Last year\'s phone',p:450,lot:.2,dep:.35,j:4,min:12,hide:1,d:''},
+{id:'pc',c:'fun',n:'Gaming PC',p:2500,lot:.2,dep:.3,j:8,min:14,d:'RGB lights included.'},
+{id:'watch',c:'fun',n:'Designer watch',p:3500,lot:.35,dep:.1,j:5,min:18,d:'Tells the same time as your phone.'},
+{id:'hottub',c:'fun',n:'Hot tub',p:9000,lot:.3,dep:.12,up:700,j:8,min:22,needHouse:1,d:'Needs a house you own. And chemicals.'},
+{id:'beater',c:'ride',n:'$3K beater',p:3000,lot:0,dep:.12,up:1800,j:1,min:16,car:1,d:'Ugly. Paid off. Runs.'},
+{id:'raycar',c:'ride',n:'Uncle Ray\'s old car',p:2000,lot:0,dep:.12,up:1600,j:3,min:16,car:1,hide:1,d:''},
+{id:'sedan',c:'ride',n:'Used sedan',p:14000,lot:.05,dep:.12,up:2000,j:4,min:16,car:1,fin:1,d:'Someone else already took the big value drop.'},
+{id:'suv',c:'ride',n:'Brand-new SUV',p:42000,lot:.2,dep:.15,up:2800,j:9,min:18,car:1,fin:1,d:'That new-car smell costs about $8K.'},
+{id:'sports',c:'ride',n:'Sports car',p:62000,lot:.22,dep:.15,up:4200,j:14,min:18,car:1,fin:1,d:'Fast. So is the insurance bill.'},
+{id:'truck',c:'ride',n:'Lifted truck',p:68000,lot:.2,dep:.14,up:4000,j:12,min:18,car:1,fin:1,d:'Ready to tow a boat you don\'t own yet.'},
+{id:'jetski',c:'ride',n:'Jet ski',p:15000,lot:.2,dep:.14,up:1200,j:8,min:21,fin:1,d:'Used about six weekends a year.'},
+{id:'boat',c:'ride',n:'Ski boat',p:45000,lot:.25,dep:.12,up:5000,j:12,min:25,fin:1,d:'Boat stands for Break Out Another Thousand.'},
+{id:'usedboat',c:'ride',n:'"Barely used" boat',p:28000,lot:.05,dep:.12,up:5000,j:10,min:25,fin:1,hide:1,d:''},
+{id:'roommates',c:'home',n:'Rent with roommates',rent:9000,j:3,min:18,d:'Cheap. Someone eats your leftovers.'},
+{id:'apt',c:'home',n:'Your own apartment',rent:15000,j:6,min:18,d:'Quiet, and all yours.'},
+{id:'starter',c:'home',n:'Starter house',p:240000,house:1,upr:.03,j:10,min:22,d:'Gains value in most eras. Taxes and repairs never stop.'},
+{id:'dream',c:'home',n:'Big house with a pool',p:620000,house:1,upr:.035,j:16,min:25,d:'Bigger mortgage, bigger everything.'},
+{id:'rental',c:'bet',n:'Rental house',p:180000,rental:1,upr:.04,j:0,min:25,d:'Tenants pay $1,800 a month. Vacancies, repairs and bad tenants happen.'},
+{id:'biz',c:'bet',n:'Start a small business',p:25000,biz:1,j:4,min:21,d:'Lean for two years. Then it thrives, limps along or fails. Skills help.'},
+{id:'school',c:'bet',n:'Go back to school',p:30000,school:1,j:-3,min:24,d:'Two years at half pay, then about 30% more pay for life. Paid with a loan.'},
+{id:'concert',c:'trip',n:'Concert tickets',p:150,j:5,mem:1,min:12,d:'Memories don\'t depreciate.'},
+{id:'weekend',c:'trip',n:'Weekend road trip',p:700,j:6,mem:1,min:16,d:'Gas, snacks, a great story.'},
+{id:'spring',c:'trip',n:'Spring break in Florida',p:1800,j:8,mem:1,min:18,d:'Sunburn included.'},
+{id:'vacation',c:'trip',n:'Big family vacation',p:6000,j:12,mem:1,min:22,d:'The one everyone talks about for years.'},
+{id:'gamepass',c:'sub',n:'Game pass',m:17,j:1,min:10,d:'Small. Every month. Forever.'},
+{id:'stream',c:'sub',n:'Streaming bundle',m:45,j:2,min:13,d:'Four apps, one show you actually watch.'},
+{id:'gym',c:'sub',n:'Gym membership',m:55,j:2,min:16,d:'Great, if you go.'},
+{id:'coffee',c:'sub',n:'Daily coffee shop',m:150,j:2,min:18,d:'Only $5 at a time.'},
+{id:'meals',c:'sub',n:'Meal kit delivery',m:240,j:2,min:20,d:'Convenient. Not cheap.'}];
+const itm=id=>ITEMS.find(i=>i.id===id);
+
+let S,tab='life',cat='fun',toastT;
+const fresh=g=>({goal:g.k,endAge:g.end,age:10,cash:60,hold:{index:0,bonds:0,tech:0,energy:0,crypto:0},alloc:{index:100,bonds:0,tech:0,energy:0,crypto:0},contrib:0,matchT:0,debt:0,loans:[],own:[],subs:{},housing:'parents',career:null,salary:0,growth:0,monthly:0,little:0,cut:0,littleVal:0,littleN:0,joy:60,joySum:0,joyYrs:0,mem:0,stuff:0,subT:0,leak:0,match:0,kids:[],crashes:0,maxInv:0,hist:[{a:10,y:0,m:0}],log:[],used:[],card:null,choice:null,uid:1,short:false,lastR:null,lastInc:0,lastExp:0,flags:{},era:'steady',prevEra:'steady',forecast:'steady',researched:false,energy:2,acts:{},skill:0,school:null,healthy:false,turnStart:0,turnIn:0,turnEras:[],turnChange:0,turnR:{}});
+
+const port=()=>ASSETS.reduce((t,a)=>t+S.hold[a.k],0);
+const weights=()=>{if(S.age<18&&!S.flags.kidMix){const w={};ASSETS.forEach(a=>w[a.k]=a.k==='index'?1:0);return w}const t=ASSETS.reduce((s,a)=>s+S.alloc[a.k],0);const w={};ASSETS.forEach(a=>w[a.k]=t?S.alloc[a.k]/t:(a.k==='index'?1:0));return w};
+const addPort=n=>{const w=weights();ASSETS.forEach(a=>S.hold[a.k]+=n*w[a.k]);S.turnIn+=n};
+const joy=n=>{S.joy=clamp(S.joy+n,0,100)};
+const spend=(n,stuff)=>{S.cash-=n;if(stuff)S.stuff+=n};
+const invest=n=>{addPort(n);S.contrib+=n};
+const gift=n=>{invest(n);S.littleVal+=n;S.littleN++};
+const save=n=>{S.cash-=n;gift(n)};
+const habit=(m,label)=>{S.little+=m;if(S.age>=18)S.cut+=m*12;S.littleN++;return `${label}: $${m}/mo now goes to investing`};
+const log=(t,k)=>{S.log.unshift({a:S.age,t,k:k||''})};
+const hasCar=()=>S.own.some(o=>itm(o.id).car);
+const ownsHome=()=>S.housing==='owned';
+const startAge=()=>({college:22,trade:20,military:18,work:18})[S.career]||99;
+const stage=a=>a<13?'Kid':a<18?'Teen':a<30?'Launch':a<45?'Build':a<56?'Peak':'Home stretch';
+const stepYrs=()=>Math.min(S.age<18?1:S.age<30?2:5,S.endAge-S.age);
+const loanTotal=()=>S.loans.reduce((t,l)=>t+l.bal,0);
+const netWorth=()=>S.cash+port()-S.debt-loanTotal()+S.own.reduce((t,o)=>t+o.val,0);
+const addLoan=(name,P,r,n)=>{const u=S.uid++;S.loans.push({uid:u,name,bal:P,r,pmt:pay(P,r,n)});return u};
+const atR=n=>n*Math.pow(1.07,Math.max(0,S.endAge-S.age));
+const mood=()=>S.joy>=70?['Thriving','var(--grow)']:S.joy>=35?['Okay','var(--ink)']:S.joy>=20?['Stressed','var(--gold)']:['Burned out','var(--loss)'];
+const goalOf=()=>GOALS.find(g=>g.k===S.goal);
+
+function income(){const a=S.age;if(a<13)return 480;if(a<16)return 1500;if(a<18)return 5000;
+ const c=S.career;if(!c)return 0;if(c==='college'&&a<22)return 7000;if(c==='trade'&&a<20)return 16000;
+ if(S.school&&a<S.school.until)return S.salary*.5;return S.salary}
+const student=()=>S.age>=18&&((S.career==='college'&&S.age<22)||(S.career==='trade'&&S.age<20)||(S.school&&S.age<S.school.until&&false));
+function subsCost(){return Object.keys(S.subs).filter(k=>S.subs[k]).reduce((t,k)=>t+itm(k).m*12,0)}
+function costs(){
+ if(S.age<18){const s=subsCost();return{living:0,rent:0,ride:0,kids:0,upkeep:0,subs:s,total:s}}
+ const stu=student(),living=stu?Math.max(4000,income()*.55-S.cut*.5):Math.max(8000,Math.max(14000,income()*.62)-S.cut),rent=({roommates:9000,apt:15000})[S.housing]||0,ride=hasCar()||stu?0:2000;
+ const kids=S.kids.filter(k=>S.age<k).length*Math.max(6000,income()*.15);
+ const upkeep=S.own.reduce((t,o)=>{const it=itm(o.id);return t+(it.upr?o.val*it.upr:(it.up||0))},0);
+ const subs=subsCost();return{living,rent,ride,kids,upkeep,subs,total:living+rent+ride+kids+upkeep+subs}}
+
+function room(){
+ const inc=income(),c=costs(),side=S.own.reduce((t,o)=>{const it=itm(o.id);return t+(it.rental?21600*.88-1500:it.biz?(o.yrs<2?-4000:o.profit||0):0)},0);
+ const loans=S.loans.reduce((t,l)=>t+Math.min(l.pmt,l.bal*(1+l.r)),0)+(S.flags.extraMort&&S.loans.some(l=>l.name.startsWith('Mortgage'))?S.flags.extraMort:0);
+ const habits=S.little*12,ef=S.age<18?0:c.total/4,efTop=Math.max(0,ef-Math.max(0,S.cash))/2,card=Math.min(S.debt,Math.max(0,inc*.15));
+ const yr=inc+side-c.total-loans-habits-efTop-card;
+ return{inc:inc+side,spend:c.total,loans,habits,efTop,card,yr,mo:Math.max(0,Math.floor(yr/12/5)*5)}}
+function year(e){
+ const a=S.age,E=ERAS[e],c=costs();let inc=income(),side=0;
+ for(const o of S.own){const it=itm(o.id);
+  if(it.rental){if(Math.random()<.12)log('Rental sat empty most of the year: no rent','bad');else side+=21600;if(Math.random()<.08){side-=5000;log('Bad tenant trashed the rental: -$5,000','bad')}}
+  if(it.biz){o.yrs++;if(o.yrs<=2){side-=4000;o.val=15000}else{
+   if(!o.out){const r=Math.random(),t=.3+S.skill*.04;o.out=r<t?'thrive':r<t+.4?'meh':'fail';o.profit=o.out==='thrive'?22000:5000;
+    log(o.out==='thrive'?'Your business took off!':o.out==='meh'?'Your business is scraping by.':'Your business failed. It\'s gone.',o.out==='fail'?'bad':o.out==='thrive'?'good':'')}
+   if(o.out==='fail'){o.val=0;o.dead=1}else{if(o.out==='thrive')o.profit*=1.1;side+=o.profit;o.val=o.profit*(o.out==='thrive'?3:2)}}}}
+ S.own=S.own.filter(o=>!o.dead);
+ let cash=S.cash+inc+side-c.total;S.subT+=c.subs;S.lastInc=inc+side;S.lastExp=c.total;
+ for(const L of S.loans){const due=Math.min(L.pmt,L.bal*(1+L.r));L.bal=L.bal*(1+L.r)-due;cash-=due;S.lastExp+=due}
+ const done=S.loans.filter(L=>L.bal<=1);if(done.length){S.loans=S.loans.filter(L=>L.bal>1);done.forEach(L=>log(`Paid off: ${L.name}`,'good'))}
+ S.debt*=1.22;if(cash>1000&&S.debt>0){const p=Math.min(S.debt,cash-1000);S.debt-=p;cash-=p}
+ const want=(S.monthly+S.little)*12,can=Math.max(0,Math.min(want,cash-(a<18?0:1000))),lit=Math.min(S.little*12,can);
+ cash-=can;S.short=can<want-1;
+ const mt=S.match&&a>=startAge()?Math.min(can,S.match*S.salary):0;
+ const r={};ASSETS.forEach(x=>{const [m,sd]=E.r[x.k];r[x.k]=clamp(m+sd*rnd(),x.k==='crypto'?-.85:-.5,x.k==='crypto'?2.5:.8)});S.lastR=r;
+ const w=weights(),amt=can+mt;ASSETS.forEach(x=>{S.hold[x.k]=S.hold[x.k]*(1+r[x.k])+amt*w[x.k]*(1+r[x.k]/2)});
+ S.contrib+=can;S.matchT+=mt;S.turnIn+=amt;
+ S.littleVal=S.littleVal*(1+r.index)+lit*(1+r.index/2);
+ S.maxInv=S.maxInv*(1+r.index)+(a>=35?7200*(1+r.index/2):0);ASSETS.forEach(x=>S.turnR[x.k]*=1+r[x.k]);
+ if(cash>0)cash*=1.01;
+ const buf=Math.max(c.total/2,a<18?400:3000);
+ if(cash>buf){const lk=(cash-buf)*.6;cash-=lk;S.stuff+=lk;S.leak+=lk;if(lk>200)log(`Lifestyle creep: ${fmt(lk)} of idle cash got spent on this and that`,'spend')}
+ if(cash<0){S.debt+=-cash;log(`Came up ${fmt(-cash)} short and it went on a credit card at 22%. This year: earned ${fmt(inc+side)}, spent ${fmt(c.total)}, loan payments ${fmt(S.lastExp-c.total)}, invested ${fmt(can)}.`,'bad');toast(`You came up ${fmt(-cash)} short. Check the Budget tab.`);cash=0}
+ S.cash=cash;if(S.debt>1000)S.flags.cardDebt=1;
+ const lim=Math.max(15000,inc*.6);
+ if(S.debt>lim){const v=S.own.filter(o=>!itm(o.id).house).sort((x,y)=>y.val-x.val)[0]||(S.debt>lim*3&&S.own.find(o=>itm(o.id).house));
+  if(v){sell(v.u);log(`Debt got out of hand. You had to sell the ${itm(v.id).n.toLowerCase()}.`,'bad');const p=Math.min(S.debt,Math.max(0,S.cash));S.debt-=p;S.cash-=p}
+  else if(S.debt>lim*3){S.debt*=.6;joy(-15);log('Debt settlement: creditors cut what you owe, but your credit is wrecked for years.','bad')}}
+ for(const o of S.own){const it=itm(o.id);if(it.house||it.rental)o.val*=1+E.house;else if(it.dep)o.val*=1-it.dep}
+ const subsJ=Object.keys(S.subs).filter(k=>S.subs[k]).reduce((t,k)=>t+itm(k).j,0);
+ const home={apt:3,owned:5}[S.housing]||0,kidsJ=S.kids.filter(k=>S.age<k).length*2;
+ S.joy+=(44+Math.min(S.mem*1.2,20)+subsJ+home+kidsJ-S.joy)*.3;
+ if(S.housing==='parents'&&a>=23)joy(-4);if(S.debt>5000)joy(-5);if(S.school&&a<S.school.until)joy(-2);joy(0);
+ S.joySum+=S.joy;S.joyYrs++;
+ S.age++;
+ if(S.career&&S.age>startAge()&&S.age<56){const g=S.joy>=70?S.growth+.015:S.joy<35?0:S.growth;S.salary*=1+g}
+ if(S.career==='college'&&S.age===22&&!S.flags.sl){S.flags.sl=1;addLoan('Student loan',30000,.05,10);log(`Graduated! Student loan payments start: ${fmt(pay(30000,.05,10))}/yr`)}
+ if(S.career==='trade'&&S.age===20&&!S.flags.sl){S.flags.sl=1;addLoan('Trade school loan',9000,.05,5);log('Certified! Now earning a full paycheck.','good')}
+ if(S.school&&S.age===S.school.until){S.salary*=1.3;log(`Finished school: pay is up 30% to ${fmt(S.salary)}`,'good')}
+ if(S.housing==='base'&&S.age>=22){S.housing='roommates';log('Moved off base and in with roommates ($9,000/yr rent)')}
+ S.hist.push({a:S.age,y:port(),m:S.maxInv})}
+
+function shock(){
+ if(S.age<18){if(Math.random()<.35){const g=20+Math.round(Math.random()*6)*10;S.cash+=g;log(`Birthday cards from relatives: +${fmt(g)}`,'good');toast(`Birthday cards: +${fmt(g)}`)}return}
+ let p=.45+(S.joy<35?.15:0)-(S.healthy?.15:0)-(S.joy>=70?.1:0);if(Math.random()>p)return;
+ const o=[['Surprise medical bill',S.healthy?-1000:-2500],['Cracked phone screen',-300],['Year-end bonus',3000],['Tax refund',1200],['Vet bill for the dog',-1200]];
+ if(S.joy<35)o.push(['Stress-ordered takeout for months',-1500],['Missed work, lost a bonus',-2000]);
+ if(hasCar())o.push(['Transmission died',-2200],['Fender bender deductible',-1000]);
+ if(ownsHome())o.push(['The roof started leaking',-9000],['Water heater burst',-1800]);
+ const [t,v]=o[Math.floor(Math.random()*o.length)];S.cash+=v;
+ const m=`${t}: ${v<0?'-':'+'}${fmt(Math.abs(v))}`+(v<0&&S.cash<0?'. No emergency fund, so it goes on a card.':'');
+ log(m,v<0?'bad':'good');toast(m)}
+
+function buy(id,mode){
+ const it=itm(id);
+ if(it.c==='trip'){spend(it.p,1);joy(it.j);S.mem++;return `${it.n}: ${fmt(it.p)}. Memories don't depreciate.`}
+ if(it.school){S.school={until:S.age+2};S.flags.school=1;addLoan('School loan',30000,.06,10);joy(it.j);return 'Went back to school: two lean years ahead'}
+ if(it.biz){spend(25000);S.own.push({u:S.uid++,id,paid:25000,val:15000,age:S.age,yrs:0,out:null,profit:0});joy(it.j);return 'Started a small business with $25,000'}
+ if(it.house||it.rental){if(it.house&&ownsHome())return'You already own a house. Sell it in the Garage first.';
+  const dp=it.rental?.2:.1,down=it.p*dp;S.cash-=down;const L=addLoan('Mortgage: '+it.n,it.p-down,.065,30);
+  S.own.push({u:S.uid++,id,paid:it.p,val:it.p,age:S.age,loan:L});if(it.house)S.housing='owned';joy(it.j);
+  return `Bought a ${it.n.toLowerCase()} for ${fmt(it.p)} (${fmt(down)} down, ${fmt(pay(it.p-down,.065,30))}/yr mortgage)`}
+ let L=null;
+ if(mode==='loan')L=addLoan('Loan: '+it.n,it.p,.08,5);else spend(it.p);
+ S.stuff+=it.p;S.own.push({u:S.uid++,id,paid:it.p,val:it.p*(1-(it.lot||0)),age:S.age,loan:L});joy(it.j);
+ return `Bought ${it.n} for ${fmt(it.p)}${L?` on a 5-year loan (${fmt(pay(it.p,.08,5))}/yr)`:''}. Invested instead: about ${fmt(atR(it.p))} at ${S.endAge}.`}
+function sell(u){
+ const o=S.own.find(x=>x.u===u),it=itm(o.id),gross=it.house||it.rental?o.val*.94:o.val;let p=gross;const L=S.loans.find(l=>l.uid===o.loan);
+ if(L){p-=L.bal;S.loans=S.loans.filter(l=>l!==L)}
+ S.cash+=p;S.own=S.own.filter(x=>x!==o);if(it.house)S.housing='apt';joy(-Math.round(it.j/2));
+ return `Sold ${it.n} (paid ${fmt(o.paid)}, sold for ${fmt(gross)})`+(L?`. After the loan, you ${p<0?'still owed '+fmt(-p):'kept '+fmt(p)}`:'')}
+const sellCars=()=>S.own.filter(o=>itm(o.id).car).forEach(o=>sell(o.u));
+const kid=()=>{S.kids.push(S.age+18);S.mem++;S.flags.kid=1};
+const houseVal=n=>{const h=S.own.find(o=>itm(o.id).house);if(h)h.val+=n};
+function setCareer(c,sal,g,msg){S.career=c;S.salary=sal*(1+.04*Math.min(S.skill,5));S.growth=g;return msg+(S.skill?` Your studying bumped starting pay to ${fmt(S.salary)}.`:'')}
+
+const CAREER={id:'career',t:'You just turned 18. What comes next?',o:[
+ {l:'Four-year college',s:'$30K in student loans, bigger paycheck at 22',fx:()=>setCareer('college',54000,.03,'Headed to college.')},
+ {l:'Trade school',s:'$9K loan, full paycheck at 20',fx:()=>setCareer('trade',46000,.03,'Started trade school.')},
+ {l:'Enlist in the military',s:'Paid from day one, housing covered, 5% TSP match',fx:()=>{const m=setCareer('military',31000,.035,'Enlisted and signed up for the TSP match.');S.housing='base';S.match=.05;S.flags.m=1;return m}},
+ {l:'Go straight to work',s:'Paycheck now, slower raises',fx:()=>setCareer('work',30000,.02,'Went straight to work.')}]};
+const MATCH={id:'match',t:'Your job will match 4% of your pay into a 401(k). Free money!',o:[
+ {l:'Sign up and set auto-invest to 4%',fx:()=>{S.match=.04;S.flags.m=1;S.monthly=Math.max(S.monthly,Math.ceil(S.salary*.04/12/5)*5);return `Joined the 401(k): $${S.monthly}/mo plus the match`},k:'good'},
+ {l:'Sign up, keep my current amount',fx:()=>{S.match=.04;S.flags.m=1;return 'Joined the 401(k) match'}},
+ {l:'Skip it for now',fx:()=>{S.flags.m=1;return 'Skipped the 401(k) match. That\'s free money left on the table.'},k:'bad'}]};
+const CRASH={id:'crash',pre:()=>{S.crashes++},t:()=>`Market crash! You lost ${fmt(-S.turnChange)}. Everyone is panicking.`,o:[
+ {l:'Hold steady',s:'Markets have always recovered, eventually',fx:()=>{joy(-2);return 'Held through the crash'}},
+ {l:'Sell everything to cash',s:'Stop the bleeding',fx:()=>{const v=port();S.cash+=v;ASSETS.forEach(a=>S.hold[a.k]=0);return `Panic-sold ${fmt(v)} at the bottom`},k:'bad'},
+ {l:'Buy the dip',s:'Move spare cash in while prices are low',fx:()=>{const m=Math.max(0,Math.min(S.cash-1000,15000));S.cash-=m;invest(m);return `Bought the dip with ${fmt(m)}`},k:'good'}]};
+const REST={id:'rest',rep:1,t:'A quiet stretch. Nothing big happened.',o:[{l:'Keep going',fx:()=>'A quiet stretch'}]};
+
+const EV=[
+{id:'bday',a:[10,12],t:'Grandma mails you $50 for your birthday.',o:[
+ {l:'Buy the LEGO set',fx:()=>{S.stuff+=50;joy(6);return 'Spent $50 birthday money on LEGO'}},
+ {l:'Invest all $50',fx:()=>{gift(50);return 'Invested $50 of birthday money'},k:'good'},
+ {l:'Split it',s:'$25 fun, $25 invested',fx:()=>{S.stuff+=25;joy(3);gift(25);return 'Invested $25, spent $25'}}]},
+{id:'lemon',a:[10,13],t:'It\'s a hot Saturday. Lemonade stand?',o:[
+ {l:'Go big: $20 in supplies',s:'Good odds, not a sure thing',need:20,fx:()=>{const w=Math.random()<.6;S.cash+=w?60:-20;joy(w?4:-1);return w?'Lemonade stand cleared $60':'Clouds rolled in. Lemonade stand lost $20'}},
+ {l:'Stay in and game',fx:()=>{joy(2);return 'Stayed in and played games'}}]},
+{id:'game',a:[10,15],t:'Everybody is getting the new $70 video game.',o:[
+ {l:'Buy it day one',need:70,fx:()=>{spend(70,1);joy(5);return 'Bought the new game for $70'}},
+ {l:'Wait for the $30 sale, invest the other $40',need:70,fx:()=>{spend(30,1);save(40);joy(3);return 'Waited for the sale and invested $40'},k:'good'},
+ {l:'Play it at a friend\'s house',fx:()=>{joy(2);return 'Played the new game at a friend\'s house'}}]},
+{id:'found',a:[10,14],t:'You find a $20 bill on the sidewalk.',o:[
+ {l:'Candy run',fx:()=>{S.stuff+=20;joy(2);return 'Turned $20 into candy'}},
+ {l:'Invest it',fx:()=>{gift(20);return 'Invested a found $20'},k:'good'}]},
+{id:'mom',a:[11,15],t:'Mom will match every dollar you invest this year.',o:[
+ {l:'Invest $100',s:'Mom adds $100',need:100,fx:()=>{save(100);addPort(100);S.matchT+=100;return 'Invested $100 and Mom matched it'},k:'good'},
+ {l:'Invest $25',s:'Mom adds $25',need:25,fx:()=>{save(25);addPort(25);S.matchT+=25;return 'Invested $25 and Mom matched it'}},
+ {l:'Nah',fx:()=>'Passed on Mom\'s match'}]},
+{id:'mow',a:[13,16],t:'A neighbor needs someone to mow lawns all summer.',o:[
+ {l:'Take the job',s:'+$900, less free time',fx:()=>{S.cash+=900;joy(-2);return 'Mowed lawns all summer: +$900'},k:'good'},
+ {l:'Enjoy the summer',fx:()=>{joy(3);return 'Took the summer off'}}]},
+{id:'phone',a:[13,17],t:'Your phone is three years old. The newest one is $1,100.',o:[
+ {l:'Get the newest one',need:1100,fx:()=>buy('phone')},
+ {l:'Get last year\'s model',s:'$450',need:450,fx:()=>buy('oldphone')},
+ {l:'Keep mine and invest $200',need:200,fx:()=>{save(200);return 'Kept the old phone and invested $200'},k:'good'},
+ {l:'Keep mine',fx:()=>{joy(-1);return 'Kept the old phone'}}]},
+{id:'snacks',a:[13,17],t:'Gas station snacks after school add up to $5 a day.',o:[
+ {l:'Worth it',fx:()=>{const s=Math.min(Math.max(S.cash,0),400);spend(s,1);joy(2);return `Spent ${fmt(s)} on snacks this year`}},
+ {l:'Pack snacks from home',s:'Invest $25/mo instead',fx:()=>habit(25,'Started packing snacks'),k:'good'}]},
+{id:'prom',a:[16,17],t:'Homecoming is coming up.',o:[
+ {l:'Go all out',s:'$600',need:600,fx:()=>{spend(600,1);joy(8);S.mem++;return 'Went all out for homecoming: $600'}},
+ {l:'Keep it simple',s:'$150',need:150,fx:()=>{spend(150,1);joy(6);S.mem++;return 'Simple homecoming, great night: $150'}},
+ {l:'Skip it, movie night with friends',fx:()=>{joy(4);return 'Movie night instead of homecoming'}}]},
+{id:'firstcar',a:[16,17],cond:()=>!hasCar(),t:'You can drive! Uncle Ray will sell you his old car for $2,000.',o:[
+ {l:'Buy Uncle Ray\'s car',need:2000,fx:()=>buy('raycar')},
+ {l:'Parents co-sign a loan for a new SUV',s:'$42K at 8% for 5 years',fx:()=>buy('suv','loan'),k:'spend'},
+ {l:'Keep riding the bus',fx:()=>{joy(-2);return 'Kept riding the bus'}}]},
+{id:'summer',a:[14,17],t:'What\'s the plan this summer?',o:[
+ {l:'Full-time summer job',s:'+$2,500',fx:()=>{S.cash+=2500;joy(-2);return 'Worked all summer: +$2,500'},k:'good'},
+ {l:'Camp counselor',s:'+$1,200 and great memories',fx:()=>{S.cash+=1200;joy(4);S.mem++;return 'Camp counselor summer: +$1,200'}},
+ {l:'Pool and sleeping in',fx:()=>{joy(5);return 'Lazy summer'}}]},
+{id:'roth',a:[15,17],t:'A teacher explains a Roth IRA: it grows tax-free for life.',o:[
+ {l:'Open one with $500',need:500,fx:()=>{save(500);return 'Opened a Roth IRA with $500'},k:'good'},
+ {l:'Open one with $100',need:100,fx:()=>{save(100);return 'Opened a Roth IRA with $100'},k:'good'},
+ {l:'Maybe later',fx:()=>'Put off opening a Roth IRA'}]},
+{id:'hotstock',a:[14,17],t:'A kid at school says his tech stocks doubled.',o:[
+ {l:'Move half my money into tech',fx:()=>{const v=S.hold.index*.5;S.hold.index-=v;S.hold.tech+=v;return `Moved ${fmt(v)} from the index fund into tech stocks`}},
+ {l:'Stay boring',fx:()=>'Kept the index fund',k:'good'}]},
+{id:'card',a:[18,22],t:'Pre-approved credit card! $5,000 limit.',o:[
+ {l:'Swipe for clothes and a speaker',s:'$2,000 at 22% interest',fx:()=>{S.debt+=2000;S.stuff+=2000;joy(6);return 'Put $2,000 on a new credit card'},k:'bad'},
+ {l:'Use it, pay it off every month',s:'Earn small rewards',fx:()=>{S.cash+=150;return 'Used the card like cash and earned $150 in rewards'},k:'good'},
+ {l:'No thanks',fx:()=>'Passed on the credit card'}]},
+{id:'cancun',a:[18,27],t:'Your friends are booking a trip to Cancun. $1,800 each.',o:[
+ {l:'Book it',fx:()=>{spend(1800,1);joy(10);S.mem++;return 'Cancun with friends: $1,800'},k:'spend'},
+ {l:'Road trip instead',s:'$400',fx:()=>{spend(400,1);joy(7);S.mem++;return 'Cheap road trip with friends: $400'}},
+ {l:'Stay home and invest $1,000',fx:()=>{save(1000);joy(-3);return 'Skipped the trip and invested $1,000'},k:'good'}]},
+{id:'lunch',a:[19,50],t:'Lunch out with coworkers runs $14 a day.',o:[
+ {l:'Pack lunch most days',s:'Invest $200/mo',fx:()=>habit(200,'Started packing lunch'),k:'good'},
+ {l:'Keep eating out',s:'Good for friendships at work',fx:()=>{joy(3);return 'Kept eating lunch out with coworkers'}}]},
+{id:'streams',a:[20,45],t:'You pay for six streaming services and watch two.',o:[
+ {l:'Cancel four',s:'Invest $50/mo',fx:()=>habit(50,'Cancelled four streaming services'),k:'good'},
+ {l:'Keep them all',s:'+$600/yr spending',fx:()=>{S.cut-=600;joy(1);return 'Kept every streaming service'}}]},
+{id:'crypto',a:[19,35],t:'A friend swears a new coin is going to the moon.',o:[
+ {l:'Put in $2,000',s:'Huge risk',fx:()=>{S.cash-=2000;const w=Math.random()<.2;if(w)S.cash+=10000;joy(w?6:-4);return w?'The coin mooned: +$8,000 profit':'The coin crashed. Lost $2,000'}},
+ {l:'$100 for fun',fx:()=>{S.cash-=100;return 'Put $100 in the coin for fun. It vanished.'}},
+ {l:'Stick with the plan',fx:()=>'Passed on the coin',k:'good'}]},
+{id:'hustle',a:[19,45],t:'A friend wants a partner for a food stand.',o:[
+ {l:'Go in for $1,500',s:'Could pay off, eats weekends',fx:()=>{const w=Math.random()<.5;S.cash+=w?5000:-1500;joy(w?4:-3);return w?'Food stand was a hit: +$5,000':'Food stand flopped: -$1,500'}},
+ {l:'Protect your weekends',fx:()=>{joy(3);return 'Kept weekends free'}}]},
+{id:'raise',a:[23,55],rep:1,cond:()=>S.career&&S.age>=startAge(),pre:()=>{S.salary*=1.06},t:()=>`You got a 6% raise! Pay is now ${fmt(S.salary)} a year.`,o:[
+ {l:'Upgrade your lifestyle',s:'+$4,000/yr spending, happier',fx:()=>{S.cut-=4000;joy(8);return 'Spent the raise on a nicer life'},k:'spend'},
+ {l:'Invest half the raise',fx:()=>{const m=Math.round(S.salary*.028/12/5)*5;S.monthly+=m;joy(3);return `Invested half the raise: +$${m}/mo auto-invest`},k:'good'},
+ {l:'Invest all of it',fx:()=>{const m=Math.round(S.salary*.056/12/5)*5;S.monthly+=m;return `Invested the whole raise: +$${m}/mo auto-invest`},k:'good'}]},
+{id:'wedding',a:[25,34],t:'You\'re getting married! How big is the wedding?',o:[
+ {l:'Big wedding',s:'$35,000',fx:()=>{spend(35000);joy(10);S.mem+=2;return 'Big wedding: $35,000'},k:'spend'},
+ {l:'Backyard wedding',s:'$10,000',fx:()=>{spend(10000);joy(10);S.mem+=2;return 'Backyard wedding: $10,000'}},
+ {l:'Courthouse and a great trip',s:'$4,000',fx:()=>{spend(4000);joy(9);S.mem+=2;return 'Courthouse wedding and honeymoon: $4,000'}}]},
+{id:'baby',a:[27,38],t:'A baby is on the way! Kids cost about 15% of your pay until 18.',o:[
+ {l:'Brand-new everything',s:'$8,000 nursery',fx:()=>{kid();spend(8000,1);joy(8);return 'Baby! Bought all-new gear: $8,000'}},
+ {l:'Hand-me-downs and thrift',s:'$1,500',fx:()=>{kid();spend(1500,1);joy(8);return 'Baby! Thrifted the gear: $1,500'},k:'good'},
+ {l:'Not yet',s:'Maybe later',fx:()=>'Decided to wait on kids'}]},
+{id:'trade',a:[26,58],cond:()=>hasCar(),t:'Your old car runs fine. The dealer has a shiny new truck.',o:[
+ {l:'Trade it in for the new truck',s:'$68K on a 5-year loan',fx:()=>{sellCars();return buy('truck','loan')},k:'spend'},
+ {l:'Drive it 3 more years',s:'Invest $300/mo instead of a car payment',fx:()=>habit(300,'Kept the old car'),k:'good'}]},
+{id:'layoff',a:[30,58],t:()=>`You got laid off! Cash on hand: ${fmt(S.cash)}.`,o:[
+ {l:'Take the first offer',s:'10% less pay',fx:()=>{S.salary*=.9;joy(-3);return 'Laid off. Took a new job at 10% less pay'},k:'bad'},
+ {l:'Hold out for a better job',s:'Six months with no paycheck',fx:()=>{const c=S.salary*.5;S.cash-=c;S.salary*=1.08;joy(-4);return `Laid off. Six months without pay (-${fmt(c)}), then landed 8% more`}}]},
+{id:'promo',a:[30,52],t:'A promotion, but you\'d have to move away.',o:[
+ {l:'Take it',s:'+15% pay, $6,000 to move, leave friends',fx:()=>{S.salary*=1.15;spend(6000);joy(-6);return 'Promotion! +15% pay'},k:'good'},
+ {l:'Stay put',fx:()=>{joy(4);return 'Turned down the move'}}]},
+{id:'usedboat',a:[30,55],t:'Your neighbor is selling a "barely used" boat for $28,000.',o:[
+ {l:'Buy it with a loan',fx:()=>buy('usedboat','loan'),k:'spend'},
+ {l:'Borrow it one weekend a summer',fx:()=>{joy(3);S.mem++;return 'Borrowed the neighbor\'s boat for a weekend'},k:'good'}]},
+{id:'inherit',a:[35,60],t:'A great-aunt leaves you $25,000.',o:[
+ {l:'Invest all of it',fx:()=>{invest(25000);return 'Invested a $25,000 inheritance'},k:'good'},
+ {l:'Dream trip, invest the rest',s:'$10K trip',fx:()=>{invest(15000);S.stuff+=10000;joy(12);S.mem+=2;return 'Took a $10K dream trip, invested $15K'}},
+ {l:'Pay off debts first',fx:()=>{let m=25000;const d=Math.min(m,S.debt);S.debt-=d;m-=d;for(const L of [...S.loans].sort((x,y)=>y.r-x.r)){const p=Math.min(m,L.bal);L.bal-=p;m-=p}S.loans=S.loans.filter(L=>L.bal>1);invest(m);return `Paid down debt, invested ${fmt(m)}`}}]},
+{id:'remodel',a:[30,62],cond:()=>ownsHome(),t:'Your kitchen is very 1998. Remodel?',o:[
+ {l:'Full remodel',s:'$45,000',fx:()=>{spend(45000,1);houseVal(25000);joy(8);return 'Full kitchen remodel: $45,000 (added about $25K of value)'},k:'spend'},
+ {l:'Paint and new hardware',s:'$3,000',fx:()=>{spend(3000,1);houseVal(4000);joy(5);return 'Kitchen refresh: $3,000'},k:'good'},
+ {l:'It still cooks',fx:()=>'Kept the old kitchen'}]},
+{id:'payoff',a:[35,60],cond:()=>S.loans.some(l=>l.name.startsWith('Mortgage')),t:'Pay off your 6.5% mortgage early, or invest the extra?',o:[
+ {l:'Throw $300/mo extra at the mortgage',s:'A guaranteed 6.5% return, peace of mind',fx:()=>{S.flags.extraMort=(S.flags.extraMort||0)+3600;joy(3);return 'Paying $300/mo extra on the mortgage'}},
+ {l:'Invest the $300/mo instead',s:'Probably more money, more swings',fx:()=>{S.monthly+=300;return 'Invested $300/mo more instead of paying the mortgage early'}}]},
+{id:'convert',a:[40,56],t:'You\'ve always wanted a convertible. This one is $62,000.',o:[
+ {l:'Buy it (5-year loan)',fx:()=>buy('sports','loan'),k:'spend'},
+ {l:'Rent one for a weekend',s:'$400',fx:()=>{spend(400,1);joy(6);S.mem++;return 'Rented a convertible for a weekend: $400'},k:'good'},
+ {l:'Not worth it',fx:()=>'Skipped the convertible'}]},
+{id:'catchup',a:[50,62],t:'At 50 you can put extra into retirement. Do it?',o:[
+ {l:'Add $500/mo',fx:()=>{S.monthly+=500;return 'Catch-up contributions: +$500/mo'},k:'good'},
+ {l:'Add $200/mo',fx:()=>{S.monthly+=200;return 'Catch-up contributions: +$200/mo'},k:'good'},
+ {l:'Not now',fx:()=>'Skipped catch-up contributions'}]},
+{id:'glide',a:[50,60],t:'Retirement is close. Move some money into safer bonds?',o:[
+ {l:'Move 40% into bonds',fx:()=>{const v=port()*.4;ASSETS.forEach(a=>S.hold[a.k]*=.6);S.hold.bonds+=v;S.alloc.bonds=Math.max(S.alloc.bonds,40);return `Shifted ${fmt(v)} into bonds`}},
+ {l:'Stay all in stocks',s:'More growth, more risk',fx:()=>'Stayed all in stocks'}]},
+{id:'helpkid',a:[48,62],cond:()=>S.flags.kid,t:'Your grown kid asks for $20,000 for a new car.',o:[
+ {l:'Give them $20,000',fx:()=>{spend(20000);joy(4);return 'Gave your kid $20,000 for a car'}},
+ {l:'$5,000 for a used car, plus a Roth IRA for them',fx:()=>{spend(5000);joy(8);S.mem++;return 'Helped with a used car and started their Roth IRA'},k:'good'},
+ {l:'Teach them to buy used',fx:()=>{joy(2);return 'Gave advice instead of cash'}}]},
+{id:'reunion',a:[22,64],t:'Old friends are planning a reunion trip.',o:[
+ {l:'Go',s:'$1,500',fx:()=>{spend(1500,1);joy(9);S.mem++;return 'Reunion trip with old friends: $1,500'}},
+ {l:'Skip it',fx:()=>{joy(-3);return 'Skipped the reunion'}}]},
+{id:'gymidle',a:[20,60],cond:()=>S.subs.gym,t:'You haven\'t used your gym in a year.',o:[
+ {l:'Cancel it, run outside',fx:()=>{S.subs.gym=false;joy(1);return 'Cancelled the unused gym: saves $660/yr'},k:'good'},
+ {l:'Keep it, I\'ll go Monday',fx:()=>'Kept the gym membership'}]}];
+
+function newTurn(){
+ S.energy=S.age<18?2:3;S.acts={};S.healthy=false;S.researched=false;
+ S.forecast=Math.random()<.6?S.era:pickOther(S.era);draw()}
+const pickOther=e=>{const k=Object.keys(ERAS).filter(x=>x!==e);return k[Math.floor(Math.random()*k.length)]};
+function draw(){
+ const a=S.age;let c;
+ if(a===18&&!S.career)c=CAREER;
+ else if(S.crashes<3&&S.turnChange<-Math.max(2000,S.turnStart*.08)&&['recession','techbust'].some(x=>S.turnEras.includes(x)))c=CRASH;
+ else if(S.career&&!S.flags.m&&a>=startAge()&&a>=22)c=MATCH;
+ else{const pool=EV.filter(e=>a>=e.a[0]&&a<=e.a[1]&&(e.rep||!S.used.includes(e.id))&&(!e.cond||e.cond()));c=pool[Math.floor(Math.random()*pool.length)]||REST}
+ if(!c.rep&&c.id!=='crash')S.used.push(c.id);if(c.pre)c.pre();
+ S.card={c,t:typeof c.t==='function'?c.t():c.t};S.choice=null;FX.cardNew=true;if(c.id==='crash')setTimeout(()=>bump('main'),50)}
+function choose(i){const o=S.card.c.o[i];if(o.need&&S.age<18&&S.cash<o.need)return;const msg=o.fx();S.choice=msg;log(msg,o.k);render()}
+function useAct(k){
+ if(S.energy<=0||(S.acts[k]||0)>=2)return;S.energy--;S.acts[k]=(S.acts[k]||0)+1;const n=stepYrs(),kid=S.age<18;let m;
+ if(k==='work'){const g=kid?120*n:Math.round(income()*.1*n);S.cash+=g;joy(-3);m=`${kid?'Extra chores':'Extra shifts'}: +${fmt(g)}`}
+ if(k==='hustle'){const g=(kid?250:4000)*n;S.cash+=g;joy(kid?-2:-5);m=`${kid?'Sold crafts online':'Side hustle'}: +${fmt(g)}`}
+ if(k==='learn'){joy(-1);if(S.career&&!kid){S.salary*=1.03;S.skill++;m=`Learned a new skill: pay up 3% to ${fmt(S.salary)}`}else{S.skill++;m='Studied hard. It will show up in your first paycheck.'}}
+ if(k==='family'){joy(9);S.mem++;m='Time with the people you love'}
+ if(k==='health'){joy(5);S.healthy=true;m='Sleeping, moving, eating well'}
+ if(k==='research'){S.researched=true;S.forecast=Math.random()<.92?S.era:pickOther(S.era);m=`Researched the markets: expecting ${ERAS[S.forecast].n}`}
+ log(m,k==='work'||k==='hustle'?'good':'');render()}
+let stepYrsPrev=1;
+function advance(){
+ if(!S.choice)return;const n=stepYrs();stepYrsPrev=n;const a0=S.age;
+ if(S.energy>0){joy(S.energy*2);log(`Rested with ${S.energy} unused time point${S.energy>1?'s':''}`)}
+ if(S.flags.extraMort){const L=S.loans.find(l=>l.name.startsWith('Mortgage'));if(L){const p=Math.min(L.bal,S.flags.extraMort*n,Math.max(0,S.cash));L.bal-=p;S.cash-=p}}
+ S.turnStart=port();S.turnIn=0;S.turnEras=[];ASSETS.forEach(x=>S.turnR[x.k]=1);let e=S.era;
+ for(let i=0;i<n;i++){S.turnEras.push(e);year(e);e=pick(ERAS[e].next)}
+ S.prevEra=S.turnEras[S.turnEras.length-1];S.era=e;S.turnChange=port()-S.turnStart-S.turnIn;
+ log(`Markets: ${[...new Set(S.turnEras)].map(x=>ERAS[x].n).join(' → ')}. Your portfolio ${S.turnChange>=0?'gained':'lost'} ${fmt(Math.abs(S.turnChange))}.`,S.turnChange>=0?'good':'bad');
+ shock();
+ if(S.age>=18&&S.joy<20){S.salary*=.92;S.cash-=2500;S.stuff+=2500;joy(10);log('Burned out: missed a promotion (-8% pay) and blew $2,500 on an impulse spree.','bad');toast('Burned out! Happiness this low costs real money.')}
+ else if(S.age>=18&&S.joy<35){S.cash-=800;S.stuff+=800;log('Stressed: $800 of stress spending.','bad')}
+ if(!RM){$('#yearfx').innerHTML=`<div><span>${stage(a0)}</span><b>${a0} → ${S.age}</b><span>${[...new Set(S.turnEras)].map(x=>ERAS[x].n).join(' → ')}</span></div>`;clearTimeout(FX.yt);FX.yt=setTimeout(()=>$('#yearfx').innerHTML='',1400)}
+ if(S.age>=S.endAge){render();end();return}
+ UNL.forEach(([ua,n,d])=>{if(S.age>=ua&&S.age-stepYrsPrev<ua){log(`Unlocked: ${n}`,'good');toast(`Unlocked: ${n} (${d})`)}});
+ newTurn();render()}
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200)}
+
+function bump(sel){if(RM)return;const e=$(sel);if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+function confetti(){if(RM)return;const b=$('.treebox');const cols=['#ffc94a','#4fd18b','#ff7a6b','#6cc6ff','#c99bff'];for(let i=0;i<34;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'%';c.style.background=cols[i%5];c.style.animationDelay=Math.random()*.4+'s';b.appendChild(c);setTimeout(()=>c.remove(),2400)}}
+function tween(id,v,signed){
+ const el=$(id),old=FX.hud[id];FX.hud[id]=v;
+ if(old==null||RM||Math.abs(v-old)<1){el.textContent=fmt(v);return}
+ const d=v-old,f=document.createElement('span');f.className='flt';f.textContent=(d>0?'+':'−')+fmt(Math.abs(d));f.style.color=(signed?-d:d)>0?'var(--grow)':'var(--loss)';el.parentElement.appendChild(f);setTimeout(()=>f.remove(),1500);
+ const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/650),e=1-Math.pow(1-k,3);el.textContent=fmt(old+d*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function renderHUD(){
+ $('#hAge').textContent=S.age;$('#hStage').textContent=stage(S.age);
+ const c=$('#hCash');tween('#hCash',S.cash);c.classList.toggle('neg',S.cash<0);
+ tween('#hInv',port());
+ const d=$('#hDebt');tween('#hDebt',S.debt,1);d.classList.toggle('neg',S.debt>0);tween('#hLoans',loanTotal(),1);
+ const nw=netWorth(),n=$('#hNw');tween('#hNw',nw);n.classList.toggle('neg',nw<0);
+ $('#hJoy').style.width=S.joy+'%';const [mt,mc]=mood();const hm=$('#hMood');hm.textContent=mt;hm.style.color=mc;
+ $('#hGoal').textContent=`Goal: ${goalOf().n}. Retire at ${S.endAge}.`;
+ const seg=[[10,13],[13,18],[18,30],[30,45],[45,56],[56,65]];
+ $('#track').innerHTML=seg.map(([s,e])=>S.age>=e?'<div class="on"></div>':S.age>s?`<div class="now" style="--p:${(S.age-s)/(e-s)*100}%"></div>`:'<div></div>').join('')}
+
+const SKY=[[10,'#7cc8f6','#e8f8ff','#5fbf6a','#4aa557'],[18,'#3f9be0','#bfe6ff','#3f9e55','#2f8545'],[30,'#3a78b8','#f6cf8e','#3a8a4c','#2b6e3c'],[45,'#4b3f7e','#ff9566','#2f6a3e','#24532f'],[56,'#0f1630','#3a3262','#1d3b27','#17301f']];
+function sceneSVG(){
+ const a=S.age,sk=SKY.filter(x=>a>=x[0]).pop(),t=(a-10)/55,night=a>=56;
+ let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[1]}"/><stop offset="1" stop-color="${sk[2]}"/></linearGradient><radialGradient id="sun"><stop offset="0" stop-color="#fff6c8"/><stop offset=".55" stop-color="${a>=45?'#ffb347':'#ffd84a'}"/><stop offset="1" stop-color="${a>=45?'#ff8a3d':'#ffc94a'}" stop-opacity="0"/></radialGradient></defs><rect width="420" height="250" fill="url(#sky)"/>`;
+ if(night){for(let i=0;i<30;i++){const x=(i*157)%420,y=(i*83)%130+6;s+=`<circle class="tw" style="animation-delay:-${(i*370)%2400}ms" cx="${x}" cy="${y}" r="${i%3?1:1.6}" fill="#fff"/>`}
+  s+=`<circle cx="240" cy="36" r="16" fill="#f4efe2"/><circle cx="248" cy="31" r="14" fill="${sk[1]}"/>`}
+ else{const sx=30+t*400,sy=190-Math.sin(Math.min(1,t*1.15)*Math.PI)*160;s+=`<circle class="glow" ${ph(4000)} cx="${sx}" cy="${sy}" r="34" fill="url(#sun)"/><circle cx="${sx}" cy="${sy}" r="15" fill="#fff3b0"/>`}
+ const e=S.turnEras.length?S.turnEras[S.turnEras.length-1]:null;
+ const cloud=(x,y,k,c)=>`<g class="drift" style="animation-delay:-${(Date.now()+x*97)%14000}ms" fill="${c}"><ellipse cx="${x}" cy="${y}" rx="${26*k}" ry="${11*k}"/><ellipse cx="${x-14*k}" cy="${y+3*k}" rx="${16*k}" ry="${9*k}"/><ellipse cx="${x+16*k}" cy="${y+2*k}" rx="${18*k}" ry="${9*k}"/><ellipse cx="${x+2*k}" cy="${y-8*k}" rx="${15*k}" ry="${10*k}"/></g>`;
+ if(e==='recession'||e==='techbust'){s+=`<rect width="420" height="250" fill="#1b2230" opacity=".35"/>`;[[90,46,1.3],[230,32,1.6],[360,54,1.2]].forEach(([x,y,k])=>{s+=cloud(x,y,k,'#5d6577');s+='<g class="rainf">';for(let i=0;i<6;i++)s+=`<line style="animation-delay:-${(Date.now()+i*230)%700}ms" x1="${x-24*k+i*9*k}" y1="${y+12*k}" x2="${x-30*k+i*9*k}" y2="${y+40*k}" stroke="#9fb3cc" stroke-width="1.5"/>`;s+='</g>'})}
+ else if(e==='energy')s+=`<rect width="420" height="250" fill="#ff7b2e" opacity=".2"/>`+cloud(320,40,1.1,'rgba(255,190,140,.5)');
+ else if(e==='techboom'||e==='recovery')for(let i=0;i<10;i++){const x=(i*97+40)%410,y=(i*53)%110+14;s+=`<path class="tw" style="animation-delay:-${(i*530)%2400}ms" d="M${x} ${y-6}L${x+1.6} ${y-1.6}L${x+6} ${y}L${x+1.6} ${y+1.6}L${x} ${y+6}L${x-1.6} ${y+1.6}L${x-6} ${y}L${x-1.6} ${y-1.6}Z" fill="#fff3b0" opacity=".85"/>`}
+ else if(e==='housing')[40,70,365,395].forEach((x,i)=>{s+=`<rect x="${x-9}" y="${186-i%2*6}" width="18" height="${18+i%2*6}" fill="#000" opacity=".18"/><path d="M${x-11} ${186-i%2*6}L${x} ${176-i%2*6}L${x+11} ${186-i%2*6}Z" fill="#000" opacity=".18"/>`});
+ else if(!night)s+=cloud(100,50,1,'rgba(255,255,255,.75)')+cloud(320,36,.8,'rgba(255,255,255,.6)');
+ s+=`<path d="M0 214 Q110 192 210 206 T420 202 V250 H0Z" fill="${sk[3]}"/><path d="M0 224 Q140 208 260 220 T420 216 V250 H0Z" fill="${sk[4]}"/>`;
+ return s}
+const TIERS=[[0,'Empty lot'],[1e3,'Foundation poured'],[1e4,'Framing up'],[5e4,'Cozy cottage'],[15e4,'Garage and porch'],[4e5,'Second story'],[8e5,'New wing and pool'],[15e5,'The estate'],[3e6,'The mansion']];
+const tierOf=v=>{let t=0;TIERS.forEach((x,i)=>{if(v>=x[0])t=i});return t};
+function build(t,solid){
+ const F=c=>solid?`fill="${c}"`:'fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 3" stroke-opacity=".55"';
+ const W=(x,y)=>solid?`<rect x="${x}" y="${y}" width="12" height="11" fill="#ffe28a" stroke="#fff" stroke-width="1.5"/>`:'';
+ let s='';const two=t>=5,h=two?92:50;
+ if(t>=1)s+=`<rect x="-62" y="-7" width="124" height="7" ${F('#b8b2a7')}/>`;
+ if(t===2&&solid){for(let x=-56;x<=56;x+=14)s+=`<rect x="${x-2}" y="-50" width="4" height="43" fill="#d9a066"/>`;s+=`<rect x="-58" y="-54" width="116" height="5" fill="#c98f55"/><path d="M-60 -54L0 -86L60 -54M-30 -54L0 -86L30 -54" stroke="#c98f55" stroke-width="4" fill="none"/>`}
+ if(t>=3||(!solid&&t===3)){
+  if(t>=7)s+=`<rect x="-104" y="-74" width="46" height="74" ${F('#e6d6b8')}/><path d="M-110 -74L-81 -96L-52 -74Z" ${F('#8f3f2e')}/>${W(-92,-62)}`;
+  if(t>=4)s+=`<rect x="-102" y="-36" width="44" height="36" ${F('#dccaa6')}/>${solid?`<rect x="-96" y="-28" width="32" height="28" fill="#b9a786"/>${[0,1,2,3].map(i=>`<line x1="-96" x2="-64" y1="${-22+i*7}" y2="${-22+i*7}" stroke="#a08f70"/>`).join('')}`:''}<path d="M-106 -36L-80 -50L-54 -36Z" ${F('#a44a35')}/>`;
+  if(t>=6)s+=`<rect x="56" y="-62" width="46" height="62" ${F('#f0e2c6')}/><path d="M52 -62L79 -84L106 -62Z" ${F('#a44a35')}/>${W(73,-48)}`;
+  s+=`<rect x="-56" y="${-h-7}" width="112" height="${h}" ${F(t>=7?'#f4ead6':'#e9d7b5')}/>`;
+  if(t>=4)s+=`<rect x="30" y="${-h-38}" width="12" height="26" ${F('#9b6b55')}/>`;
+  s+=`<path d="M-66 ${-h-7}L0 ${-h-45}L66 ${-h-7}Z" ${F('#b5523b')}/>`;
+  if(solid){s+=`<rect x="-8" y="-31" width="16" height="24" fill="#5a3a24"/><circle cx="4" cy="-19" r="1.5" fill="#ffc94a"/>`+W(-42,-38)+W(30,-38);if(two)s+=W(-42,-82)+W(-6,-82)+W(30,-82)}
+  if(t>=4&&solid)s+=`<rect x="-30" y="-40" width="60" height="5" fill="#8f3f2e"/><rect x="-28" y="-35" width="3" height="28" fill="#fff"/><rect x="25" y="-35" width="3" height="28" fill="#fff"/>`;
+  if(t>=6)s+=`<rect x="60" y="2" width="44" height="8" rx="3" ${F('#5fd0ff')}/>`;
+  if(t>=7&&solid)s+=[-30,-14,14,30].map(x=>`<rect x="${x-2}" y="${-h-7}" width="4" height="${h}" fill="#fff" opacity=".7"/>`).join('')+[-110,-95,95,110].map(x=>`<circle cx="${x}" cy="-6" r="8" fill="#2f8545"/>`).join('');
+  if(t>=8)s+=`<rect x="-128" y="-128" width="26" height="128" ${F('#efe3c8')}/><path d="M-132 -128L-115 -156L-98 -128Z" ${F('#7a3427')}/>${solid?`<line x1="-115" y1="-156" x2="-115" y2="-174" stroke="#eee" stroke-width="1.5"/><path d="M-115 -174h14l-4 4 4 4h-14z" fill="#ffc94a"/>`+W(-121,-110)+W(-121,-80)+`<ellipse cx="0" cy="8" rx="18" ry="4" fill="#5fd0ff"/><rect x="-2" y="-4" width="4" height="10" fill="#ddd"/>`:''}`}
+ return s}
+function estate(x,k,v,label,me){
+ const t=tierOf(Math.max(0,v)),nx=TIERS[t+1];let s=`<g transform="translate(${x} 222) scale(${k})">`;
+ s+=`<ellipse cx="0" cy="3" rx="125" ry="7" fill="#05070b" opacity=".25"/><rect x="-118" y="-1" width="236" height="6" fill="#8a6a46"/>`;
+ if(t===0)s+=`<line x1="-80" y1="0" x2="-80" y2="-16" stroke="#c98f55" stroke-width="3"/><line x1="80" y1="0" x2="80" y2="-16" stroke="#c98f55" stroke-width="3"/><line x1="-80" y1="-14" x2="80" y2="-14" stroke="#ff7a6b" stroke-width="1.2"/>${v<0?'<rect x="-22" y="-44" width="44" height="22" fill="#f4efe2"/><text x="0" y="-29" text-anchor="middle" font-size="11" font-weight="800" fill="#b23b2b" font-family="Nunito">IOU</text><rect x="-2" y="-22" width="4" height="22" fill="#8a6a46"/>':''}`;
+ if(nx)s+=build(t+1,false);
+ s+=me&&FX.rise?`<g class="rise">${build(t,true)}</g>${[-60,-20,20,60].map(dx=>`<circle class="dust" style="animation-delay:${.3+Math.abs(dx)/200}s" cx="${dx}" cy="-4" r="10" fill="#d9c7a3"/>`).join('')}`:build(t,true);
+ if(nx&&t>=1){const p=clamp((v-TIERS[t][0])/(nx[0]-TIERS[t][0]),0,1),cx=118;s+=`<g opacity=".95"><rect x="${cx-3}" y="-150" width="6" height="150" fill="#ffb000"/>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<line x1="${cx-3}" y1="${-i*15}" x2="${cx+3}" y2="${-i*15-15}" stroke="#a87300"/>`).join('')}<rect x="${cx-70}" y="-156" width="92" height="6" fill="#ffb000"/><rect x="${cx+8}" y="-162" width="14" height="10" fill="#555"/><g class="bob" ${ph(2200)}><line x1="${cx-60+50*(1-p)}" y1="-150" x2="${cx-60+50*(1-p)}" y2="-118" stroke="#333" stroke-width="1.2"/><rect x="${cx-66+50*(1-p)}" y="-118" width="12" height="7" fill="#d9a066"/></g></g>`}
+ if(me){const car=S.own.find(o=>itm(o.id).car);if(car){const c={beater:'#9a8f7a',raycar:'#7f8a6c',sedan:'#7aa0c8',suv:'#2f3e5c',sports:'#e33b2e',truck:'#3c3c3c'}[car.id]||'#7aa0c8';s+=`<g transform="translate(-140 0)"><g class="${FX.drive?'drive':''}"><path d="M-16 -2v-6l5-7h17l6 7h4v6z" fill="${c}"/><path d="M-9 -14h12l4 6h-19z" fill="#cfe8ff" opacity=".8"/><circle cx="-9" cy="-1" r="3.5" fill="#222"/><circle cx="9" cy="-1" r="3.5" fill="#222"/></g></g>`}}
+ s+='</g>';
+ return s+`<text x="${x}" y="244" text-anchor="middle" fill="#fff" font-size="13" font-weight="800" font-family="Nunito" paint-order="stroke" stroke="#0e1320" stroke-width="3">${label}</text>`}
+function renderTree(){
+ const nw=netWorth(),t=tierOf(Math.max(0,nw)),nx=TIERS[t+1],car=(S.own.find(o=>itm(o.id).car)||{}).u||null;
+ FX.rise=FX.tierPrev!=null&&t>FX.tierPrev;FX.drive=car&&car!==FX.carPrev;
+ if(FX.rise){toast(`New stage: ${TIERS[t][1]}!`);confetti()}else if(FX.tierPrev!=null&&t<FX.tierPrev){toast(`Lost a stage: back to ${TIERS[t][1].toLowerCase()}`);bump('.treebox')}
+ FX.tierPrev=t;FX.carPrev=car;
+ $('#tree').innerHTML=sceneSVG()+estate(345,.48,S.maxInv,'Cousin Max',false)+estate(150,.92,nw,'You',true);
+ $('#tYou').textContent=TIERS[t][1];$('#tMax').textContent=TIERS[tierOf(S.maxInv)][1];
+ $('#tNote').textContent=nx?`Next: ${nx[1].toLowerCase()} at ${fmt(nx[0])} net worth (${fmt(nx[0]-nw)} to go)`:'Fully built. Enjoy it.'}
+
+const chart=$('#chart');
+function drawChart(){
+ if(!S)return;const W=chart.clientWidth,H=chart.clientHeight;if(!W||!H)return;
+ const p={l:52,r:12,t:10,b:24},iw=W-p.l-p.r,ih=H-p.t-p.b,end=S.endAge;
+ const mx=Math.max(1000,...S.hist.map(h=>Math.max(h.y,h.m)))*1.08;
+ const X=a=>p.l+(a-10)/(end-10)*iw,Y=v=>p.t+ih-v/mx*ih;
+ const path=k=>S.hist.map((h,i)=>(i?'L':'M')+X(h.a).toFixed(1)+' '+Y(h[k]).toFixed(1)).join('');
+ let s='';[0,.5,1].forEach(f=>{const y=Y(mx*f/1.08);s+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y}" y2="${y}" stroke="#313b4c"/><text x="${p.l-6}" y="${y+4}" text-anchor="end" fill="#a3afc1" font-size="12">${fmt(mx*f/1.08)}</text>`});
+ (W<420?[10,35,end]:[10,18,25,35,45,end]).forEach(a=>{s+=`<text x="${X(a)}" y="${H-6}" text-anchor="middle" fill="#a3afc1" font-size="12">${a}</text>`});
+ s+=`<line x1="${X(35)}" x2="${X(35)}" y1="${p.t}" y2="${p.t+ih}" stroke="#6cc6ff" stroke-dasharray="3 4" opacity=".5"/><line x1="${X(S.age)}" x2="${X(S.age)}" y1="${p.t}" y2="${p.t+ih}" stroke="#ffc94a" opacity=".6"/>`;
+ s+=`<path d="${path('m')}" fill="none" stroke="#6cc6ff" stroke-width="2.5"/><path id="yline" d="${path('y')}" fill="none" stroke="#4fd18b" stroke-width="3"/>`;
+ chart.innerHTML=s;
+ if(!RM&&S.hist.length>FX.histLen&&FX.histLen){const y=$('#yline'),L=y.getTotalLength?y.getTotalLength():0;if(L){y.style.strokeDasharray=L;y.style.strokeDashoffset=L;y.getBoundingClientRect();y.style.transition='stroke-dashoffset 1.1s ease-out';y.style.strokeDashoffset=0}}
+ FX.histLen=S.hist.length}
+const chartRO=new ResizeObserver(drawChart);chartRO.observe(chart);
+
+const UNL=[[16,'Garage','see what your stuff is worth'],[18,'Budget, market news and your own investment mix','grown-up money'],[21,'Big bets','rentals, a business, school']];
+const grown=()=>S.age>=18;
+function newsBox(){const E=ERAS[S.forecast];return grown()?`<div class="news"><b>${ic('news')}</b><span>${E.h}<small>Next year: ${E.n}? · ${S.researched?'researched, likely right':'rumor, often wrong'}</small></span></div>`:''}
+function lifePane(){
+ const c=S.card,n=stepYrs(),kid=!grown();
+ const ST={Kid:'#ffc94a',Teen:'#ff7ab8',Launch:'#6cc6ff',Build:'#4fd18b',Peak:'#ff9f43','Home stretch':'#a98bff'};
+ let h=newsBox()+`<div class="card ${FX.cardNew?'deal':''}" style="--st:${ST[stage(S.age)]}"><div class="ctop"><b>Age ${S.age}</b><span>${stage(S.age)}</span></div><h2>${c.t}</h2>`;
+ if(S.choice)h+=`<p class="result">${S.choice}</p>`;
+ else h+=c.c.o.map((o,i)=>{const lock=o.need&&kid&&S.cash<o.need;return `<button class="opt" data-act="opt" data-i="${i}" ${lock?'disabled':''}><b>${o.l}</b>${o.s||lock?`<small>${lock?`Need ${fmt(o.need)}`:o.s}</small>`:''}</button>`}).join('');
+ h+='</div>';
+ const max=kid?2:3,acts=ACTS.filter(a=>!kid||a.k!=='research');
+ h+=`<div class="time" title="Unused time becomes rest (+happiness)"><h3><span>${ic('clock')} Your time</span> <span class="pips">${Array.from({length:max},(_,i)=>`<i class="${i<max-S.energy?'used':''}"></i>`).join('')}</span></h3>
+ <div class="acts">${acts.map(a=>{const u=S.acts[a.k]||0;return `<button class="act2" data-act="time" data-k="${a.k}" ${S.energy<=0||u>=2?'disabled':''}>${u?`<span class="cnt">×${u}</span>`:''}<b>${ic(a.k,'var(--gold)')} ${kid?a.kn:a.n}</b><small>${kid?a.kd:a.d}</small></button>`}).join('')}</div></div>`;
+ const B=room();if(grown()&&S.monthly>B.mo)h+=`<p class="news" style="background:#2b1616;border-color:#7a3530"><b style="color:var(--loss)">${ic('warn')}</b><span>Auto-invest is over budget. Max about $${B.mo}/mo.</span></p>`;
+ h+=`<button class="go" data-act="go" ${S.choice?'':'disabled'}>${S.choice?`Advance to age ${S.age+n}`:'Pick an option first'}</button>`;
+ if(S.turnEras.length&&grown())h+=`<div class="yr"><span>Last turn:</span>${ASSETS.filter(a=>S.hold[a.k]>1||a.k==='index').map(a=>{const g=S.turnR[a.k]-1;return `<span>${a.n} <b style="color:${g>=0?'var(--grow)':'var(--loss)'}">${pct(g)}</b></span>`}).join('')}</div>`;
+ return h}
+
+function budgetBox(){
+ const B=room(),over=S.monthly>B.mo,line=(l,v,neg)=>`<div class="row"><span>${l}</span><span class="money">${neg?'-':''}${fmt(v)}</span></div>`;
+ return `<div class="helper ${over?'bad':''}"><b>${ic('wallet')} ${B.mo>0?`You can invest about $${B.mo}/mo`:'No room to invest right now'}</b>
+ ${over?'<p class="warn">You\'re over budget. Shortfalls go on a credit card.</p>':''}
+ ${S.monthly!==B.mo?`<button class="fit" data-act="set" data-v="${B.mo}">Set to $${B.mo}/mo</button>`:'<p class="okline">Right on budget.</p>'}
+ <details><summary>Show the math</summary>${line(grown()?'Take-home pay':'Allowance and jobs',B.inc)}${line('Spending',B.spend,1)}${B.loans?line('Loan payments',B.loans,1):''}${B.habits?line('Your habits already invest',B.habits,1):''}${B.card?line('Credit card paydown',B.card,1):''}${B.efTop?line('Emergency fund',B.efTop,1):''}<div class="row tot"><span>Left to invest</span><span class="money">${B.yr>0?fmt(B.yr)+'/yr':'none'}</span></div></details></div>`}
+function investPane(){
+ const B=room(),w=weights(),tot=port(),yrs=S.endAge-S.age,ef=costs().total/4,kid=!grown();
+ let h=newsBox();
+ if(kid)h+=`<div class="sec"><h3>Your savings: <span class="money" style="color:var(--grow)">${fmt(tot)}</span></h3><p>A parent helped you open an index fund. At 18 you pick your own mix.</p></div>`;
+ else h+=`<div class="sec"><h3>Portfolio: <span class="money" style="color:var(--grow)">${fmt(tot)}</span></h3>
+ <div class="mixbar">${ASSETS.map(a=>tot?`<i style="width:${S.hold[a.k]/tot*100}%;background:${a.c}"></i>`:'').join('')}</div>
+ ${ASSETS.map(a=>`<div class="asset"><span class="aic" style="color:${a.c}">${ic(a.k)}</span><div><b>${a.n}</b> <span class="money">${fmt(S.hold[a.k])}</span><small>${a.d}</small></div>
+ <div class="step"><button data-act="mix" data-k="${a.k}" data-d="-10" aria-label="Less ${a.n}">−</button><span>${Math.round(w[a.k]*100)}%</span><button data-act="mix" data-k="${a.k}" data-d="10" aria-label="More ${a.n}">+</button></div></div>`).join('')}
+ <div class="presets"><button data-act="rebal" ${tot<1?'disabled':''}>Rebalance to this mix</button><button data-act="cashout" ${tot<1?'disabled':''}>Sell all to cash</button></div></div>`;
+ const pre=kid?[0,5,10,25,50]:[0,25,50,100,250,500,1000,2000];
+ h+=`<div class="sec"><h3>Auto-invest: <span class="money" style="color:var(--grow)">$${S.monthly}/mo</span></h3>
+ <p>Could become about <b style="color:var(--gold)">${fmt(fvAnn(S.monthly,yrs))}</b> by ${S.endAge}.</p>
+ ${budgetBox()}
+ <div class="presets">${pre.map(v=>`<button data-act="set" data-v="${v}" class="${S.monthly===v?'on':''} ${v>B.mo?'overb':''}">$${v}</button>`).join('')}</div>
+ ${S.match?`<p>Employer match: <b style="color:var(--grow)">on</b></p>`:''}</div>`;
+ const lumps=kid?[20,100,500]:[500,5000];
+ h+=`<div class="sec"><h3>Invest cash now <span style="font-size:15px;color:var(--mute)">(you have ${fmt(S.cash)})</span></h3><div class="presets">${lumps.map(v=>`<button data-act="lump" data-v="${v}" ${S.cash<v?'disabled':''}>$${v.toLocaleString()}</button>`).join('')}${kid?'':`<button data-act="lump" data-v="all" ${S.cash<=ef+1?'disabled':''}>All but emergency fund</button>`}</div></div>`;
+ if(S.littleN)h+=`<div class="sec"><p>Your ${S.littleN} little choices are worth <b style="color:var(--gold)">${fmt(S.littleVal)}</b>.</p></div>`;
+ return h}
+
+function shopPane(){
+ let h=`<p class="hint" style="margin:0 0 10px">${ic('sprout','var(--gold)')} if invested instead · ${ic('down','var(--loss)')} value lost per year · ${ic('tool','var(--loss)')} upkeep</p><div class="chips">${Object.keys(CATS).filter(k=>k!=='bet'||S.age>=21).map(k=>`<button data-act="cat" data-c="${k}" class="${k===cat?'on':''}">${CATS[k]}</button>`).join('')}</div>`;
+ const list=ITEMS.filter(i=>i.c===cat&&!i.hide),kid=S.age<18,R=S.endAge;
+ h+=list.map(it=>{
+  let tags='',btn='';const lock=S.age<it.min,ul=`<button disabled>Unlocks at ${it.min}</button>`;
+  if(it.c==='sub'){const on=S.subs[it.id];tags=`<span class="p">$${it.m}/mo</span><span class="f">${ic('sprout')} ${fmt(fvAnn(it.m,R-S.age))} by ${R}</span>`;
+   btn=lock?ul:`<button data-act="sub" data-id="${it.id}" class="${on?'alt':''}">${on?'Cancel':'Subscribe'}</button>`}
+  else if(it.rent){tags=`<span class="p">${fmt(it.rent)}/yr</span>`;
+   btn=lock?ul:S.housing===it.id?'<button disabled>You live here</button>':ownsHome()?'<button disabled>Sell house first</button>':`<button data-act="move" data-id="${it.id}">Move in</button>`}
+  else if(it.house||it.rental){const dp=it.rental?.2:.1,down=it.p*dp;tags=`<span class="p">${fmt(it.p)}</span><span class="f">${ic('bank')} ${fmt(pay(it.p-down,.065,30))}/yr</span><span class="d">${ic('tool')} ${fmt(it.p*it.upr)}/yr</span>`;
+   const nR=S.own.filter(o=>itm(o.id).rental).length;
+   btn=lock?ul:(it.house&&ownsHome())?'<button disabled>Own one already</button>':(it.rental&&nR>=3)?'<button disabled>Max 3 rentals</button>':S.cash<down?`<button disabled>Need ${fmt(down)} down</button>`:`<button data-act="buy" data-id="${it.id}">Buy, ${fmt(down)} down</button>`}
+  else if(it.biz){tags=`<span class="p">${fmt(it.p)}</span><span class="u">${ic('learn')} skill ${S.skill}</span>`;
+   btn=lock?ul:S.own.some(o=>itm(o.id).biz)?'<button disabled>One at a time</button>':S.cash<it.p?`<button disabled>Need ${fmt(it.p)}</button>`:'<button data-act="buy" data-id="biz">Start it</button>'}
+  else if(it.school){tags=`<span class="p">${fmt(it.p)} loan</span><span class="d">half pay for 2 years</span><span class="u">+30% pay after</span>`;
+   btn=lock?ul:!S.career?'<button disabled>Need a job first</button>':S.flags.school?'<button disabled>Already done</button>':'<button data-act="buy" data-id="school">Enroll</button>'}
+  else{tags=`<span class="p">${fmt(it.p)}</span><span class="f">${ic('sprout')} ${fmt(atR(it.p))} at ${R}</span>`;
+   if(it.dep)tags+=`<span class="d">${ic('down')} ${Math.round(it.dep*100)}%/yr</span>`;
+   if(it.up)tags+=`<span class="d">${ic('tool')} ${fmt(it.up)}/yr</span>`;
+   if(it.mem)tags+=`<span class="u">${ic('star')} memory</span>`;
+   if(lock)btn=ul;else if(it.needHouse&&!ownsHome())btn='<button disabled>Needs a house</button>';
+   else{const short=S.cash<it.p;btn=kid&&short?`<button disabled>Need ${fmt(it.p)}</button>`:`<button data-act="buy" data-id="${it.id}" class="${short?'alt':''}">${short?'Charge it (22%)':'Buy'}</button>`;
+    if(it.fin&&!kid)btn+=`<button class="alt" data-act="buy" data-id="${it.id}" data-m="loan">Loan ${fmt(pay(it.p,.08,5))}/yr</button>`}}
+  return `<div class="item"><div class="ic">${ICON[it.c]}</div><div class="it"><b>${it.n}</b><small>${it.d}</small><div class="tags">${tags}</div></div><div class="act">${btn}</div></div>`}).join('');
+ return h}
+
+const HOUSING={parents:'With your parents (free)',base:'Living on base (covered)',roommates:'Renting with roommates',apt:'Your own apartment',owned:'In your own house'};
+function garagePane(){
+ let h=`<div class="sec"><h3>Where you live</h3><p>${HOUSING[S.housing]}</p></div><div class="sec"><h3>What you own</h3>`;
+ if(!S.own.length)return h+'<p class="empty">Nothing yet. What you buy shows up here.</p></div>';
+ h+=S.own.map(o=>{const it=itm(o.id),L=S.loans.find(l=>l.uid===o.loan),up=o.val>=o.paid,w=Math.min(100,o.val/o.paid*100);
+  let extra='';if(it.rental)extra=' · rent $1,800/mo';if(it.biz)extra=o.yrs<=2?' · getting started':o.out==='thrive'?` · thriving, ${fmt(o.profit)}/yr profit`:` · scraping by, ${fmt(o.profit)}/yr`;
+  return `<div class="own"><div class="top"><b>${it.n}</b><button data-act="sell" data-u="${o.u}">Sell</button></div>
+  <div class="bar"><i style="width:${w}%;background:${up?'var(--grow)':'var(--gold)'}"></i></div>
+  <small>Paid <span class="money">${fmt(o.paid)}</span> at ${o.age} · worth <span class="money" style="color:${up?'var(--grow)':'var(--loss)'}">${fmt(o.val)}</span> now${extra}${L?` · still owe <span class="money">${fmt(L.bal)}</span>${L.bal>o.val?' <b class="warn">(underwater)</b>':''}`:''}</small></div>`}).join('');
+ return h+'</div>'}
+
+function moneyPane(){
+ const c=costs(),ef=c.total/4,[mt,mc]=mood();
+ let h=`<div class="sec"><h3>Happiness: <span style="color:${mc}">${mt}</span></h3><div class="meter"><i style="width:${S.joy}%;background:${mc}"></i></div>
+ <p>70+ Thriving: bigger raises. Under 35: no raises. Under 20: burnout.</p><p>Family, trips and memories (${S.mem}) last. New stuff fades.</p></div>`;
+ h+=`<div class="sec">${budgetBox()}<p>Card debt grows at 22%. Loans shrink with every payment.</p></div>`;
+ if(S.debt>0)h+=`<div class="sec"><button class="go" data-act="payoff" ${S.cash<=0?'disabled':''} style="background:var(--loss);margin-top:0">Pay off credit card (${fmt(S.debt)} at 22%)</button></div>`;
+ if(S.age>=18){h+=`<div class="sec"><h3>Emergency fund</h3><p>Three months of spending is ${fmt(ef)}. You have ${fmt(Math.max(0,S.cash))}.</p><div class="meter"><i style="width:${Math.min(100,Math.max(0,S.cash)/ef*100)}%;background:${S.cash>=ef?'var(--grow)':'var(--gold)'}"></i></div><p>Extra cash leaks away. Invest it.</p></div>`;
+  h+=`<div class="sec"><h3>Yearly budget</h3><div class="row"><span>Take-home pay</span><span class="money">${fmt(income())}</span></div>`+
+  [['Everyday life (food, phone, fun)',c.living],['Rent',c.rent],['Rides and transit',c.ride],['Kids',c.kids],['Upkeep on what you own',c.upkeep],['Subscriptions',c.subs],['Loan payments',S.loans.reduce((t,l)=>t+l.pmt,0)],['Auto-invest',(S.monthly+S.little)*12]].filter(r=>r[1]).map(r=>`<div class="row"><span>${r[0]}</span><span class="money">-${fmt(r[1])}</span></div>`).join('')+'</div>';}
+ if(S.loans.length)h+=`<div class="sec"><h3>Loans</h3>${S.loans.map(l=>`<div class="row"><span>${l.name} · ${(l.r*100).toFixed(1)}%</span><span class="money">${fmt(l.bal)} left<button data-act="extra" data-u="${l.uid}" ${S.cash<1000?'disabled':''}>Pay ${fmt(Math.min(5000,l.bal,Math.max(S.cash,0)))} extra</button></span></div>`).join('')}</div>`;
+ return h}
+
+function renderPane(){
+ const vis={life:1,invest:1,shop:1,garage:S.own.length||S.age>=16,money:grown()};if(!vis[tab])tab='life';
+ document.querySelectorAll('#tabs button').forEach(b=>{b.hidden=!vis[b.dataset.t];b.classList.toggle('on',b.dataset.t===tab)});
+ const _h=({life:lifePane,invest:investPane,shop:shopPane,garage:garagePane,money:moneyPane})[tab]();$('#pane').innerHTML=_h;if(tab==='life')FX.cardNew=false}
+function renderLog(){$('#log').innerHTML=S.log.slice(0,80).map(l=>`<li class="${l.k}"><em>${l.a}</em>${ic({good:'sprout',bad:'warn',spend:'bag'}[l.k]||'life')}<span>${l.t}</span></li>`).join('')}
+function render(){renderHUD();renderTree();drawChart();renderPane();renderLog()}
+
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S){tab=b.dataset.t;renderPane()}});
+$('#pane').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;let m;
+ if(a==='opt')return choose(+b.dataset.i);
+ if(a==='go')return advance();
+ if(a==='time')return useAct(b.dataset.k);
+ if(a==='cat'){cat=b.dataset.c;return renderPane()}
+ if(a==='buy'){m=buy(b.dataset.id,b.dataset.m);log(m,'spend');toast(m)}
+ if(a==='sub'){const it=itm(b.dataset.id);S.subs[it.id]=!S.subs[it.id];m=S.subs[it.id]?`Subscribed to ${it.n} ($${it.m}/mo)`:`Cancelled ${it.n}: +$${it.m*12}/yr back`;log(m,S.subs[it.id]?'spend':'good');toast(m)}
+ if(a==='move'){const it=itm(b.dataset.id);S.housing=it.id;joy(it.j);m=`Moved: ${it.n} (${fmt(it.rent)}/yr)`;log(m);toast(m)}
+ if(a==='sell'){m=sell(+b.dataset.u);log(m);toast(m)}
+ if(a==='set')S.monthly=+b.dataset.v;
+ if(a==='mix')S.alloc[b.dataset.k]=clamp(S.alloc[b.dataset.k]+ +b.dataset.d,0,100);
+ if(a==='rebal'){const t=port(),w=weights();ASSETS.forEach(x=>S.hold[x.k]=t*w[x.k]);log(`Rebalanced ${fmt(t)} to ${ASSETS.filter(x=>w[x.k]>0).map(x=>Math.round(w[x.k]*100)+'% '+x.n.toLowerCase()).join(', ')}`);toast('Portfolio rebalanced')}
+ if(a==='cashout'){const t=port();S.cash+=t;ASSETS.forEach(x=>S.hold[x.k]=0);log(`Sold ${fmt(t)} of investments to cash`,'bad');toast('Sold everything. Cash earns almost nothing and tends to get spent.')}
+ if(a==='lump'){const ef=costs().total/4,v=b.dataset.v==='all'?Math.max(0,S.cash-ef):+b.dataset.v;S.cash-=v;invest(v);log(`Invested ${fmt(v)} of cash`,'good');toast(`Invested ${fmt(v)}. Typically about ${fmt(atR(v))} by ${S.endAge}.`)}
+ if(a==='payoff'){const p=Math.min(S.debt,S.cash);S.debt-=p;S.cash-=p;log(`Paid ${fmt(p)} toward the credit card`,'good')}
+ if(a==='extra'){const L=S.loans.find(l=>l.uid===+b.dataset.u),p=Math.min(5000,L.bal,Math.max(S.cash,0));L.bal-=p;S.cash-=p;if(L.bal<=1)S.loans=S.loans.filter(l=>l!==L);log(`Paid ${fmt(p)} extra on ${L.name}`,'good')}
+ render()});
+
+function end(){
+ const nw=netWorth(),P=port(),grew=P-S.contrib-S.matchT,stuffNow=S.own.filter(o=>!itm(o.id).house&&!itm(o.id).rental).reduce((t,o)=>t+o.val,0);
+ const avg=S.joyYrs?S.joySum/S.joyYrs:S.joy;
+ const mT=nw>=2e6?4:nw>=1e6?3:nw>=5e5?2:nw>=2e5?1:0,hT=avg>=60?2:avg>=42?1:0;
+ const T=[['Still Working at 72, Alone','Still Working at 72','Broke but Beloved'],['Part-Time and Tired','Part-Time Greeter','Small Life, Big Heart'],['Comfortable but Lonely','The Comfortable Porch','The Good Porch Life'],['Comfortable and Bored','Grandkids Every Sunday','Grandkids Every Sunday, Every Week'],['Rich and Restless','Lake House Legend','The Whole Package']][mT][hT];
+ const mL=['The money ran out before the years did.','A few shifts a week keep the bills covered.','Modest, secure and free.','A paid-off life with room to spare.','More than enough, for as long as you need it.'][mT];
+ const hL=['But the days feel long and quiet.','And most days are pretty good.','And your calendar is full of people you love.'][hT];
+ const money=60*Math.min(1,Math.log10(Math.max(nw,0)/50000+1)/Math.log10(41)),hap=40*clamp((avg-25)/45,0,1),score=Math.round(money+hap);
+ const grade=score>=85?'A':score>=70?'B':score>=55?'C':score>=40?'D':'F';
+ const ok={max:P>S.maxInv,triple:P>=3*S.maxInv,early:nw>=1e6,debtfree:!S.flags.cardDebt&&S.debt+loanTotal()<1,happy:nw>=1e6&&avg>=60}[S.goal];
+ let done=[];try{done=JSON.parse(localStorage.getItem('longgame-goals')||'[]');if(ok&&!done.includes(S.goal)){done.push(S.goal);localStorage.setItem('longgame-goals',JSON.stringify(done))}}catch(e){}
+ const row=(l,v,cl)=>`<div class="row"><span>${l}</span><span class="money ${cl||''}">${v}</span></div>`;
+ const starts=[10,18,25,35,45].filter(a=>a<S.endAge);
+ $('#over').innerHTML=`<div class="dlg"><p class="kick">Age ${S.endAge} · Retirement</p><h2>${T}</h2><p>${mL} ${hL}</p>
+ <div class="score"><div class="gr">${grade}</div><p>Life Score <b style="color:var(--ink);font-size:22px">${score}</b>/100<br>Money ${Math.round(money)}/60 · Happiness ${Math.round(hap)}/40<br>Average happiness ${Math.round(avg)} · ${S.mem} memories</p></div>
+ <div class="goalres ${ok?'ok':'no'}">${ok?'Goal complete':'Goal missed'}: ${goalOf().n}. ${goalOf().d}</div>
+ <div class="rec">${row('Net worth',fmt(nw))}${row('You put into investments',fmt(S.contrib))}${row('Matches from Mom and employers',fmt(S.matchT))}${row('Time and the market added',(grew>=0?'+':'')+fmt(grew),grew>=0?'g':'l')}${ASSETS.filter(a=>S.hold[a.k]>1).map(a=>row('&nbsp;&nbsp;'+a.n,fmt(S.hold[a.k]))).join('')}${row('Spent on stuff, trips and subscriptions',fmt(S.stuff+S.subT),'l')}${row('&nbsp;&nbsp;of that, idle cash lost to lifestyle creep',fmt(S.leak),'l')}${row('Stuff you still own is worth',fmt(stuffNow))}${S.debt+loanTotal()>0?row('Debt still owed',fmt(S.debt+loanTotal()),'l'):''}
+ <div class="row tot"><span>Your ${S.littleN} little choices</span><span class="money g">${fmt(S.littleVal)}</span></div></div>
+ <p>Cousin Max spent everything until 35, then put $600 a month in an index fund and never touched it. That's more than most players invest. He ended with <b style="color:var(--sky)">${fmt(S.maxInv)}</b>. You ended with <b style="color:var(--grow)">${fmt(P)}</b> invested.</p>
+ <h3 style="margin-top:18px">The same $50 a month, started at different ages</h3>
+ <table><thead><tr><th>Start at</th><th>You put in</th><th>Worth at ${S.endAge}</th></tr></thead><tbody>${starts.map(a=>`<tr><td>Age ${a}</td><td class="money">${fmt(50*12*(S.endAge-a))}</td><td class="money" style="color:var(--gold)">${fmt(fvAnn(50,S.endAge-a))}</td></tr>`).join('')}</tbody></table>
+ <p style="font-size:13px">Assumes 7% a year, the long-run average for a broad stock index fund. Real years go up and down.</p>
+ <button class="go" id="again">Play again</button></div>`;
+ $('#over').hidden=false;$('#again').onclick=intro}
+
+function intro(){
+ let done=[];try{done=JSON.parse(localStorage.getItem('longgame-goals')||'[]')}catch(e){}
+ $('#over').innerHTML=`<div class="dlg"><p class="kick">A game about time, money and a good life</p><h2>Build Your Future</h2>
+ <p>Live from 10 to retirement. Make choices, invest a little, build your home.</p>
+ <ul><li>Gold numbers show what money could grow into.</li><li>Happiness counts as much as money.</li><li>Cousin Max starts investing at 35. Beat him by starting early.</li></ul>
+ <p style="margin:8px 0 0"><a href="#about" id="aboutLink" style="color:var(--sky);font-weight:800">Parent or leader? See what players learn</a></p>
+ <h3 style="margin-top:16px">Pick a goal for this run</h3>
+ <div class="goals">${GOALS.map(g=>`<button data-g="${g.k}">${done.includes(g.k)?'<span class="done">Completed</span>':''}<b>${g.n}</b><small>${g.d}</small></button>`).join('')}</div></div>`;
+ $('#over').hidden=false;
+ $('#aboutLink').onclick=e=>{e.preventDefault();$('#over').hidden=true;$('#about').scrollIntoView({behavior:RM?'auto':'smooth'})};
+ $('#over').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>start(GOALS.find(g=>g.k===b.dataset.g)))}
+function start(g){FX={tierPrev:null,carPrev:null,cardNew:true,histLen:0,hud:{},started:true};S=fresh(g);tab='life';cat='fun';log(`New life. Goal: ${g.n}.`);newTurn();render();$('#over').hidden=true}
+
+S=fresh(GOALS[0]);newTurn();render();intro();
+$('#playNow').onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:RM?'auto':'smooth'});if(!FX.started)intro()};
+if(location.hash==='#about'){$('#over').hidden=true;setTimeout(()=>$('#about').scrollIntoView(),50)}
+}
+</script>
+</body>
+</html>
