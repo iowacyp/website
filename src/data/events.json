@@ -128,24 +128,6 @@
       "time": "6:00 PM - 8:00 PM"
     },
     {
-      "adminId": "ae600c2b-e49a-4578-8703-ddac2291d079",
-      "title": "Cookies with Santa",
-      "date": "2026-12-12",
-      "endDate": "2026-12-12",
-      "displayDate": "December 12, 2026",
-      "location": "Camp Dodge - Dodge House",
-      "ctaLabel": "Register",
-      "ctaUrl": "/register/ae600c2b-e49a-4578-8703-ddac2291d079",
-      "notes": "",
-      "image": "",
-      "featured": false,
-      "full": false,
-      "registrationCode": "",
-      "ageRange": "",
-      "showOnWebsite": true,
-      "time": "12:00 PM - 1:30 PM"
-    },
-    {
       "adminId": "da077f60-2d98-4f3d-942b-14f17130c0fd",
       "title": "Military Family Ball",
       "date": "2027-04-17",
@@ -162,6 +144,24 @@
       "ageRange": "",
       "showOnWebsite": true,
       "time": "4:30 PM - 7:00 PM"
+    },
+    {
+      "adminId": "ae600c2b-e49a-4578-8703-ddac2291d079",
+      "title": "Cookies with Santa",
+      "date": "2026-12-12",
+      "endDate": "2026-12-12",
+      "displayDate": "December 12, 2026",
+      "location": "Camp Dodge - Dodge House",
+      "ctaLabel": "Register",
+      "ctaUrl": "/register/ae600c2b-e49a-4578-8703-ddac2291d079",
+      "notes": "",
+      "image": "",
+      "featured": false,
+      "full": false,
+      "registrationCode": "",
+      "ageRange": "",
+      "showOnWebsite": true,
+      "time": "12:00 PM - 1:30 PM"
     }
   ],
   "lastYearEvents": [
