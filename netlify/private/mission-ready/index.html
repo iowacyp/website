@@ -134,7 +134,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
       <h3>My toolbox</h3>
       <div class="inv" id="inv"></div>
       <div class="meta"><span>Score <b id="sScore">0</b></span><span>Questions right <b id="sQ">0</b></span><span id="sP"></span><button class="link" id="openBook" type="button">Toolbox pages</button><button class="link" data-a="settings" type="button">Settings</button></div>
-      <ul class="how"><li>Aim, then let go to fire. Match 3 or more to pop them. Popped orbs give 1 tool. Orbs you knock loose give 2. Pop 5 or more at once for a +2 bonus.</li><li>Each bar holds up to 30 of a tool. A full bar can't take any more, so spend them.</li><li>After each round, spend tools to handle what comes next. Each choice gives a different bonus.</li><li>Gray worry clouds can't be popped. Knock loose whatever is holding them up.</li><li>Miss too often and a new row drops. Keep everything above the dashed line.</li><li>The gift orb gives +3 of every tool.</li><li>Bonus questions matter. A wrong answer raises Pressure: extra rows and faster drops next round. A right answer clears it.</li></ul>
+      <ul class="how"><li>Match 3 or more to pop. Knocked-loose orbs count double.</li><li>Spend tools after each round. Each choice gives a bonus.</li><li>Gray worry clouds don't pop. Knock them loose.</li><li>Wrong bonus answers raise Pressure. Right answers clear it.</li></ul>
     </div>
   </aside>
 </div>
@@ -184,110 +184,109 @@ const SAVE='mission-ready-v1';
 let N=9;
 const CAP=30;
 const DIFF={easy:{n:'Easy',age:'ages 5–8',rows:-1,drop:4,cost:.8,aim:55,hidden:false,rocks:.5},normal:{n:'Normal',age:'ages 8–11',rows:0,drop:0,cost:1.3,aim:26,hidden:true,rocks:1},hard:{n:'Hard',age:'ages 12+',rows:1,drop:-2,cost:1.8,aim:12,hidden:true,rocks:1.5}};
-const PERK={0:['slow','Deep breath','rows drop slower next round'],1:['aim','Focus','long aim line next round'],2:['wild','Good day','2 rainbow orbs next round'],3:['less','Routine','start next round with one less row'],4:['gift2','Teamwork','an extra gift orb next round'],5:['fun','Recharge','+4 of your lowest tool right now']};
-const SHORTMSG=["This is NOT because of anything you did. I love you.","I'll love you from every single mile.","The grown-ups have the grown-up jobs. Your job is being a kid.","You decide what to tell people at school.","Sorry I couldn't call. I always want to talk to you.","I'm proud of you. Proud and sad together is okay.","Go have fun. Seriously!","Countdown's on! Excited and nervous is normal.","I'm home! Let's figure out the new normal together."];
-const PAGE_SHORT={feelings:'All your feelings are okay, even lots of them at once.',control:'Put your energy into what you CAN control: your effort, your words and taking care of you.'};
+const PERK={0:['slow','Deep breath','slower rows'],1:['aim','Focus','longer aim line'],2:['wild','Good day','2 rainbow orbs'],3:['less','Routine','one less row'],4:['gift2','Teamwork','extra gift orb'],5:['fun','Recharge','+4 to your lowest tool']};
+const SHORTMSG=["This is NOT your fault. I love you.","I love you from every mile.","Your job is being a kid.","Share only what you want.","I always want to talk to you.","I'm proud of you.","Go have fun!","Almost home! Nervous is normal.","I'm home. We'll figure it out together."];
+const PAGE_SHORT={feelings:'All your feelings are okay.',control:'Focus on what you CAN control.',selftalk:'Try: "I can handle hard things."',notalone:'Lots of military kids get it.'};
 
 const PAGES={
- cause:['You didn\'t cause this','Deployment is part of your parent\'s job. Nothing you said or did made it happen, and nothing you could do would have stopped it.'],
- loved:['Still loved, every mile','Being far away doesn\'t change how much your parent loves you or how important you are to them.'],
- cared:['You\'ll be taken care of','The grown-ups at home have the grown-up jobs: meals, rides and making sure you\'re okay. You can ask who\'s doing what.'],
- ask:['Hard questions are allowed','You can ask anything, even the scary questions. Asking doesn\'t make you a burden. It helps grown-ups know how to help you.'],
- routine:['Some things change, not everything','School, practice, bedtime, pizza night: the routines that stay the same give you solid ground to stand on.'],
- feelings:['All feelings are okay','Sad, mad, scared, proud, even excited. You can feel lots of them at once, and none of them are wrong.'],
- breathe:['Calm-down tools','Slow breathing (in for 4, out for 6), moving your body, music or drawing help big feelings settle down.'],
- connect:['Staying connected','Letters, drawings, videos and stories saved up for later all keep you close, even when calls can\'t happen.'],
- plans:['Plans sometimes change','Call times, mail and even homecoming dates can move. It\'s frustrating, and it\'s normal. It doesn\'t mean anything bad happened.'],
- control:['Circle of control','You can\'t control the deployment. You can control your effort, your words, how you treat people and how you take care of yourself. Put your energy there.'],
- selftalk:['Positive self-talk','Swap "This is terrible forever" for "This is hard, and I can handle hard things." You can miss them and still have a good day.'],
- squad:['Your support squad','Pick at least three trusted people you can go to when things feel heavy. Asking for help is a skill, not a weakness.'],
- notalone:['You\'re not alone','Lots of military kids go through deployments, even if nobody at your school does. Child & Youth Program (CYP) events are full of kids who get it, no explaining needed.'],
- kid:['You still get to be a kid','You don\'t have to replace your deployed parent or carry grown-up problems. Your job is being you.'],
- fun:['Fun is allowed','Having a great day while your parent is away isn\'t being disloyal. They want you to have fun.'],
- rough:['Rough days happen','A hard day doesn\'t mean you\'re doing it wrong. Take a breath and try again tomorrow.'],
- school:['Telling people at school','You get to choose what to share. "My parent is deployed with the National Guard for a while" is plenty. Letting your teacher know means one more grown-up in your corner.'],
- reconnect:['Coming back together takes time','Homecoming is exciting, and it can feel a little strange too. Everyone changed a bit. Getting used to each other again takes time, and that\'s okay.']
+ cause:['You didn\'t cause this','Deployment is part of your parent\'s job. Nothing you did caused it.'],
+ loved:['Still loved, every mile','Distance doesn\'t change how much your parent loves you.'],
+ cared:['You\'ll be taken care of','Grown-ups handle the grown-up jobs. You can ask who\'s doing what.'],
+ ask:['Hard questions are allowed','Ask anything, even the scary stuff. It helps grown-ups help you.'],
+ routine:['Some things stay the same','School, practice and bedtime give you solid ground.'],
+ feelings:['All feelings are okay','Sad, mad, scared, proud. You can feel them all at once.'],
+ breathe:['Calm-down tools','Breathe in for 4, out for 6. Moving, music and drawing help too.'],
+ connect:['Staying connected','Letters, drawings and videos keep you close when calls can\'t happen.'],
+ plans:['Plans change','Calls and dates can move. It\'s frustrating, and it\'s normal.'],
+ control:['Circle of control','You can\'t control the deployment. You can control your effort, words and actions.'],
+ selftalk:['Positive self-talk','Try: "This is hard, and I can handle hard things."'],
+ squad:['Your support squad','Pick three people you trust. Asking for help is a skill.'],
+ notalone:['You\'re not alone','Lots of military kids get it. Child & Youth Program (CYP) events are full of them.'],
+ kid:['You still get to be a kid','You don\'t have to fill in for your parent. Your job is being you.'],
+ fun:['Fun is allowed','A good day isn\'t disloyal. Your parent wants you to have fun.'],
+ rough:['Rough days happen','A hard day doesn\'t mean you\'re doing it wrong. Try again tomorrow.'],
+ school:['Telling people at school','Share only what you want. Telling your teacher adds a grown-up in your corner.'],
+ reconnect:['Coming back together takes time','Homecoming is exciting and a little strange. Getting used to each other takes time.']
 };
 const PAGE_ORDER=Object.keys(PAGES);
 
 const STAGES=[
- {n:'Getting ready',cyc:'Preparing to say goodbye',rows:5,colors:4,drop:9,tip:'Big news is coming. Warm up your aim.',
-  msg:"I'm going to be away for a while for my job, first for training and then the deployment. I want you to hear this from me: this is not because of anything you did. Not even a little.",mp:'cause',pr:'Tell them this is not their fault, and what is about to happen.',
-  ch:'{X} leaves in three weeks. You keep thinking about it at bedtime.',
-  tools:[{l:'Ask your questions out loud',c:{2:6,0:4},p:'ask',r:'You ask the big one: "Will you be safe?" {X} tells you about their training and the people whose job is helping keep them safe.'},
-   {l:'Make a family plan together',c:{3:6,2:4},p:'cared',r:'Who drives to practice, who checks homework, when calls might happen. It\'s all on the fridge now.'},
-   {l:'Draw how you feel',c:{0:8,1:2},p:'feelings',r:'It\'s a scribbly storm cloud with a tiny sun in the corner. Feels about right.'}]},
- {n:'Goodbye day',cyc:'Saying goodbye',rows:6,colors:4,drop:8,tip:'Hard rounds happen. Bank shots off the walls.',
-  msg:"I'll love you from every single mile. Every night I'm gone, I'll be thinking about you.",mp:'loved',pr:'Say goodbye. Tell them how much you love them.',
-  ch:'The house feels way too quiet the first night.',
-  tools:[{l:'Keep your normal bedtime routine',c:{3:8,0:2},p:'routine',r:'Teeth, book, lights out. Same as always. Some things don\'t have to change.'},
-   {l:'Slow breathing: in for 4, out for 6',c:{0:5,1:5},p:'breathe',r:'Five slow breaths. Your shoulders come down from your ears.'},
-   {l:'Plan a hangout with a friend',c:{2:8},p:'squad',r:'"Want to come over tomorrow?" Yes. Yes you do.'}],squadAfter:true},
- {n:'A new normal',cyc:'Finding a new normal',rows:6,colors:5,drop:8,rocks:5,tip:'Gray worry clouds can\'t be popped. Knock loose what\'s holding them up.',
-  msg:"The grown-ups at home have the grown-up jobs covered. Your job is school, friends and being you. That's a full-time job already.",mp:'kid',pr:'Tell them who is handling things at home, and that their job is just to be a kid.',
-  ch:'Everything got shuffled. New ride to practice, dinner at a different time, and nobody makes pancakes the right way.',
-  tools:[{l:'Keep the routines that still work',c:{3:10},p:'routine',r:'Friday movie night survives. Some things stay the same.'},
-   {l:'Help plan the new schedule',c:{1:6,3:4},p:'control',r:'You can\'t change who\'s deployed. You can pick which day is taco night.'},
-   {l:'Start a new tradition: weird pancakes',c:{4:6,0:4},p:'fun',r:'Pancakes shaped like states. Iowa is easy. Florida is not.'}]},
- {n:'At school',cyc:'Finding a new normal',rows:7,colors:5,drop:8,tip:'Lots of the same color up top. Look for the big drops.',
-  msg:"You get to decide how much to tell people at school. If you want, let your teacher know what's going on. More grown-ups in your corner is a good thing.",mp:'school',pr:'Encourage them to share at school only what they want to, and to let a teacher know.',
-  ch:'A kid in class asks why {X} never picks you up anymore. Everyone at the table is listening.',
-  tools:[{l:'Use your one-liner: "They\'re deployed with the National Guard."',c:{1:5,4:5},p:'school',r:'"Whoa, that\'s cool. Is that like the Army?" Kind of. Conversation over. That was easy.'},
-   {l:'Let your teacher know what\'s going on',c:{2:8,0:2},p:'squad',r:'Your teacher says, "Thanks for telling me. If you ever need a minute, just give me a thumbs-down." Deal.'},
-   {l:'Change the subject: "Want to play four square?"',c:{4:6,1:4},p:'control',r:'You don\'t owe anybody the whole story. Four square it is.'}]},
- {n:'Plans change',cyc:'Finding a new normal',rows:7,colors:5,drop:8,hidden:true,tip:'A foggy week. You can only see what\'s right in front of you.',
-  msg:"Sorry the call didn't happen. Sometimes I can't call when I want to. It's never because I don't want to talk to you.",mp:'plans',pr:'Explain that calls and plans sometimes change, and it is never because you do not want to talk.',
-  ch:'The video call you waited all week for got canceled. Again.',
-  tools:[{l:'Flexible thinking: "Maybe tomorrow"',c:{1:10},p:'selftalk',r:'It still stinks. But "maybe tomorrow" is easier to carry than "never."'},
-   {l:'Record a video they can watch later',c:{4:6,1:4},p:'connect',r:'Ninety seconds of news, a dog cameo and one terrible joke. Sent.'},
-   {l:'Tell someone you\'re bummed',c:{2:5,0:5},p:'ask',r:'"That\'s really disappointing." Hearing someone say it out loud helps more than you\'d think.'}]},
- {n:'Growing',cyc:'Growing through deployment',rows:7,colors:6,drop:7,tip:'All six tools now. You\'ve got skills.',
-  msg:"I heard you've been helping out and trying new things. I'm proud of you. It's okay to be proud and sad at the same time. I am too.",mp:'feelings',pr:'Tell them you are proud of them, and that mixed feelings are okay.',
+ {n:'Getting ready',cyc:'Preparing to say goodbye',rows:5,colors:4,drop:9,tip:'Warm up your aim.',
+  msg:"I'm leaving for a while for my job, first for training, then the deployment. This is not because of anything you did.",mp:'cause',pr:'Tell them this is not their fault, and what is about to happen.',
+  ch:'{X} leaves in three weeks. You keep thinking about it.',
+  tools:[{l:'Ask your questions',c:{2:6,0:4},p:'ask',r:'You ask, "Will you be safe?" {X} tells you about their training and their team.'},
+   {l:'Make a family plan',c:{3:6,2:4},p:'cared',r:'Rides, homework, call times. It\'s all on the fridge now.'},
+   {l:'Draw how you feel',c:{0:8,1:2},p:'feelings',r:'A storm cloud with a tiny sun. Feels about right.'}]},
+ {n:'Goodbye day',cyc:'Saying goodbye',rows:6,colors:4,drop:8,tip:'Bank shots off the walls.',
+  msg:"I'll love you from every single mile. I'll think about you every night.",mp:'loved',pr:'Say goodbye. Tell them how much you love them.',
+  ch:'The house feels too quiet the first night.',
+  tools:[{l:'Keep your bedtime routine',c:{3:8,0:2},p:'routine',r:'Teeth, book, lights out. Same as always.'},
+   {l:'Slow breathing: in 4, out 6',c:{0:5,1:5},p:'breathe',r:'Five slow breaths. Your shoulders relax.'},
+   {l:'Plan a hangout with a friend',c:{2:8},p:'squad',r:'"Want to come over tomorrow?" Yes.'}],squadAfter:true},
+ {n:'A new normal',cyc:'Finding a new normal',rows:6,colors:5,drop:8,rocks:5,tip:'Gray worry clouds can\'t pop. Knock loose what holds them.',
+  msg:"The grown-ups have the grown-up jobs. Your job is being you.",mp:'kid',pr:'Tell them who is handling things at home, and that their job is just to be a kid.',
+  ch:'New rides, new dinner times, and nobody makes pancakes right.',
+  tools:[{l:'Keep the routines that work',c:{3:10},p:'routine',r:'Movie night survives.'},
+   {l:'Help plan the new schedule',c:{1:6,3:4},p:'control',r:'You can\'t change the deployment. You can pick taco night.'},
+   {l:'Start a new tradition',c:{4:6,0:4},p:'fun',r:'Pancakes shaped like states. Florida is hard.'}]},
+ {n:'At school',cyc:'Finding a new normal',rows:7,colors:5,drop:8,tip:'Look for big drops.',
+  msg:"You decide how much to share at school. Telling your teacher is a good idea.",mp:'school',pr:'Encourage them to share at school only what they want to, and to let a teacher know.',
+  ch:'A classmate asks why {X} never picks you up anymore.',
+  tools:[{l:'Use a one-liner: "They\'re deployed with the Guard."',c:{1:5,4:5},p:'school',r:'"Cool. Like the Army?" Kind of. Done.'},
+   {l:'Tell your teacher',c:{2:8,0:2},p:'squad',r:'"Give me a thumbs-down if you need a minute." Deal.'},
+   {l:'Change the subject',c:{4:6,1:4},p:'control',r:'You don\'t owe anyone the whole story.'}]},
+ {n:'Plans change',cyc:'Finding a new normal',rows:7,colors:5,drop:8,hidden:true,tip:'Foggy week. You only see what\'s in front of you.',
+  msg:"Sorry I missed our call. It's never because I don't want to talk to you.",mp:'plans',pr:'Explain that calls and plans sometimes change, and it is never because you do not want to talk.',
+  ch:'The video call got canceled. Again.',
+  tools:[{l:'Think "maybe tomorrow"',c:{1:10},p:'selftalk',r:'Still stinks. But "maybe tomorrow" beats "never."'},
+   {l:'Record a video for later',c:{4:6,1:4},p:'connect',r:'News, a dog cameo and one bad joke. Sent.'},
+   {l:'Tell someone you\'re bummed',c:{2:5,0:5},p:'ask',r:'"That\'s really disappointing." It helps to hear it.'}]},
+ {n:'Growing',cyc:'Growing through deployment',rows:7,colors:6,drop:7,tip:'All six tools now.',
+  msg:"I'm proud of you. Proud and sad at the same time is okay. I feel it too.",mp:'feelings',pr:'Tell them you are proud of them, and that mixed feelings are okay.',
   ch:'Your friend\'s whole family came to the big game. {X} couldn\'t.',
-  tools:[{l:'Self-talk: "I miss them AND I played great"',c:{0:6,1:6},p:'selftalk',r:'Both are true. You did play great.'},
-   {l:'Celebrate with your squad',c:{2:5,5:5},p:'notalone',r:'Pizza with the team. One of them says, "My mom\'s deployed too." Huh.'},
-   {l:'Send them the highlights',c:{4:8,5:2},p:'connect',r:'Your best play, in slow motion, three times. {X} will watch it ten.'}]},
- {n:'Still a kid',cyc:'Growing through deployment',rows:7,colors:6,drop:7,rocks:6,tip:'More worry clouds. Knocking orbs loose is your best move.',
-  msg:"Go have fun. Seriously. Hearing about your good days is the best part of my week.",mp:'fun',pr:'Give them permission to have fun while you are gone.',
-  ch:'A relative says, "You have to be strong for your family now." That feels like a lot.',
-  tools:[{l:'Remember: strong kids still have feelings',c:{0:8,5:2},p:'feelings',r:'Strong doesn\'t mean hiding stuff. You can cry and still be strong.'},
-   {l:'Tell a trusted adult it felt like too much',c:{2:8,3:2},p:'squad',r:'"You don\'t have to carry that. That\'s our job." Okay. Good.'},
-   {l:'Go be a kid: bikes, games, snacks',c:{5:8,3:2},p:'kid',r:'Three hours of just being a kid. Exactly what the job description says.'}]},
- {n:'Almost home',cyc:'Preparing for homecoming',rows:8,colors:6,drop:7,tip:'The sky is getting lighter. Almost there.',
-  msg:"Countdown's on! I'm excited and a little nervous, and I bet you are too. That's normal. We'll figure it out together.",mp:'notalone',pr:'Get them excited for homecoming, nerves and all.',
-  ch:'Homecoming is in three weeks. You\'re excited... and your stomach is doing flips.',
-  tools:[{l:'Make a welcome-home sign',c:{5:6,4:4},p:'fun',r:'Glitter was involved. The kitchen will never fully recover.'},
-   {l:'Talk about what might feel different',c:{0:5,2:5},p:'reconnect',r:'Turns out the grown-ups are a little nervous too. Everybody is.'},
-   {l:'Make a countdown chain',c:{3:6,1:4},p:'control',r:'Twenty-one paper links. Tearing one off every night is very satisfying.'}]},
+  tools:[{l:'Self-talk: "I miss them AND I played great"',c:{0:6,1:6},p:'selftalk',r:'Both are true.'},
+   {l:'Celebrate with your team',c:{2:5,5:5},p:'notalone',r:'A teammate says, "My mom\'s deployed too."'},
+   {l:'Send them the highlights',c:{4:8,5:2},p:'connect',r:'{X} will watch it ten times.'}]},
+ {n:'Still a kid',cyc:'Growing through deployment',rows:7,colors:6,drop:7,rocks:6,tip:'More worry clouds. Drops are your friend.',
+  msg:"Go have fun. Your good days are the best part of my week.",mp:'fun',pr:'Give them permission to have fun while you are gone.',
+  ch:'A relative says, "Be strong for your family now." That\'s a lot.',
+  tools:[{l:'Remember: strong kids have feelings',c:{0:8,5:2},p:'feelings',r:'Strong kids still cry sometimes.'},
+   {l:'Tell a trusted adult',c:{2:8,3:2},p:'squad',r:'"That\'s not your job. It\'s ours." Good.'},
+   {l:'Go be a kid',c:{5:8,3:2},p:'kid',r:'Three hours of bikes, games and snacks.'}]},
+ {n:'Almost home',cyc:'Preparing for homecoming',rows:8,colors:6,drop:7,tip:'Almost home.',
+  msg:"Countdown's on! Excited and nervous is normal. Me too.",mp:'notalone',pr:'Get them excited for homecoming, nerves and all.',
+  ch:'Homecoming is in three weeks. Excited... and nervous.',
+  tools:[{l:'Make a welcome-home sign',c:{5:6,4:4},p:'fun',r:'Glitter everywhere. Worth it.'},
+   {l:'Talk about what might feel different',c:{0:5,2:5},p:'reconnect',r:'Turns out the grown-ups are nervous too.'},
+   {l:'Make a countdown chain',c:{3:6,1:4},p:'control',r:'Twenty-one links. One comes off every night.'}]},
  {n:'Together again',cyc:'Reconnecting as a family',rows:8,colors:6,drop:6,rocks:4,tip:'Final round. Bring it home.',
-  msg:"I'm home. Some things will feel different for a while, for both of us. That's okay. We'll figure it out together.",mp:'reconnect',pr:'Tell them things may feel different for a while, and you will figure it out together.',
-  ch:'{X} is home! But they put the cups in the wrong cabinet and want to do bedtime the old way.',
-  tools:[{l:'Show them your new routines',c:{3:6,4:4},p:'routine',r:'They\'re impressed. They also had no idea pizza night moved to Thursday.'},
-   {l:'Give it time',c:{1:8,0:2},p:'reconnect',r:'A week later, the cups are in a third cabinet that everyone agrees on.'},
-   {l:'Family game night',c:{5:6,4:4},p:'fun',r:'{X} is still terrible at cards. Some things never change. Thank goodness.'}]}
+  msg:"I'm home. Things may feel different for a while. We'll figure it out together.",mp:'reconnect',pr:'Tell them things may feel different for a while, and you will figure it out together.',
+  ch:'{X} is home, but wants to do bedtime the old way.',
+  tools:[{l:'Show them your new routines',c:{3:6,4:4},p:'routine',r:'They had no idea pizza night moved.'},
+   {l:'Give it time',c:{1:8,0:2},p:'reconnect',r:'A week later, it feels normal again.'},
+   {l:'Family game night',c:{5:6,4:4},p:'fun',r:'{X} is still terrible at cards. Thank goodness.'}]}
 ];
 
 const QS=[
- {q:'What does it mean when a parent "deploys"?',a:'They go away for a while to do their military job somewhere else',w:['They go on a long vacation','The whole family moves away','They\'re going to summer camp'],e:'A deployment can last months. The family usually stays home while the Soldier goes where the mission is.'},
- {q:'Your parent is deploying. Whose fault is that?',a:'Nobody\'s. It\'s part of their job.',w:['Your teacher\'s','The family dog\'s','The mail carrier\'s'],e:'Kids sometimes worry they caused it. You didn\'t, and nothing you could do would have stopped it.'},
- {q:'Which feelings are okay to have during a deployment?',a:'All of them: sad, mad, scared, proud, even excited',w:['Only proud','Only happy ones','None. Hide them.'],e:'Feelings aren\'t right or wrong. Naming them, by talking, writing or drawing, helps them feel smaller.'},
- {q:'The homecoming date moves back two weeks. What\'s true?',a:'Plans sometimes change, and it\'s okay to be frustrated',w:['The calendar is broken','You should stop being excited','Nobody needs to tell you about it'],e:'Dates move for lots of normal reasons. Being frustrated about it is fair.'},
- {q:'Which of these is inside your circle of control?',a:'How you treat people today',w:['When your parent can call','Where your parent is sent','When the deployment ends'],e:'Put your energy into what you can control: your effort, your words and taking care of yourself.'},
- {q:'You\'re having an awesome day at a friend\'s house. Is that okay?',a:'Yes. Your parent wants you to have fun.',w:['No, you should be sad the whole time','Only on weekends','Only if you call them first'],e:'Enjoying your life while a parent is away isn\'t disloyal. It\'s exactly what they hope for.'},
- {q:'How many trusted people should be in your support squad?',a:'At least three',w:['Zero. Handle it alone.','Just one','Only your deployed parent'],e:'Parents, grandparents, teachers, coaches, counselors and friends\' parents all count.'},
- {q:'Which is a good calm-down tool for big feelings?',a:'Breathe in for 4, out for 6',w:['Eat a whole bag of candy','Watch the clock until it passes','Count backward from a million'],e:'Slow breathing tells your body it\'s safe. Moving, music and drawing work too.'},
- {q:'You miss your parent a lot today. Which is the best self-talk?',a:'"This is hard, and I can handle hard things."',w:['"I should pretend I\'m fine."','"Feelings are silly."','"I\'ll think about it later. Like, never."'],e:'Helpful self-talk is honest and kind. It doesn\'t pretend things are easy.'},
- {q:'Someone says, "You\'re the man of the house now!" What\'s actually true?',a:'You\'re an important part of the family, and the grown-ups still handle the grown-up jobs',w:['You have to do everything your parent did','You can\'t have feelings anymore','You\'re in charge of your siblings'],e:'People mean well when they say it, but you don\'t have to replace your parent. You still get to be a kid.'},
- {q:'Is it okay to ask your parent, "Will you be safe?"',a:'Yes. You can ask hard questions.',w:['No, never ask that','Only once','Only grown-ups can ask that'],e:'Hard questions are allowed. Grown-ups would rather know what you\'re worried about.'},
- {q:'Calls are spotty this month. What\'s a good way to stay connected?',a:'Write letters, draw, or keep a journal of stories to share later',w:['Wait until they\'re home','Wait by the phone all day','Only connect on holidays'],e:'Connection doesn\'t need Wi-Fi. A journal of saved-up stories is a great homecoming gift.'},
- {q:'What is "reintegration"?',a:'The time after homecoming when a family gets used to being together again',w:['A type of military training','The flight home','The goodbye ceremony'],e:'Homecoming is happy and can feel a little strange. Adjusting together takes time.'},
- {q:'Nobody at your school has a deployed parent. Where can you meet kids who get it?',a:'Child & Youth Program events for military kids',w:['Only at the mall','Only online','Only at the airport'],e:'Lots of Guard kids go to civilian schools. CYP events bring military kids together so nobody has to explain.'},
-
- {q:'A classmate asks where your parent is. How much do you have to tell them?',a:'Only what you want to. A short answer is fine.',w:['Everything, or it\'s lying','Nothing. Never talk about it.','Only if a teacher says so'],e:'A one-liner like "They\'re deployed with the National Guard for a while" is plenty. Telling your teacher is a good idea too.'},
- {q:'Which should you NOT post online while your parent is deployed?',a:'Where they are and when they\'re coming home',w:['That you miss them','A picture you drew','That you made the team'],e:'Keeping locations and travel dates private helps keep Soldiers safe. That\'s called OPSEC.'}
+ {q:'What does it mean when a parent "deploys"?',a:'They go away for a while to do their military job',w:['They go on a long vacation','The whole family moves away','They\'re going to summer camp'],e:'The family usually stays home while the Soldier goes where the mission is.'},
+ {q:'Your parent is deploying. Whose fault is that?',a:'Nobody\'s. It\'s part of their job.',w:['Your teacher\'s','The family dog\'s','The mail carrier\'s'],e:'Nothing you did caused it.'},
+ {q:'Which feelings are okay during a deployment?',a:'All of them',w:['Only proud','Only happy ones','None. Hide them.'],e:'Naming feelings by talking, writing or drawing makes them feel smaller.'},
+ {q:'Homecoming moves back two weeks. What\'s true?',a:'Plans change, and it\'s okay to be frustrated',w:['The calendar is broken','You should stop being excited','Nobody needs to tell you'],e:'Dates move for lots of normal reasons.'},
+ {q:'Which is in your circle of control?',a:'How you treat people today',w:['When your parent can call','Where your parent is sent','When the deployment ends'],e:'Put your energy into what you can control.'},
+ {q:'Is it okay to have an awesome day while your parent is away?',a:'Yes. They want you to have fun.',w:['No, be sad the whole time','Only on weekends','Only if you call them first'],e:'Enjoying life isn\'t disloyal.'},
+ {q:'How many trusted people should be in your support squad?',a:'At least three',w:['Zero. Handle it alone.','Just one','Only your deployed parent'],e:'Parents, grandparents, teachers, coaches and counselors all count.'},
+ {q:'Which is a good calm-down tool?',a:'Breathe in for 4, out for 6',w:['Eat a whole bag of candy','Watch the clock until it passes','Count backward from a million'],e:'Slow breathing tells your body it\'s safe.'},
+ {q:'You miss your parent a lot today. Which is the best self-talk?',a:'"This is hard, and I can handle hard things."',w:['"I should pretend I\'m fine."','"Feelings are silly."','"I\'ll think about it never."'],e:'Good self-talk is honest and kind.'},
+ {q:'Someone says, "You\'re the man of the house now!" What\'s true?',a:'You\'re important, and the grown-ups still handle grown-up jobs',w:['You have to do everything your parent did','You can\'t have feelings anymore','You\'re in charge of your siblings'],e:'You don\'t have to replace your parent. You still get to be a kid.'},
+ {q:'Is it okay to ask your parent, "Will you be safe?"',a:'Yes. You can ask hard questions.',w:['No, never ask that','Only once','Only grown-ups can ask that'],e:'Grown-ups would rather know what you\'re worried about.'},
+ {q:'Calls are spotty this month. How can you stay connected?',a:'Write letters, draw or keep a journal to share later',w:['Wait until they\'re home','Wait by the phone all day','Only connect on holidays'],e:'Connection doesn\'t need Wi-Fi.'},
+ {q:'What is "reintegration"?',a:'Getting used to being together again after homecoming',w:['A type of military training','The flight home','The goodbye ceremony'],e:'Adjusting together takes time.'},
+ {q:'Where can you meet other kids with a deployed parent?',a:'Child & Youth Program events',w:['Only at the mall','Only online','Only at the airport'],e:'CYP events bring military kids together so nobody has to explain.'},
+ {q:'A classmate asks where your parent is. How much do you have to share?',a:'Only what you want to',w:['Everything, or it\'s lying','Nothing. Never talk about it.','Only if a teacher says so'],e:'"They\'re deployed with the National Guard" is plenty.'},
+ {q:'What should you NOT post online during a deployment?',a:'Where your parent is and when they\'re coming home',w:['That you miss them','A picture you drew','That you made the team'],e:'Keeping that private is called OPSEC.'}
 ];
 
-const fresh=ex=>({ex:ex||'Mom',stage:0,inv:[0,0,0,0,0,0],pages:[],score:0,fails:0,qUsed:[],qRight:0,boost:{aim:0,slow:0,wild:0,less:0,gift2:0},squad:['','',''],custom:[],diff:'normal',read:'full',voice:false,press:0,done:false});
+const fresh=ex=>({ex:ex||'Mom',stage:0,inv:[0,0,0,0,0,0],pages:[],score:0,fails:0,qUsed:[],qRight:0,boost:{aim:0,slow:0,wild:0,less:0,gift2:0},squad:['','',''],custom:[],diff:'normal',read:'short',voice:false,press:0,done:false});
 let G=fresh();
 try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s)G=Object.assign(fresh(),s)}catch(e){}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}};
@@ -431,35 +430,35 @@ function settingsHTML(){const opt=(k,v,l,sm)=>`<button type="button" data-set="$
  <span class="sub">Read everything out loud</span><div class="who">${opt('voice',true,'On')}${opt('voice',false,'Off')}</div></div>`}
 function settingsSheet(){$('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">Settings</h3><button class="link" data-a="close">Close</button></div><p class="sub" style="margin-bottom:10px">Difficulty changes start with the next round.</p>${settingsHTML()}`;$('modal').classList.add('show');$('sheet').dataset.k='set'}
 function title(){mode='title';B=null;
- show(`<div class="kick">Before we start</div><h2>Who's deploying?</h2><p>${G.read==='short'?'Pop orbs to collect tools. Use them when things get hard.':'Your parent is heading out on a deployment. You\'ve got your own mission: get through it with the right tools. Every round gets them one step closer to home.'}</p>
+ show(`<div class="kick">Before we start</div><h2>Who's deploying?</h2><p>${G.read==='short'?'Pop orbs. Use tools. Get them home.':'Your parent is deploying. Collect tools, use them when things get hard, and bring them home one round at a time.'}</p>
  <div class="who">${['Mom','Dad'].map(n=>`<button type="button" data-who="${n}" class="${G.ex===n?'on':''}">${n}</button>`).join('')}<input class="txt" id="exn" maxlength="16" placeholder="Or type a name" aria-label="Name of your deployed parent"></div>
  <div class="row"><button class="go" data-a="start">${G.stage>0&&!G.done?`Continue: round ${G.stage+1}`:'Start'}</button>${G.stage>0?'<button class="ghost" data-a="reset">Start over</button>':''}</div>
  <p class="sub">${D().n} (${D().age}) · ${G.read==='short'?'Short reading':'Full reading'} · Read aloud ${G.voice?'on':'off'} · <button class="link" style="padding:0;min-height:0" data-a="settings">Change</button></p>
  <p class="sub">Deploying soon? <button class="link" style="padding:0;min-height:0" data-a="parent">Write your own messages for your kid</button>${(G.custom||[]).some(x=>x&&x.trim())?' · Messages saved':''}</p>`);side()}
 
 function brief(){mode='brief';newBoard(G.stage);const st=STAGES[G.stage];
- show(`<div class="kick">Round ${G.stage+1} of ${N} · ${st.cyc}</div><h2>${st.n}</h2><p>${st.tip}</p>
- <div class="preview"><span>Coming up after this round: <b style="color:var(--ink)">${X(S(st.ch))}</b></span><span>Collect enough for one of these:</span>${st.tools.map(t=>`<div>${costChips(t.c)}</div>`).join('')}</div>
- ${B.perks.length?`<p style="color:var(--sun);font-size:15px">Bonus this round: ${B.perks.join(' · ')}</p>`:''}
- ${B.pr?`<p style="color:var(--hot);font-size:15px"><b>Pressure ${B.pr}:</b> ${B.pr} extra row${B.pr>1?'s':''} and faster drops this round. Answer the next bonus question right to clear it.</p>`:''}
+ show(`<div class="kick">Round ${G.stage+1} of ${N} · ${st.cyc}</div><h2>${st.n}</h2>${G.read==='short'?'':`<p>${st.tip}</p>`}
+ <div class="preview"><span>Next: <b style="color:var(--ink)">${X(S(st.ch))}</b></span><span>Collect enough for one:</span>${st.tools.map(t=>`<div>${costChips(t.c)}</div>`).join('')}</div>
+ ${B.perks.length?`<p style="color:var(--sun);font-size:15px">Bonus: ${B.perks.join(' · ')}</p>`:''}
+ ${B.pr?`<p style="color:var(--hot);font-size:15px"><b>Pressure ${B.pr}:</b> +${B.pr} row${B.pr>1?'s':''}, faster drops.</p>`:''}
  <button class="go" data-a="play">Play</button>`);side()}
 
 function cleared(){G.fails=0;const par=B.rows*B.st.colors,sc=B.shots<=par?3:B.shots<=par*1.6?2:1;G.score+=sc*50;save();side();
- challenge(`<div class="kick">Round cleared</div><div class="stars" aria-label="${sc} of 3 stars">${'★'.repeat(sc)}${'☆'.repeat(3-sc)}</div>${B.gift?'<p style="color:var(--sun)">You caught the gift orb: +3 of every tool.</p>':''}<p class="sub">Collected:</p>${gotChips(B.got)}`)}
+ challenge(`<div class="kick">Round cleared</div><div class="stars" aria-label="${sc} of 3 stars">${'★'.repeat(sc)}${'☆'.repeat(3-sc)}</div>${B.gift?'<p style="color:var(--sun)">You caught the gift orb: +3 of every tool.</p>':''}${gotChips(B.got)}`)}
 
 function challenge(head){mode='chal';const st=STAGES[G.stage];const any=st.tools.some(t=>afford(t.c));
- show(`${head||''}<div class="kick" style="margin-top:6px">What happens next</div><h2 style="font-size:clamp(22px,3.2vw,28px)">${X(S(st.ch))}</h2>
- <p class="sub">${any?'Pick a tool to handle it. Each one gives a different bonus.':S('You need a few more tools for this one. Play another round to collect more. You keep what you have.')}</p>
- <div class="tools">${st.tools.map((t,i)=>{const pk=PERK[mainOf(t.c)];return`<button type="button" data-tool="${i}" ${afford(t.c)?'':'disabled'}><span>${esc(t.l)}</span>${costChips(t.c)}<span class="sub" style="font-size:14px">Bonus: ${pk[1]}, ${pk[2]}</span></button>`}).join('')}</div>
+ show(`${head||''}<div class="kick" style="margin-top:6px">What happens</div><h2 style="font-size:clamp(22px,3.2vw,28px)">${X(S(st.ch))}</h2>
+ <p class="sub">${any?'Pick one:':'Not enough tools yet. Play another round. You keep what you have.'}</p>
+ <div class="tools">${st.tools.map((t,i)=>{const pk=PERK[mainOf(t.c)];return`<button type="button" data-tool="${i}" ${afford(t.c)?'':'disabled'}><span>${esc(t.l)}</span>${costChips(t.c)}<span class="sub" style="font-size:14px">Bonus: ${pk[1]} (${pk[2]})</span></button>`}).join('')}</div>
  ${any?'':'<button class="go" data-a="replay">Play another round</button>'}`)}
 
 function useTool(i){const st=STAGES[G.stage],t=st.tools[i];if(!afford(t.c))return;Object.entries(cost(t.c)).forEach(([k,v])=>G.inv[k]-=v);const nw=unlock(t.p);G.score+=25;
  const pk=PERK[mainOf(t.c)];if(pk[0]==='fun'){const lo=G.inv.indexOf(Math.min(...G.inv));G.inv[lo]=Math.min(CAP,G.inv[lo]+4)}else G.boost[pk[0]]=1;save();side();mode='used';
- show(`<div class="kick">You used: ${esc(t.l)}</div><p style="font-size:18px">${X(S(t.r))}</p><p style="color:var(--sun);font-size:15px">Bonus: ${pk[1]}, ${pk[2]}.</p>${pageHTML(t.p,nw)}
+ show(`<div class="kick">You used: ${esc(t.l)}</div><p style="font-size:18px">${X(S(t.r))}</p><p style="color:var(--sun);font-size:15px">Bonus: ${pk[1]} (${pk[2]})</p>${pageHTML(t.p,nw)}
  <button class="go" data-a="${st.squadAfter&&!G.squad.some(Boolean)?'squad':'msg'}">Continue</button>`)}
 
 function squad(){mode='squad';
- show(`<div class="kick">Real-life mission</div><h2>Build your support squad</h2><p>${G.read==='short'?'Name 3 people you trust.':'Who are three people you could go to when things feel heavy? A parent, grandparent, teacher, coach, counselor, friend\'s parent... anyone you trust.'}</p>
+ show(`<div class="kick">Real-life mission</div><h2>Build your support squad</h2><p>${G.read==='short'?'Name 3 people you trust.':'Who could you go to when things feel heavy? Parents, grandparents, teachers, coaches all count.'}</p>
  ${[0,1,2].map(i=>`<input class="txt" style="width:100%;border-radius:12px" id="sq${i}" maxlength="30" placeholder="Person ${i+1}" value="${esc(G.squad[i]||'')}" aria-label="Support squad person ${i+1}">`).join('')}
  <div class="row"><button class="go" data-a="saveSquad">Save my squad</button><button class="ghost" data-a="msg">Skip for now</button></div>`)}
 
@@ -472,17 +471,17 @@ function message(){const done=G.stage,st=STAGES[done];const nw=unlock(st.mp);con
 
 function quiz(){mode='quiz';let pool=QS.map((q,i)=>i).filter(i=>!G.qUsed.includes(i));if(!pool.length){G.qUsed=[];pool=QS.map((q,i)=>i)}
  const qi=pool[rnd(pool.length)];G.qUsed.push(qi);save();const q=QS[qi],opts=shuffle([q.a,...q.w]);
- show(`<div class="qcard" role="dialog" aria-label="Bonus question"><div class="qbadge" aria-hidden="true">?</div><div class="qhd">Bonus question · get it right or the next round gets harder</div>${G.press?`<p style="color:var(--hot);font-size:15px;text-align:center;margin:0">Pressure is at ${G.press}. A right answer clears it.</p>`:''}<h2 style="font-size:clamp(22px,3.2vw,28px)">${esc(q.q)}</h2>
+ show(`<div class="qcard" role="dialog" aria-label="Bonus question"><div class="qbadge" aria-hidden="true">?</div><div class="qhd">Bonus question${G.press?` · Pressure ${G.press}`:''}</div><h2 style="font-size:clamp(22px,3.2vw,28px)">${esc(q.q)}</h2>
  <div class="qopt">${opts.map((o,i)=>`<button type="button" data-o="${i}">${esc(o)}</button>`).join('')}</div><div id="qfb"></div></div>`);
  $('ov').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const right=opts[+b.dataset.o]===q.a;
   $('ov').querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(opts[+x.dataset.o]===q.a)x.classList.add('right')});if(!right)b.classList.add('wrong');
   const had=G.press||0;if(right){G.score+=100;G.inv[4]=Math.min(CAP,G.inv[4]+3);G.qRight++;G.press=0}else G.press=Math.min(PMAX(),had+1);
-  const stake=right?(had?`<b style="color:var(--ok)">Pressure cleared!</b> `:'')+'+100 points, +3 Belonging. ':`<b style="color:var(--hot)">Pressure up to ${G.press}.</b> Next round: ${G.press} extra row${G.press>1?'s':''} and faster drops. `;save();side();
-  $('qfb').innerHTML=`<p style="margin:4px 0 10px"><b style="color:${right?'var(--ok)':'var(--sun)'}">${right?'You got it.':'Not quite. The right answer is highlighted.'}</b> ${esc(S(q.e))}</p><p style="margin:0 0 10px;font-size:15px">${stake}</p><button class="go" data-a="next">Next round →</button>`;$('qfb').querySelector('.go').focus({preventScroll:true});$('qfb').scrollIntoView({block:'nearest'});if(G.voice)speak($('qfb').querySelector('p').textContent)})}
+  const stake=right?'+100 points, +3 Belonging'+(had?' · <b style="color:var(--ok)">Pressure cleared</b>':''):`<b style="color:var(--hot)">Pressure ${G.press}:</b> +${G.press} row${G.press>1?'s':''} next round`;save();side();
+  $('qfb').innerHTML=`<p style="margin:4px 0 10px"><b style="color:${right?'var(--ok)':'var(--sun)'}">${right?'Right!':'Not quite.'}</b>${G.read==='short'?'':' '+esc(q.e)}</p><p style="margin:0 0 10px;font-size:15px">${stake}</p><button class="go" data-a="next">Next round →</button>`;$('qfb').querySelector('.go').focus({preventScroll:true});$('qfb').scrollIntoView({block:'nearest'});if(G.voice)speak($('qfb').querySelector('p').textContent)})}
 
 function failed(){mode='fail';G.fails++;const r1=unlock('rough');const h=G.fails>=2&&unlock('squad');save();side();
- show(`<div class="kick">Orbs crossed the line</div><h2>Rough round.</h2><p>${S('You keep every tool you collected. Try again, or see if you already have enough to handle what\'s next.')}</p>
- <p class="sub">Collected:</p>${gotChips(B.got)}
+ show(`<div class="kick">Orbs crossed the line</div><h2>Rough round.</h2><p>You keep what you collected.</p>
+ ${gotChips(B.got)}
  ${r1?pageHTML('rough',true):''}${h?pageHTML('squad',true):''}
  <div class="row"><button class="go" data-a="replay">Try again</button><button class="ghost" data-a="chal">Use my tools</button></div>`)}
 
@@ -492,7 +491,7 @@ function ending(nw){mode='end';B=null;const sq=G.squad.filter(Boolean);
  ${pageHTML('reconnect',nw)}
  ${sq.length?`<p><b>Your support squad:</b> ${sq.map(esc).join(', ')}</p>`:''}
  <p>Score <b>${G.score.toLocaleString()}</b> · ${G.qRight} questions right · ${G.pages.length} of ${PAGE_ORDER.length} toolbox pages</p>
- <p class="sub">Each round has three ways to handle what happens. Play again to find the other toolbox pages.</p>
+ <p class="sub">Play again to find the other pages.</p>
  <div class="row"><button class="go" data-a="again">Play again</button><button class="ghost" data-a="book">Toolbox pages</button></div>`)}
 
 function side(){const s=Math.min(G.stage,N);
@@ -537,7 +536,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList
 $('openBook').addEventListener('click',book);
 
 const EXTRAS=[['slow','Deep breath','Rows drop slower next round',{0:5,3:4}],['aim','Focus','Long aim line next round',{1:7}],['wild','Good day','2 rainbow orbs that match anything',{2:5,3:4}]];
-function extrasHTML(){return`<p class="sub" style="margin-top:6px">Extras for your next round (only spent if you pick one):</p><div class="tools">${EXTRAS.map(([k,n,d,c])=>`<button type="button" data-buy="${k}" ${G.boost[k]||!afford(c)?'disabled':''}><span>${n}: <span class="sub">${G.boost[k]?'ready for next round':d}</span></span>${costChips(c)}</button>`).join('')}</div>`}
+function extrasHTML(){return`<div class="tools">${EXTRAS.map(([k,n,d,c])=>`<button type="button" data-buy="${k}" ${G.boost[k]||!afford(c)?'disabled':''}><span>${n}: <span class="sub">${G.boost[k]?'ready for next round':d}</span></span>${costChips(c)}</button>`).join('')}</div>`}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='modal')$('modal').classList.remove('show');return}
  if(b.dataset.who){G.ex=b.dataset.who;$('exn').value='';document.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));return}
@@ -555,7 +554,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  if(a==='saveSquad'){G.squad=[0,1,2].map(i=>($('sq'+i).value||'').trim());const nw=G.squad.some(Boolean)&&unlock('squad');save();message();if(nw){const o=$('ov');o.insertAdjacentHTML('afterbegin',pageHTML('squad',true))}}
  if(a==='msg')message();
  if(a==='quiz')quiz();
- if(a==='next'){mode='extras';show(`<div class="kick">Up next: round ${G.stage+1} · ${esc(STAGES[G.stage].n)}</div><h2>Gear up</h2><p>Spend leftover tools on something to help next round, or save them for what comes after.</p><div id="extras">${extrasHTML()}</div><button class="go" data-a="replay">Let's go</button>`)}
+ if(a==='next'){mode='extras';show(`<div class="kick">Up next: round ${G.stage+1} · ${esc(STAGES[G.stage].n)}</div><h2>Gear up</h2><p>Optional: spend leftovers on a boost.</p><div id="extras">${extrasHTML()}</div><button class="go" data-a="replay">Let's go</button>`)}
  if(a==='again'){G=Object.assign(fresh(G.ex),{pages:G.pages,squad:G.squad,custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();brief()}
  if(a==='book')book();
  if(a==='settings')settingsSheet();
