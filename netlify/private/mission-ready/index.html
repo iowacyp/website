@@ -77,7 +77,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .tools button{display:grid;gap:6px;text-align:left;background:#1c2852;border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:48px;font-size:16px}
 .tools button:hover:not(:disabled){border-color:var(--sun)}
 .tools button:disabled{opacity:.45;cursor:not-allowed}
+.ov.qmode{background:rgba(5,8,22,.97)}
+.qcard{--ok:#2f7a19;--sun:#b45d0c;--hot:#c0392b;background:#fff8ee;color:#1d1a33;border-radius:22px;padding:22px 20px 20px;box-shadow:0 0 0 3px #ffb35c,0 24px 60px rgba(0,0,0,.55);display:grid;gap:12px;position:relative;margin-top:26px;animation:qpop .28s cubic-bezier(.2,1.4,.4,1)}
+@keyframes qpop{from{transform:scale(.88);opacity:0}}
+.qbadge{position:absolute;top:-24px;left:50%;transform:translateX(-50%);width:48px;height:48px;border-radius:50%;background:#ffb35c;color:#2a1600;display:grid;place-items:center;font:700 28px/1 Fredoka,system-ui,sans-serif;box-shadow:0 0 0 4px #0f1730}
+.qcard .qhd{text-align:center;font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:15px;color:#b45d0c;margin-top:12px}
+.qcard h2{color:#1d1a33;text-align:center}
+.qcard .qopt button{background:#fff;border:2px solid #e8dcc6;color:#1d1a33}
+.qcard .qopt button:hover:not(:disabled){border-color:#ffb35c;background:#fffaf2}
+.qcard .qopt button.right{border-color:#4f9a2c;background:#e7f6dc}
+.qcard .qopt button.wrong{border-color:#d9533f;background:#fde4df}
+.qcard .qopt button:disabled:not(.right):not(.wrong){opacity:.55}
+.qcard .go{background:#ffb35c;color:#2a1600;justify-self:start}
+.qcard p{color:#2e2a45}
 .qopt{display:grid;gap:8px}
+@media(max-width:600px){.qcard{padding:18px 14px 16px;gap:10px}.qcard .qopt button{padding:9px 12px;font-size:15px;min-height:44px}.qcard h2{font-size:21px!important}}
 .qopt button{text-align:left;background:#1c2852;border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:48px;font-size:16px}
 .qopt button:hover:not(:disabled){border-color:var(--sun)}
 .qopt button.right{border-color:var(--ok);background:#1f3a2a}
@@ -401,7 +415,7 @@ function draw(){ctx.clearRect(0,0,W,H);
 function loop(){if(mode==='play'&&B)step();draw();requestAnimationFrame(loop)}
 
 /* ---------- screens ---------- */
-function show(h){const o=$('ov');o.innerHTML=h+'<button type="button" class="link" data-a="say" style="font-size:15px">Read this to me</button>';o.classList.add('show');o.scrollTop=0;const b=o.querySelector('.go:not(:disabled)');if(b)b.focus({preventScroll:true});if(G.voice)sayOv()}
+function show(h){const o=$('ov');o.classList.toggle('qmode',mode==='quiz');o.innerHTML=h+'<button type="button" class="link" data-a="say" style="font-size:15px">Read this to me</button>';o.classList.add('show');o.scrollTop=0;const b=o.querySelector('.go:not(:disabled)');if(b)b.focus({preventScroll:true});if(G.voice)sayOv()}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 function sayOv(){const o=$('ov');speak([...o.querySelectorAll('.kick,h2,p,.msg,.pg,.tools button>span:first-child,.qopt button')].map(e=>e.textContent.trim()).filter(Boolean).join('. '))}
 function hide(){$('ov').classList.remove('show')}
@@ -458,13 +472,13 @@ function message(){const done=G.stage,st=STAGES[done];const nw=unlock(st.mp);con
 
 function quiz(){mode='quiz';let pool=QS.map((q,i)=>i).filter(i=>!G.qUsed.includes(i));if(!pool.length){G.qUsed=[];pool=QS.map((q,i)=>i)}
  const qi=pool[rnd(pool.length)];G.qUsed.push(qi);save();const q=QS[qi],opts=shuffle([q.a,...q.w]);
- show(`<div class="kick">Bonus question · Get it right or the next round gets harder</div>${G.press?`<p style="color:var(--hot);font-size:15px">Pressure is at ${G.press}. A right answer clears it.</p>`:''}<h2 style="font-size:clamp(22px,3.2vw,28px)">${esc(q.q)}</h2>
- <div class="qopt">${opts.map((o,i)=>`<button type="button" data-o="${i}">${esc(o)}</button>`).join('')}</div><div id="qfb"></div>`);
+ show(`<div class="qcard" role="dialog" aria-label="Bonus question"><div class="qbadge" aria-hidden="true">?</div><div class="qhd">Bonus question · get it right or the next round gets harder</div>${G.press?`<p style="color:var(--hot);font-size:15px;text-align:center;margin:0">Pressure is at ${G.press}. A right answer clears it.</p>`:''}<h2 style="font-size:clamp(22px,3.2vw,28px)">${esc(q.q)}</h2>
+ <div class="qopt">${opts.map((o,i)=>`<button type="button" data-o="${i}">${esc(o)}</button>`).join('')}</div><div id="qfb"></div></div>`);
  $('ov').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const right=opts[+b.dataset.o]===q.a;
   $('ov').querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(opts[+x.dataset.o]===q.a)x.classList.add('right')});if(!right)b.classList.add('wrong');
   const had=G.press||0;if(right){G.score+=100;G.inv[4]=Math.min(CAP,G.inv[4]+3);G.qRight++;G.press=0}else G.press=Math.min(PMAX(),had+1);
   const stake=right?(had?`<b style="color:var(--ok)">Pressure cleared!</b> `:'')+'+100 points, +3 Belonging. ':`<b style="color:var(--hot)">Pressure up to ${G.press}.</b> Next round: ${G.press} extra row${G.press>1?'s':''} and faster drops. `;save();side();
-  $('qfb').innerHTML=`<p style="margin:4px 0 10px"><b style="color:${right?'var(--ok)':'var(--sun)'}">${right?'You got it.':'Not quite. The right answer is highlighted.'}</b> ${esc(S(q.e))}</p><p style="margin:0 0 10px;font-size:15px">${stake}</p><button class="go" data-a="next">Next round →</button>`;$('qfb').querySelector('.go').focus();if(G.voice)speak($('qfb').querySelector('p').textContent)})}
+  $('qfb').innerHTML=`<p style="margin:4px 0 10px"><b style="color:${right?'var(--ok)':'var(--sun)'}">${right?'You got it.':'Not quite. The right answer is highlighted.'}</b> ${esc(S(q.e))}</p><p style="margin:0 0 10px;font-size:15px">${stake}</p><button class="go" data-a="next">Next round →</button>`;$('qfb').querySelector('.go').focus({preventScroll:true});$('qfb').scrollIntoView({block:'nearest'});if(G.voice)speak($('qfb').querySelector('p').textContent)})}
 
 function failed(){mode='fail';G.fails++;const r1=unlock('rough');const h=G.fails>=2&&unlock('squad');save();side();
  show(`<div class="kick">Orbs crossed the line</div><h2>Rough round.</h2><p>${S('You keep every tool you collected. Try again, or see if you already have enough to handle what\'s next.')}</p>
