@@ -120,7 +120,7 @@ if (!Array.isArray(stories) || stories.length === 0) {
 
 const requiredStoryFields = [
   "id", "title", "eyebrow", "published", "image", "thumbnail", "alt",
-  "hook", "quote", "body", "impact",
+  "hook", "body", "impact",
 ];
 const storyIds = new Set();
 let previousStoryCardPosition = -1;
