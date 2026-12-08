@@ -53,33 +53,48 @@ permalink: /
   </div>
 </section>
 
-{% for missionReady in resources.items %}
-{% if missionReady.id == 'mission-ready' %}
-<section class="bg-white py-10 md:py-14" aria-labelledby="mission-ready-heading">
-  <div class="container">
-    <div class="grid items-center overflow-hidden rounded-3xl border border-primary/15 bg-primary/5 md:grid-cols-2">
-      <img
-        src="{{ missionReady.image }}"
-        alt=""
-        class="aspect-video h-auto w-full object-cover"
-        {{ imageAttrs(missionReady.image) }}
-        loading="lazy"
-        decoding="async"
-      >
-      <div class="space-y-4 p-6 md:p-8 lg:p-10">
-        <p class="inline-flex rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white">New</p>
-        <h2 id="mission-ready-heading" class="text-2xl font-semibold text-slate-900 md:text-4xl">{{ missionReady.label }}</h2>
-        <p class="leading-relaxed text-slate-700">{{ missionReady.summary }}</p>
-        <div class="flex flex-wrap gap-3">
-          <a class="btn w-fit" href="{{ missionReady.url }}">{{ missionReady.cta }}</a>
-          <a class="btn-secondary w-fit" href="/stories/mission-ready/">Read the story</a>
-        </div>
-      </div>
+{# Free games, in display order. Links open the signup page, or the game itself for families already signed up on this browser. #}
+{% set homeGameIds = ['mission-ready', 'hold-steady', 'build-your-future'] %}
+{% set homeGameStories = { 'mission-ready': '/stories/mission-ready/' } %}
+<section class="bg-white py-10 md:py-14" aria-labelledby="home-games-heading">
+  <div class="container space-y-8">
+    <div class="mx-auto max-w-2xl space-y-3 text-center">
+      <p class="inline-flex rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white">New</p>
+      <h2 id="home-games-heading" class="text-2xl font-semibold normal-case tracking-tight text-slate-900 md:text-4xl">Free games for Guard kids</h2>
+      <p class="text-lg text-slate-600">Play in the browser or install on a phone. Each game comes with a family handout.</p>
+    </div>
+    <div class="grid gap-6 md:grid-cols-3">
+      {% for gameId in homeGameIds %}
+        {% for game in resources.items %}
+          {% if game.id == gameId %}
+            <article class="online-program-card">
+              <div class="online-program-card__media">
+                <img
+                  src="{{ game.image }}"
+                  alt=""
+                  class="h-full w-full object-cover"
+                  {{ imageAttrs(game.image) }}
+                  loading="lazy"
+                  decoding="async"
+                >
+              </div>
+              <div class="flex flex-1 flex-col gap-3 p-5">
+                <h3 class="card-title text-xl normal-case tracking-tight">{{ game.label }}</h3>
+                <p class="text-sm leading-relaxed text-slate-700">{{ game.summary }}</p>
+                <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
+                  <a class="btn w-full sm:w-fit text-center" href="{{ game.url }}" data-game-link="{{ game.id }}" data-game-path="{{ game.url }}game/" data-game-name="{{ game.label }}">{{ game.cta }}</a>
+                  {% if homeGameStories[game.id] %}
+                    <a class="link-underline text-sm" href="{{ homeGameStories[game.id] }}">Read the story</a>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
     </div>
   </div>
 </section>
-{% endif %}
-{% endfor %}
 
 <section class="bg-white py-20" data-reveal>
   <div class="container text-center space-y-5">
