@@ -243,6 +243,10 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets/files": "assets/files" });
   eleventyConfig.addPassthroughCopy({ "src/assets/static": "assets" });
   eleventyConfig.addPassthroughCopy({ "src/assets/pwa": "assets/pwa" });
+  eleventyConfig.addPassthroughCopy({ "src/hold-steady-app": "hold-steady/game" });
+  eleventyConfig.addPassthroughCopy({
+    "netlify/private/mission-ready/mission-ready-handout.pdf": "assets/files/mission-ready-family-handout.pdf",
+  });
   for (const fileName of contentMediaFiles) {
     eleventyConfig.addPassthroughCopy({
       [`content/Media/${fileName}`]: `content/Media/${fileName}`,

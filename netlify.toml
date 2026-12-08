@@ -8,6 +8,14 @@
 [functions."mission-ready"]
   included_files = ["netlify/private/mission-ready/*.html", "netlify/private/mission-ready/*.pdf"]
 
+[functions."hold-steady"]
+  included_files = ["netlify/private/hold-steady/*.html"]
+
+[[redirects]]
+  from = "/hold-steady/game/"
+  to = "/.netlify/functions/hold-steady"
+  status = 200
+
 [[redirects]]
   from = "/mission-ready/game/"
   to = "/.netlify/functions/mission-ready"

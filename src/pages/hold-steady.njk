@@ -1,0 +1,22 @@
+---
+layout: layouts/base.njk
+title: Hold Steady | Iowa CYP
+description: A free tower defense game where kids build coping skills to hold back stress, from the Iowa Army National Guard Child & Youth Program.
+permalink: /hold-steady/index.html
+---
+
+<section class="container py-10 md:py-14">
+  <div class="mx-auto max-w-2xl space-y-6">
+    <h1>Hold Steady</h1>
+    <p>Hold Steady is a free tower defense game for military kids and teens. Stress comes in waves, like Worry, Overwhelm and Big Changes, and kids hold it back by building real coping skills such as Breathe, Routine, Connect and Ask for Help. Quick questions between waves earn upgrades, and there are settings for ages 6 to 18.</p>
+    <p>Parents and caregivers can sign up below to start playing. Once it’s open, tap <strong>Install</strong> in the game to put it on your phone’s home screen.</p>
+    {% set formId = 'holdSteadySignup' %}
+    {% set fieldIdPrefix = 'hold-steady' %}
+    {% set formAction = '/.netlify/functions/hold-steady' %}
+    {% set submitLabel = 'Sign up and play' %}
+    {% set tagsValue = 'hold-steady-access,website-gate' %}
+    {% include "partials/subscribe-form-fields.njk" %}
+    <p><a class="underline" href="/hold-steady/game/">Already signed up on this browser? Open the game.</a></p>
+    <p><a class="underline" href="/assets/files/hold-steady-family-handout.pdf">Download the family handout (PDF)</a></p>
+  </div>
+</section>

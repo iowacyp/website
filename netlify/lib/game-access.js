@@ -2,6 +2,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { handler: subscribe } = require('../functions/subscribe-proxy');
+const leadershipReview = require('./leadership-review.json');
 
 const accessSeconds = 30 * 24 * 60 * 60;
 const noCache = { 'cache-control': 'private, no-store' };
@@ -26,6 +27,19 @@ function hasAccess(headers, cookieName, secret) {
 
 function redirect(location, headers = {}) {
   return { statusCode: 303, headers: { ...noCache, ...headers, location }, body: '' };
+}
+
+function hasLeadershipLink(slug, token) {
+  const expected = leadershipReview.digests[slug];
+  if (!expected || !/^[A-Za-z0-9_-]{24}$/.test(token || '')) return false;
+  if (Date.now() >= Date.parse(leadershipReview.expiresAt)) return false;
+  const digest = crypto.createHash('sha256').update(token).digest();
+  return crypto.timingSafeEqual(digest, Buffer.from(expected, 'hex'));
+}
+
+function accessCookie(cookieName, secret, seconds) {
+  const expiration = Math.floor(Date.now() / 1000) + seconds;
+  return `${cookieName}=${expiration}.${sign(cookieName, expiration, secret)}; Path=/; Max-Age=${seconds}; Secure; HttpOnly; SameSite=Lax`;
 }
 
 function signupError(statusCode, signupPath) {
@@ -59,20 +73,27 @@ function createGameAccess(slug, pages) {
           service_area: form.get('service_area'),
           consent: form.get('consent'),
           'bot-field': form.get('bot-field'),
-          tags: [`${slug}-access`, 'website-gate'],
+          tags: [`${slug}-access`, 'virtual-programming-game', 'website-gate'],
         }),
       });
       if (response.statusCode !== 200) return signupError(response.statusCode, signupPath);
       if (JSON.parse(response.body).action === 'ignored') return redirect(signupPath);
 
-      const expiration = Math.floor(Date.now() / 1000) + accessSeconds;
       return redirect(gamePath, {
-        'set-cookie': `${cookieName}=${expiration}.${sign(cookieName, expiration, secret)}; Path=/; Max-Age=${accessSeconds}; Secure; HttpOnly; SameSite=Lax`,
+        'set-cookie': accessCookie(cookieName, secret, accessSeconds),
       });
     }
 
     if (event.httpMethod !== 'GET' && event.httpMethod !== 'HEAD') {
       return { statusCode: 405, headers: { ...noCache, allow: 'GET, HEAD, POST' }, body: '' };
+    }
+    if (event.httpMethod === 'GET' && secret && hasLeadershipLink(slug, event.queryStringParameters?.review)) {
+      const headers = { 'referrer-policy': 'no-referrer' };
+      if (!hasAccess(event.headers, cookieName, secret)) {
+        const remainingSeconds = Math.ceil((Date.parse(leadershipReview.expiresAt) - Date.now()) / 1000);
+        headers['set-cookie'] = accessCookie(cookieName, secret, Math.min(86400, remainingSeconds));
+      }
+      return redirect(pages.play ? `${gamePath}${pages.play}` : gamePath, headers);
     }
     if (!hasAccess(event.headers, cookieName, secret)) return redirect(signupPath);
 

@@ -135,7 +135,7 @@
       "id": "mission-ready",
       "label": "Mission READY",
       "url": "/mission-ready/",
-      "summary": "The video call got canceled. What can your child do while they wait? In this free browser game, military kids practice handling moments like that and build a toolbox of coping skills they can use during a parent’s deployment.",
+      "summary": "A free browser game that helps military kids build a toolbox of coping skills and stay connected with a parent during deployment. Sign up to play and get the companion handout.",
       "category": "Iowa CYP programs",
       "section": "cyp",
       "status": "live",
@@ -143,6 +143,32 @@
       "format": "game",
       "image": "/assets/img/resources/mission-ready.webp",
       "wideImage": true,
+      "cta": "Sign up and play"
+    },
+    {
+      "id": "hold-steady",
+      "label": "Hold Steady",
+      "url": "/hold-steady/",
+      "summary": "A free tower defense game where kids build real coping skills like Breathe, Routine, Connect and Ask for Help to hold back waves of stress. Settings for ages 6 to 18, and it installs on a phone like an app.",
+      "category": "Iowa CYP programs",
+      "section": "cyp",
+      "status": "live",
+      "audience": ["kids", "teens", "caregivers"],
+      "format": "game",
+      "image": "/assets/img/resources/hold-steady.webp",
+      "wideImage": true,
+      "cta": "Sign up and play"
+    },
+    {
+      "id": "build-your-future",
+      "label": "Build Your Future",
+      "url": "/build-your-future/",
+      "summary": "A free browser game about money choices. Kids make decisions from age 10 to retirement and see how earning, spending, saving, investing, credit, and risk affect their future.",
+      "category": "Iowa CYP programs",
+      "section": "cyp",
+      "status": "live",
+      "audience": ["kids", "teens", "caregivers"],
+      "format": "game",
       "cta": "Sign up and play"
     },
     {
