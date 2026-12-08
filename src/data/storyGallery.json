@@ -1,6 +1,27 @@
 {
   "items": [
     {
+      "id": "mission-ready",
+      "title": "Iowa CYP launches Mission READY for military kids",
+      "eyebrow": "Good news for Guard families",
+      "published": "December 7, 2026",
+      "publishedISO": "2026-12-07",
+      "image": "/assets/img/resources/mission-ready.webp",
+      "thumbnail": "/assets/img/resources/mission-ready.webp",
+      "alt": "Mission READY artwork showing three kids looking out over a sunset",
+      "hook": "A free browser game gives military kids a place to play, practice asking for help, and stay connected with a parent during deployment.",
+      "quote": "I love you from every mile.",
+      "quoteAttribution": "A parent message in Mission READY",
+      "body": [
+        "Iowa Guard families have a new way to get ready for a deployment together. The Iowa Army National Guard Child & Youth Program created Mission READY, a free browser game that gives kids a chance to play and practice skills they can use while a parent is away.",
+        "Kids start by popping colorful orbs to collect tools like flexibility, support, and healthy habits. Then they put those tools to work. If a video call falls through, for example, a child can try a way to handle the disappointment and think about what they might do the next time it happens. Each of the nine rounds adds a page to their toolbox.",
+        "Before leaving, a deploying parent can write messages for their child on the device the child will use. One message appears after each round. It could be an inside joke, a reminder that they're proud, or a few familiar words their child can come back to.",
+        "The companion handout gives parents and caregivers ways to keep the conversation going. One place to start is to ask who’s on their child’s support squad and name the people they can turn to while their parent is away. Families can sign up for free to play in a browser and open the handout."
+      ],
+      "impact": "Families can use the game before a parent leaves to talk through changes, name trusted people, and set up messages their child can read during the deployment.",
+      "relatedLink": { "url": "/mission-ready/", "label": "Sign up and play Mission READY" }
+    },
+    {
       "id": "meet-the-state-teen-panel",
       "audiences": ["stp"],
       "title": "Meet the Iowa State Teen Panel",

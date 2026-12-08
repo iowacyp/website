@@ -85,6 +85,8 @@ button:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
 .qo button.ok{border-color:#3dffa2;background:#06281c;box-shadow:0 0 14px #3dffa255}.qo button.no{border-color:#ff3b5c;background:#2a0812}
 .qo button:disabled{cursor:default}
 .qf{margin-top:12px;font-size:14.5px;color:#d7e3ef}
+.bh{display:flex;align-items:center;gap:12px;margin:8px 0 6px}.bh canvas{width:44px;height:44px;flex:none}.bh h3{margin:0}
+.bt{font-size:16px;color:#e4eefa;margin:8px 0}.bs{font-size:14px;color:#a9bcd2;margin:10px 0 4px}.bl{margin:0;padding-left:18px;font-size:14px;color:#c9d7e8}.bl li{margin:5px 0}
 .qf b{color:#ffe08a}
 .qr{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 .qr button{border-radius:12px;border:1px solid #4a6c94;background:#10204e;padding:9px 16px;font-weight:800;min-height:44px}
@@ -551,6 +553,7 @@ function calc(t){const b=TW[t.type];
   return s;}
 const BUFF={dmg:1.12,rate:1.05,range:.15,slow:.03};
 const INSIGHT={max:3,off:.5};
+const ENEMY_HP=.9; // overall difficulty knob: lower = easier
 function eff(t){const s=t.s;return{...s,range:s.range+t.rangeUp,dmg:s.dmg*(1+t.dmgUp),rate:s.rate*(1+t.boost)};}
 const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
 function tagOf(type,e,s){
@@ -604,7 +607,7 @@ function startWave(){
 const TRAIT_TIP={hidden:'<b>Hidden stressors.</b> Some regular stressors are hiding now. Connect spots them.',guard:'<b>Guarded stressors.</b> Dashed ring means half damage until Routine slows it.',rum:'<b>Rumination.</b> Green swirl means it heals itself if you leave it alone. Keep hitting it.'};
 function spawn(type,wave,boss,d=0,p,tr,kid){
   const B=EN[type];const sc=D.hp*MAP.hp*Math.pow(D.growth,wave-1);
-  const hp=B.hp*sc*(kid?.5:1)*(type==='boss'&&wave<10?.75:1);
+  const hp=B.hp*sc*ENEMY_HP*(kid?.5:1)*(type==='boss'&&wave<10?.75:1);
   if(p===undefined)p=S.spawnN++%PATHS.length;
   tr=tr||traitsFor(type,wave);
   const e={id:++uid,type,wave,d,p,hp,max:hp,speed:B.speed*D.speed,reward:Math.max(1,Math.round(B.reward*(1+.05*(wave-1))*(kid?.5:1))),r:B.r,hidden:tr.hidden,guard:tr.guard,rum:tr.rum,revealed:true,slow:1,
@@ -903,7 +906,7 @@ cv.addEventListener('pointerdown',ev=>{
     if(S.energy<b.cost){toast(`${b.name} needs <b>${b.cost} energy</b>. Hold a wave to earn more.`,2.5);return;}
     S.energy-=b.cost;const nt=newTower(S.build,c,r);S.towers.push(nt);
     burst(c,r,b.color,8);
-    if(!S.placed[S.build]){S.placed[S.build]=1;toast(`<b>${b.name}:</b> ${realLine(S.build)}`,6.5);}
+    if(!S.placed[S.build]){S.placed[S.build]=1;if(!wasBriefed(S.build))brief(S.build);}
     if(!S.placed.tip&&S.towers.length===4){S.placed.tip=1;toast('Tip: tap a placed skill to pick an <b>upgrade path</b>.',5);}
     hud();return;
   }
@@ -1020,6 +1023,34 @@ function hud(){
     if(el.classList.contains('tb'))el.classList.toggle('poor',S.energy<c);else el.disabled=S.energy<c;}
 }
 
+/* ---------- first-use skill briefing ---------- */
+const BKEY='holdsteady-briefed';
+function briefedSet(){if(EVENT)return S.briefed||(S.briefed={});try{return JSON.parse(localStorage.getItem(BKEY)||'{}')||{};}catch(e){return{};}}
+function wasBriefed(t){return !!briefedSet()[t];}
+function markBriefed(t){if(EVENT){(S.briefed||(S.briefed={}))[t]=1;return;}const o=briefedSet();o[t]=1;try{localStorage.setItem(BKEY,JSON.stringify(o));}catch(e){}}
+function brief(type){
+  if(!S||S.mode!=='play'||S.quiz)return;
+  const b=TW[type],el=$('quiz'),easy=D.key==='easy';S.quiz=true;
+  const close=()=>{markBriefed(type);el.classList.add('hidden');el.innerHTML='';S.quiz=false;renderPanel();};
+  const head=(step,title)=>`<div class="qk"><span>New skill · ${step} of 2</span><span>${b.cost} energy</span></div><div class="bh"><span id="bico"></span><h3>${title}</h3></div>`;
+  const icon=()=>{const c=iconCanvas(type,44);$('bico').replaceWith(c);};
+  const step1=()=>{
+    el.innerHTML=`<div class="qc">${head(1,b.name)}
+      <p class="bt">${realLine(type)}</p>
+      ${easy?'':`<p class="bs">Two ways people do it:</p><ul class="bl"><li><b style="color:var(--warm)">${b.paths[0].name}.</b> ${b.paths[0].real}</li><li><b style="color:var(--teal)">${b.paths[1].name}.</b> ${b.paths[1].real}</li></ul>`}
+      <div class="qr"><button id="bNext">Next: how it works in the game</button></div></div>`;
+    icon();el.classList.remove('hidden');$('bNext').onclick=step2;$('bNext').focus();};
+  const step2=()=>{
+    const sv=b.strong?EN[b.strong]:null;
+    el.innerHTML=`<div class="qc">${head(2,b.name+' in the game')}
+      <p class="bt">${b.role}</p>
+      ${sv?`<p class="bt"><b style="color:${b.color}">Strong against ${sv.name}:</b> ${b.strong==='boss'?'double damage to Big Changes.':'double damage.'}</p>`:''}
+      <p class="bs">${easy?'Tap it any time to make it stronger.':`Tap it any time to upgrade. Paths: <b style="color:var(--warm)">${b.paths[0].name}</b> or <b style="color:var(--teal)">${b.paths[1].name}</b>.`}</p>
+      <div class="qr"><button id="bOk">Got it</button></div></div>`;
+    icon();$('bOk').onclick=close;$('bOk').focus();};
+  step1();
+}
+
 /* ---------- skill check UI ---------- */
 function showQuiz(){
   if(!S||S.mode!=='play'||S.quiz)return;
@@ -1040,7 +1071,7 @@ function showQuiz(){
   $('qskip').onclick=close;
   bs[0].focus();
 }
-setInterval(()=>{if(S&&S.askAt&&performance.now()>=S.askAt){S.askAt=0;if(S.mode==='play'&&S.queue.length===0&&S.enemies.length===0&&!S.paused)showQuiz();}},200);
+setInterval(()=>{if(S&&S.askAt&&!S.quiz&&performance.now()>=S.askAt){S.askAt=0;if(S.mode==='play'&&S.queue.length===0&&S.enemies.length===0&&!S.paused)showQuiz();}},200);
 
 /* ---------- screens ---------- */
 const ov=$('overlay');
