@@ -1164,7 +1164,8 @@ function showGuide(){
 }
 $('btnWave').onclick=startWave;
 $('btnPause').onclick=togglePause;
-$('btnSpeed').onclick=()=>{if(!S)return;S.speed=S.speed===1?2:S.speed===2?3:1;$('btnSpeed').textContent=S.speed+'×';};
+const SPEEDS=[.5,1,2,3];
+$('btnSpeed').onclick=()=>{if(!S)return;S.speed=SPEEDS[(SPEEDS.indexOf(S.speed)+1)%SPEEDS.length];$('btnSpeed').textContent=(S.speed===.5?'½':S.speed)+'×';};
 $('btnGuide').onclick=showGuide;
 $('btnMaps').onclick=()=>showMaps(D.key);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.mode==='play'&&!S.paused)togglePause();});
@@ -1195,7 +1196,7 @@ showInstallBtn();
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(S&&S.mode==='play'&&!S.paused&&!S.quiz){for(let i=0;i<S.speed;i++){update(dt);if(S.mode!=='play')break;}hud();}
+  if(S&&S.mode==='play'&&!S.paused&&!S.quiz){if(S.speed<1)update(dt*S.speed);else for(let i=0;i<S.speed;i++){update(dt);if(S.mode!=='play')break;}hud();}
   draw();requestAnimationFrame(loop);
 }
 loadMap(0);resize();addEventListener('resize',()=>{resize();if(S)renderPop();});
