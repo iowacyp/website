@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const outsideIowaStates = require('../../src/data/outsideIowaStates.json');
 
 const DEFAULT_ADMIN_URL = 'https://cyp-admin.netlify.app/.netlify/functions/public-subscribe';
 const DEFAULT_SOURCE = 'www.iowacyp.com';
@@ -11,6 +12,7 @@ const ALLOWED_SERVICE_AREAS = new Set([
   'Waterloo',
   'Cedar Rapids',
   'Davenport',
+  ...outsideIowaStates.map((state) => `Outside Iowa: ${state}`),
 ]);
 const RATE_LIMIT_BUCKETS = new Map();
 

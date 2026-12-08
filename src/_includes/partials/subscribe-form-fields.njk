@@ -56,14 +56,19 @@
   </div>
 
   <div class="space-y-2">
-    <label class="block text-sm font-semibold text-slate-800" for="{{ prefix }}service_area">Service Area / Closest City</label>
+    <label class="block text-sm font-semibold text-slate-800" for="{{ prefix }}service_area">{% if formAction or allowOutsideIowa %}Iowa service area or state{% else %}Service Area / Closest City{% endif %}</label>
     <select id="{{ prefix }}service_area" name="service_area" required class="w-full rounded-2xl border border-slate-300 px-4 py-3 bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30">
-      <option value="" selected>Select a city</option>
+      <option value="" selected>Select your area</option>
       {% for city in serviceAreas %}
       <option>{{ city }}</option>
       {% endfor %}
+      {% if formAction or allowOutsideIowa %}{% include "partials/outside-iowa-options.njk" %}{% endif %}
     </select>
   </div>
+
+  {% if formAction or allowOutsideIowa %}
+  <p class="text-sm text-slate-700">Families outside Iowa can sign up for online programs without joining the Iowa event mailing list.</p>
+  {% endif %}
 
   <div class="space-y-2">
     <label class="inline-flex items-start gap-3 text-sm text-slate-700">

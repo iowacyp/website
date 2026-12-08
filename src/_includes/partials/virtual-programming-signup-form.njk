@@ -31,10 +31,11 @@
       <input id="{{ prefix }}phone" name="phone" type="tel" autocomplete="tel" class="w-full rounded-2xl border border-slate-300 px-4 py-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30">
     </div>
     <div class="space-y-2">
-      <label class="block text-sm font-semibold text-slate-800" for="{{ prefix }}service_area">Service area / closest city</label>
+      <label class="block text-sm font-semibold text-slate-800" for="{{ prefix }}service_area">Iowa service area or state</label>
       <select id="{{ prefix }}service_area" name="service_area" required class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30">
-        <option value="" selected>Select a city</option>
+        <option value="" selected>Select your area</option>
         {% for city in serviceAreas %}<option>{{ city }}</option>{% endfor %}
+        {% include "partials/outside-iowa-options.njk" %}
       </select>
     </div>
     <div class="space-y-2">
