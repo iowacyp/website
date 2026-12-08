@@ -4,32 +4,6 @@ title: Iowa National Guard Family Resources | Iowa CYP
 description: Find scholarships, counseling, childcare, deployment help, tutoring, and other trusted resources for Iowa National Guard children and families.
 permalink: /resources/index.html
 ---
-<section class="relative isolate overflow-hidden" data-reveal>
-  <div class="absolute inset-0">
-    <img
-      src="/assets/img/resources/teaching.jpg"
-      alt="Iowa CYP team member guiding a Guard-connected student through a workshop"
-      class="absolute inset-0 h-full w-full object-cover object-[center_35%] brightness-75 saturate-90 contrast-110"
-      {{ imageAttrs('/assets/img/resources/teaching.jpg') }}
-      loading="lazy"
-      decoding="async"
-    >
-  </div>
-  <div class="absolute inset-0 bg-gradient-to-r from-slate-950/94 via-slate-950/82 to-slate-950/60"></div>
-  <div class="relative container min-h-[48vh] py-16 md:py-20 flex items-center justify-center">
-    <div class="max-w-3xl rounded-[2rem] border border-white/10 bg-slate-950/88 p-6 md:p-8 text-white space-y-5 text-center shadow-2xl backdrop-blur-md">
-      <p class="text-sm uppercase tracking-[0.15em] text-secondary">Resource Hub</p>
-      <h1 class="text-3xl md:text-4xl font-semibold text-white">Support for Guard families</h1>
-      <p class="text-white/95 text-base md:text-lg leading-relaxed">Find tutoring, deployment support, activities for kids, or help planning for school after graduation.</p>
-      <div class="flex flex-wrap justify-center gap-3">
-        <a class="btn-secondary w-fit" href="#cyp-programs">Iowa CYP programs</a>
-        <a class="hero-cta" href="/unit-supply-request/">Request supplies for your unit or FRG</a>
-        <a class="w-fit inline-flex items-center rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10" href="#resource-directory">Browse all resources</a>
-      </div>
-    </div>
-  </div>
-</section>
-
 {% set virtualItems = [] %}
 {% set partnerItems = [] %}
 {% for resource in resources.items %}
@@ -40,199 +14,319 @@ permalink: /resources/index.html
   {% endif %}
 {% endfor %}
 {% set categoryOrder = ['Crisis & safety', 'Education & planning', 'Child care', 'Family support', 'Guard connection', 'Youth activities', 'Wellness'] %}
+{% set audienceLabels = { kids: 'Kids', teens: 'Teens', caregivers: 'Parents & caregivers' } %}
+{# Play & learn online, in display order, with button labels that name each destination. #}
+{% set onlineProgramIds = ['mission-ready', 'hold-steady', 'build-your-future', 'R009A'] %}
+{% set onlineCtaLabels = {
+  'mission-ready': 'Sign up and play Mission READY',
+  'hold-steady': 'Sign up and play Hold Steady',
+  'build-your-future': 'Sign up and play Build Your Future',
+  'R009A': 'Open the Lemonade Boss app'
+} %}
+{% set onlineFormatLabels = { game: 'Browser game', app: 'Web app' } %}
+{% set scholarshipResource = resources.items[0] %}
+{% for r in resources.items %}{% if r.id == 'R001' %}{% set scholarshipResource = r %}{% endif %}{% endfor %}
 
-<section id="cyp-programs" class="bg-primary/5 py-12 md:py-16" data-reveal>
-  <div class="container space-y-8">
-    <div class="max-w-3xl space-y-3">
-      <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Iowa CYP programs</p>
-      <h2 class="text-2xl md:text-3xl font-semibold text-slate-900">Programs built by Iowa CYP for Guard families</h2>
-      <p class="text-slate-700 leading-relaxed">Virtual programs you can open from anywhere, plus in-person and classroom programs across Iowa. New programs are added as they launch.</p>
-    </div>
-    <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-      {% for program in virtualItems %}
-        {% set isComingSoon = program.status == 'coming-soon' or not program.url %}
-        <article id="virtual-{{ program.id | lower }}" class="virtual-program-card{% if isComingSoon %} virtual-program-card--soon{% endif %}" data-reveal>
-          <div class="virtual-program-card__media{% if program.wideImage %} aspect-video !h-auto{% endif %}">
-            {% if program.image %}
-              <img
-                src="{{ program.image }}"
-                alt=""
-                class="h-full w-full object-cover"
-                {{ imageAttrs(program.image) }}
-                loading="lazy"
-                decoding="async"
-              >
-            {% else %}
-              <div class="flex h-full w-full items-center justify-center bg-primary/10 text-primary" aria-hidden="true">
-                <svg viewBox="0 0 24 24" class="h-12 w-12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.2 2.8 8.1 7 10 4.2-1.9 7-5.8 7-10V6l-7-3Z"/><path d="M9 11a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/></svg>
-              </div>
-            {% endif %}
-            <span class="virtual-program-badge virtual-program-badge--{{ program.status }}">{{ program.statusLabel or 'Available now' }}</span>
-            {% if program.delivery %}<span class="virtual-program-delivery">{{ program.delivery }}</span>{% endif %}
-          </div>
-          <div class="flex flex-1 flex-col gap-3 p-5">
-            <h3 class="text-lg font-semibold text-slate-900 leading-snug">{{ program.label }}</h3>
-            <p class="text-sm text-slate-700 leading-relaxed">{{ program.summary }}</p>
-            {% if program.audience %}
-              <p class="text-xs text-slate-500">For: {{ program.audience | join(', ') }}</p>
-            {% endif %}
-            {% if isComingSoon %}
-              <a class="btn-secondary w-fit mt-auto" href="mailto:iaarngcyp@gmail.com?subject=Notify%20me%3A%20{{ program.label | urlencode }}">{{ program.cta or 'Get notified' }}</a>
-            {% else %}
-              {% if program.url.startsWith("https://docs.google.com/forms/") %}
-                {% include "partials/form-network-notice.njk" %}
-              {% endif %}
-              <a class="btn w-fit mt-auto" href="{{ program.url }}"{% if not (program.url.startsWith('/') or program.url.startsWith('mailto:')) %} target="_blank" rel="noopener"{% endif %}>{{ program.cta or 'Open' }}</a>
-            {% endif %}
-          </div>
-        </article>
-      {% endfor %}
+<section class="resource-hero relative isolate overflow-hidden" data-reveal>
+  <img
+    src="/assets/img/resources/teaching.jpg"
+    alt=""
+    class="absolute inset-0 -z-20 h-full w-full object-cover object-[center_35%]"
+    {{ imageAttrs('/assets/img/resources/teaching.jpg') }}
+    fetchpriority="high"
+    decoding="async"
+  >
+  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/95 via-slate-950/85 to-slate-950/55" aria-hidden="true"></div>
+  <div class="container py-12 md:py-16">
+    <div class="max-w-2xl space-y-5 text-white">
+      <p class="text-sm font-semibold uppercase tracking-[0.15em] text-secondary">Resource Hub</p>
+      <h1 class="text-3xl md:text-4xl font-semibold text-white">Support for Guard families</h1>
+      <p class="text-base md:text-lg leading-relaxed text-white/95">Find help fast, look up a trusted resource, or discover a free Iowa CYP activity for your child.</p>
+      <div class="flex flex-wrap gap-3">
+        <a class="hero-cta" href="#top-resources">Find support</a>
+        <a class="hero-cta-secondary" href="#cyp-programs">Explore Iowa CYP programs</a>
+      </div>
+      <p class="resource-hero__crisis">
+        <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-7-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7 3.8C19 16.6 12 21 12 21Z"/></svg>
+        <span>Need help right now? Call or text <a href="tel:988">988</a>. Veterans and service members press 1.
+          <a href="#crisis-safety" data-resource-topic-link="Crisis &amp; safety">Crisis &amp; safety resources<span aria-hidden="true"> &rarr;</span></a></span>
+      </p>
     </div>
   </div>
 </section>
 
 <section id="top-resources" class="bg-white py-12 md:py-16" data-reveal>
   <div class="container space-y-8" data-resource-filter>
-    <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div class="max-w-3xl space-y-3">
-        <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Partner &amp; community resources</p>
-        <h2 class="text-2xl md:text-3xl font-semibold text-slate-900">Find the kind of support you need</h2>
-        <p class="text-slate-700 leading-relaxed">Choose a topic, filter by who needs help, or search for a resource by name.</p>
+        <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Resource finder</p>
+        <h2 class="text-2xl md:text-3xl font-semibold text-slate-900">Find the support you need</h2>
+        <p class="text-slate-700 leading-relaxed">Search by name or need, then narrow by topic and who the help is for.</p>
       </div>
-      <a class="text-sm font-semibold text-primary inline-flex items-center gap-2 whitespace-nowrap" href="#resource-contact">Can’t find it?<span aria-hidden="true">&rarr;</span></a>
+      <a class="text-link whitespace-nowrap" href="#resource-contact">Can’t find it? Ask us<span aria-hidden="true"> &rarr;</span></a>
     </div>
 
-    <div class="space-y-4">
-      <label class="block max-w-md">
-        <span class="sr-only">Search resources</span>
-        <input type="search" data-resource-search placeholder="Search resources (e.g. tutoring, child care, crisis)" class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30" autocomplete="off">
-      </label>
-      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by topic">
-        <button type="button" class="resource-topic is-active" data-filter-category="all" aria-pressed="true">All topics <span class="resource-topic__count">{{ partnerItems | length }}</span></button>
+    <div class="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
+      <div class="resource-finder lg:sticky lg:top-28" role="search" aria-label="Resource finder">
+        <div class="space-y-2">
+          <label for="resource-search" class="resource-finder__label">Search resources</label>
+          <div class="relative">
+            <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input
+              id="resource-search"
+              type="search"
+              data-resource-search
+              placeholder="e.g. tutoring, child care, camp"
+              class="resource-finder__search"
+              autocomplete="off"
+              aria-describedby="resource-status"
+            >
+          </div>
+        </div>
+
+        <fieldset class="space-y-2">
+          <legend class="resource-finder__label">Topic</legend>
+          <div class="flex flex-wrap gap-2 lg:flex-col lg:items-stretch">
+            <button type="button" class="resource-topic is-active" data-filter-category="all" aria-pressed="true">All topics <span class="resource-topic__count" data-topic-count>{{ partnerItems | length }}</span></button>
+            {% for cat in categoryOrder %}
+              {% set count = 0 %}
+              {% for r in partnerItems %}{% if r.category == cat %}{% set count = count + 1 %}{% endif %}{% endfor %}
+              {% if count > 0 %}
+                <button type="button" class="resource-topic{% if cat == 'Crisis & safety' %} resource-topic--urgent{% endif %}" data-filter-category="{{ cat }}" aria-pressed="false">{{ cat }} <span class="resource-topic__count" data-topic-count>{{ count }}</span></button>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <fieldset class="space-y-2">
+          <legend class="resource-finder__label">Who it’s for</legend>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="resource-topic resource-topic--small is-active" data-filter-audience="all" aria-pressed="true">Everyone</button>
+            <button type="button" class="resource-topic resource-topic--small" data-filter-audience="kids" aria-pressed="false">Kids</button>
+            <button type="button" class="resource-topic resource-topic--small" data-filter-audience="teens" aria-pressed="false">Teens</button>
+            <button type="button" class="resource-topic resource-topic--small" data-filter-audience="caregivers" aria-pressed="false">Parents &amp; caregivers</button>
+          </div>
+        </fieldset>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+          <p id="resource-status" class="text-sm font-semibold text-slate-700" data-resource-status aria-live="polite">Showing all {{ partnerItems | length }} resources</p>
+          <button type="button" class="resource-reset" data-resource-reset>Reset filters</button>
+        </div>
+      </div>
+
+      <div id="resource-directory" class="min-w-0 space-y-10">
         {% for cat in categoryOrder %}
-          {% set count = 0 %}
-          {% for r in partnerItems %}{% if r.category == cat %}{% set count = count + 1 %}{% endif %}{% endfor %}
-          {% if count > 0 %}
-            <button type="button" class="resource-topic" data-filter-category="{{ cat }}" aria-pressed="false">{{ cat }} <span class="resource-topic__count">{{ count }}</span></button>
+          {% set groupItems = [] %}
+          {% for r in partnerItems %}{% if r.category == cat %}{% set groupItems = (groupItems.push(r), groupItems) %}{% endif %}{% endfor %}
+          {% if groupItems | length %}
+            {% set catSlug = cat | lower | replace(' & ', '-') | replace(' ', '-') %}
+            <div class="resource-group{% if cat == 'Crisis & safety' %} resource-group--urgent{% endif %}" data-resource-group="{{ cat }}" id="{{ catSlug }}" aria-labelledby="{{ catSlug }}-heading" role="region">
+              <h3 id="{{ catSlug }}-heading" class="resource-group__title">{{ cat }} <span class="resource-group__count" data-group-count>{{ groupItems | length }}</span></h3>
+              {% if cat == 'Crisis & safety' %}
+                <p class="text-sm font-semibold text-red-800">If someone is in immediate danger, call 911.</p>
+              {% endif %}
+              <div class="grid gap-3 sm:grid-cols-2">
+                {% for resource in groupItems %}
+                  {% set isInternal = resource.url.startsWith('/') %}
+                  {% set host = resource.url.split('/')[2] | replace('www.', '') if not isInternal else '' %}
+                  <article
+                    id="{{ catSlug }}-{{ resource.id | lower }}"
+                    class="resource-directory-card"
+                    data-resource-item
+                    data-category="{{ resource.category }}"
+                    data-audience="{{ resource.audience | join(' ') }}"
+                    data-search="{{ (resource.label ~ ' ' ~ resource.summary ~ ' ' ~ resource.category ~ ' ' ~ (resource.format or '')) | lower | escape }}"
+                  >
+                    {% if resource.image %}
+                      <img
+                        src="{{ resource.image }}"
+                        alt=""
+                        class="resource-directory-card__logo"
+                        data-resource-logo
+                        data-resource-text="{{ (resource.label ~ ' ' ~ resource.summary) | escape }}"
+                        {{ imageAttrs(resource.image) }}
+                        loading="lazy"
+                        decoding="async"
+                      >
+                    {% else %}
+                      <span class="resource-initials" aria-hidden="true">{{ resource.label | truncate(2, true, '') }}</span>
+                    {% endif %}
+                    <div class="min-w-0 flex-1 space-y-1.5">
+                      {% if resource.format %}<p class="resource-directory-card__format">{{ resource.format }}</p>{% endif %}
+                      <h4 class="resource-directory-card__title">
+                        <a href="{{ resource.url }}"{% if not isInternal %} target="_blank" rel="noopener"{% endif %}>{{ resource.label }}{% if not isInternal %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}</a>
+                      </h4>
+                      <p class="text-sm text-slate-700 leading-relaxed">{{ resource.summary }}</p>
+                      <p class="resource-directory-card__meta">
+                        <span>For: {% for a in resource.audience %}{{ audienceLabels[a] or a }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
+                        <span class="resource-directory-card__host" aria-hidden="true">{% if isInternal %}Iowa CYP page{% else %}{{ host }} &#8599;{% endif %}</span>
+                      </p>
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            </div>
           {% endif %}
         {% endfor %}
-      </div>
-      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by who it's for">
-        <span class="text-xs font-semibold uppercase tracking-[0.13em] text-slate-500 mr-1">For</span>
-        <button type="button" class="resource-topic resource-topic--small is-active" data-filter-audience="all" aria-pressed="true">Everyone</button>
-        <button type="button" class="resource-topic resource-topic--small" data-filter-audience="kids" aria-pressed="false">Kids</button>
-        <button type="button" class="resource-topic resource-topic--small" data-filter-audience="teens" aria-pressed="false">Teens</button>
-        <button type="button" class="resource-topic resource-topic--small" data-filter-audience="caregivers" aria-pressed="false">Parents &amp; caregivers</button>
-      </div>
-      <p class="text-sm text-slate-600" data-resource-status aria-live="polite">Showing all {{ partnerItems | length }} resources</p>
-    </div>
 
-    <div id="resource-directory" class="space-y-10">
-      {% for cat in categoryOrder %}
-        {% set groupItems = [] %}
-        {% for r in partnerItems %}{% if r.category == cat %}{% set groupItems = (groupItems.push(r), groupItems) %}{% endif %}{% endfor %}
-        {% if groupItems | length %}
-          <div class="space-y-4" data-resource-group="{{ cat }}" id="{{ cat | lower | replace(' & ', '-') | replace(' ', '-') }}">
-            <h3 class="text-lg font-semibold text-slate-900 border-b border-slate-200 pb-2">{{ cat }}</h3>
-            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {% for resource in groupItems %}
-                <article
-                  id="{{ cat | lower | replace(' & ', '-') | replace(' ', '-') }}-{{ resource.id | lower }}"
-                  class="resource-directory-card flex gap-3 h-full"
-                  data-resource-item
-                  data-category="{{ resource.category }}"
-                  data-audience="{{ resource.audience | join(' ') }}"
-                  data-search="{{ (resource.label ~ ' ' ~ resource.summary ~ ' ' ~ resource.category ~ ' ' ~ (resource.format or '')) | lower | escape }}"
-                  data-reveal
-                >
-                  {% if resource.image %}
-                    <img
-                      src="{{ resource.image }}"
-                      alt=""
-                      class="h-14 w-14 flex-shrink-0 object-contain rounded-xl border border-slate-200 bg-white"
-                      data-resource-logo
-                      data-resource-text="{{ (resource.label ~ ' ' ~ resource.summary) | escape }}"
-                      {{ imageAttrs(resource.image) }}
-                      loading="lazy"
-                      decoding="async"
-                    >
-                  {% else %}
-                    <span class="resource-initials" aria-hidden="true">{{ resource.label | truncate(2, true, '') }}</span>
-                  {% endif %}
-                  <div class="min-w-0 space-y-2">
-                    {% if resource.format %}<p class="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-primary/70">{{ resource.format }}</p>{% endif %}
-                    <h3 class="text-base font-semibold text-slate-900 leading-snug">
-                      <a href="{{ resource.url }}"{% if not resource.url.startsWith('/') %} target="_blank" rel="noopener"{% endif %}>{{ resource.label }}</a>
-                    </h3>
-                    <p class="text-sm text-gray-700 leading-relaxed">{{ resource.summary }}</p>
-                    <a class="text-sm font-semibold text-primary inline-flex items-center gap-2" href="{{ resource.url }}"{% if not resource.url.startsWith('/') %} target="_blank" rel="noopener"{% endif %}>Visit resource<span aria-hidden="true">&rarr;</span></a>
-                  </div>
-                </article>
-              {% endfor %}
-            </div>
+        <div class="resource-empty" data-resource-empty hidden>
+          <h3 class="resource-group__title border-0 pb-0">No matching resources</h3>
+          <p class="text-sm text-slate-700" data-resource-empty-detail>Nothing matches those filters yet.</p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button type="button" class="btn-secondary !px-5 !py-2 text-sm" data-resource-clear-search hidden>Clear search</button>
+            <button type="button" class="btn !px-5 !py-2 text-sm" data-resource-reset>Reset all filters</button>
           </div>
-        {% endif %}
-      {% endfor %}
-      <p class="hidden rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-600" data-resource-empty>No resources match yet. Try a different topic, or <a class="font-semibold text-primary" href="#resource-contact">tell us what you need</a>.</p>
-    </div>
-  </div>
-</section>
-
-<section id="scholarships" class="bg-primary/5 py-10 md:py-12" data-reveal>
-  <div class="container">
-    <div class="rounded-3xl border border-primary/15 bg-white p-6 md:flex md:items-center md:justify-between md:gap-8">
-      <div class="space-y-2 max-w-3xl">
-        <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Scholarships &amp; grants</p>
-        <h2 class="text-xl md:text-2xl font-semibold text-slate-900">Paying for school or training</h2>
-        <p class="text-sm text-slate-700 leading-relaxed">Browse funding options for Guard-connected students pursuing college, trade school, or certification programs.</p>
+          <p class="text-sm text-slate-700">Still stuck? <a class="text-link" href="#resource-contact">Tell us what you need</a>. In a crisis, call or text <a class="text-link" href="tel:988">988</a>.</p>
+        </div>
       </div>
-      <a class="btn mt-5 md:mt-0 shrink-0" href="{{ resources.items[0].url }}" target="_blank" rel="noopener">Open database</a>
     </div>
   </div>
 </section>
 
-<section id="downloads" class="bg-white py-12 md:py-16" data-reveal>
+<section id="cyp-programs" class="bg-primary/5 py-12 md:py-16" data-reveal>
   <div class="container space-y-10">
-    <div class="max-w-3xl space-y-4">
-      <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Downloadable guides</p>
-      <h2 class="text-2xl md:text-3xl font-semibold text-slate-900">Share-ready flyers, checklists, and talking points</h2>
-      <p class="text-slate-700 leading-relaxed">Send these PDFs to families, school staff, or partners when you want to spread the word about upcoming opportunities and year-round support.</p>
+    <div class="max-w-3xl space-y-3">
+      <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Iowa CYP programs</p>
+      <h2 class="text-2xl md:text-3xl font-semibold text-slate-900">Programs built by Iowa CYP for Guard families</h2>
+      <p class="text-slate-700 leading-relaxed">Games and apps kids can open from anywhere, plus kits, classroom materials, workshops, and youth leadership across Iowa.</p>
     </div>
-    <div class="grid gap-4 md:grid-cols-2">
-      {% for download in downloads.items %}
-        <article class="content-card flex flex-col gap-4 h-full" data-reveal>
-          {% if download.thumbnails %}
-            <div class="grid gap-3{% if download.thumbnails | length > 1 %} sm:grid-cols-2{% endif %}">
-              {% for thumb in download.thumbnails %}
+
+    <div class="space-y-5" aria-labelledby="play-online-heading" role="region">
+      <div class="flex items-baseline justify-between gap-4 border-b border-primary/15 pb-2">
+        <h3 id="play-online-heading" class="text-lg md:text-xl font-semibold text-slate-900">Play &amp; learn online</h3>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2">
+        {% for programId in onlineProgramIds %}
+          {% set program = null %}
+          {% for r in virtualItems %}{% if r.id == programId %}{% set program = r %}{% endif %}{% endfor %}
+          {% if program %}
+            <article id="virtual-{{ program.id | lower }}" class="online-program-card">
+              <div class="online-program-card__media">
                 <img
-                  src="{{ thumb }}"
-                  alt="{{ download.title }} preview {{ loop.index }}"
-                  class="max-h-44 w-full object-contain rounded-2xl border border-slate-200 bg-white p-2"
-                  {{ imageAttrs(thumb) }}
+                  src="{{ program.image }}"
+                  alt=""
+                  class="h-full w-full object-cover"
+                  {{ imageAttrs(program.image) }}
                   loading="lazy"
                   decoding="async"
                 >
-              {% endfor %}
-            </div>
+              </div>
+              <div class="flex flex-1 flex-col gap-3 p-5">
+                <p class="resource-directory-card__format">{{ onlineFormatLabels[program.format] or program.format }}</p>
+                <h4 class="card-title text-lg">{{ program.label }}</h4>
+                <p class="text-sm leading-relaxed text-slate-700">{{ program.summary }}</p>
+                {% if program.audience %}
+                  <p class="text-xs text-slate-600">For: {% for a in program.audience %}{{ audienceLabels[a] or a }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+                {% endif %}
+                <a class="btn mt-auto w-full sm:w-fit text-center" href="{{ program.url }}">{{ onlineCtaLabels[program.id] or program.cta }}</a>
+              </div>
+            </article>
           {% endif %}
-          <div class="space-y-3">
-            <h3 class="text-lg font-semibold text-slate-900">{{ download.title }}</h3>
-            <p class="text-sm text-gray-700 leading-relaxed">{{ download.description }}</p>
-          </div>
-          <a class="btn-secondary w-fit mt-auto" href="{{ download.file }}" target="_blank" rel="noopener">Download</a>
-        </article>
-      {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="space-y-5" aria-labelledby="more-programs-heading" role="region">
+      <div class="border-b border-primary/15 pb-2">
+        <h3 id="more-programs-heading" class="text-lg md:text-xl font-semibold text-slate-900">More Iowa CYP programs</h3>
+      </div>
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {% for program in virtualItems %}
+          {% if not (program.id in onlineProgramIds) %}
+            {% set isComingSoon = program.status == 'coming-soon' or not program.url %}
+            <article id="virtual-{{ program.id | lower }}" class="program-card{% if isComingSoon %} program-card--soon{% endif %}">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="virtual-program-badge virtual-program-badge--{{ program.status }}">{{ program.statusLabel or 'Available now' }}</span>
+                {% if program.delivery %}<span class="program-card__delivery">{{ program.delivery }}</span>{% endif %}
+              </div>
+              <h4 class="card-title text-base">{{ program.label }}</h4>
+              <p class="text-sm leading-relaxed text-slate-700">{{ program.summary }}</p>
+              {% if program.audience %}
+                <p class="text-xs text-slate-600">For: {% for a in program.audience %}{{ audienceLabels[a] or a }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+              {% endif %}
+              <div class="mt-auto space-y-3 pt-1">
+                {% if isComingSoon %}
+                  <a class="btn-secondary !px-5 !py-2.5 text-sm" href="mailto:iaarngcyp@gmail.com?subject=Notify%20me%3A%20{{ program.label | urlencode }}">{{ program.cta or 'Get notified' }}</a>
+                {% else %}
+                  {% if program.url.startsWith("https://docs.google.com/forms/") %}
+                    {% include "partials/form-network-notice.njk" %}
+                  {% endif %}
+                  <a class="btn-secondary !px-5 !py-2.5 text-sm" href="{{ program.url }}"{% if not (program.url.startsWith('/') or program.url.startsWith('mailto:')) %} target="_blank" rel="noopener"{% endif %}>{{ program.cta or 'Open' }}</a>
+                {% endif %}
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
     </div>
   </div>
 </section>
 
-<section id="resource-contact" class="container pt-12 pb-16" data-reveal>
+<section id="guides-requests" class="bg-white py-12 md:py-16" data-reveal>
+  <div class="container space-y-10">
+    <div class="max-w-3xl space-y-3">
+      <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Guides &amp; requests</p>
+      <h2 class="text-2xl md:text-3xl font-semibold text-slate-900">Scholarships, downloads, and unit supplies</h2>
+      <p class="text-slate-700 leading-relaxed">Funding for school, share-ready flyers and guides, and supplies for your unit or Family Readiness Group.</p>
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-2">
+      <div id="scholarships" class="guide-card">
+        <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Scholarships &amp; grants</p>
+        <h3 class="text-lg md:text-xl font-semibold text-slate-900">Paying for school or training</h3>
+        <p class="text-sm leading-relaxed text-slate-700">Browse funding options for Guard-connected students pursuing college, trade school, or certification programs.</p>
+        <a class="btn mt-auto w-fit" href="{{ scholarshipResource.url }}" target="_blank" rel="noopener">Open the scholarship database<span class="sr-only"> (opens in a new tab)</span></a>
+      </div>
+      <div id="unit-supplies" class="guide-card">
+        <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Unit &amp; FRG requests</p>
+        <h3 class="text-lg md:text-xl font-semibold text-slate-900">Supplies for your unit or FRG</h3>
+        <p class="text-sm leading-relaxed text-slate-700">Planning a holiday party or another unit family event? Unit leaders and Family Readiness Groups can borrow activity kits and supplies from Iowa CYP.</p>
+        <a class="btn mt-auto w-fit" href="/unit-supply-request/">Request supplies for your unit or FRG</a>
+      </div>
+    </div>
+
+    <div id="downloads" class="space-y-5">
+      <div class="border-b border-slate-200 pb-2">
+        <h3 class="text-lg md:text-xl font-semibold text-slate-900">Downloadable guides</h3>
+        <p class="mt-1 text-sm text-slate-700">Share-ready flyers, packets, and reports for families, school staff, and partners.</p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% for download in downloads.items %}
+          {% set fileType = 'PDF' if download.file.endsWith('.pdf') else 'image' %}
+          <article class="download-card">
+            {% if download.thumbnails %}
+              <div class="download-card__preview{% if download.thumbnails | length > 1 %} grid-cols-2{% endif %}">
+                {% for thumb in download.thumbnails %}
+                  <img
+                    src="{{ thumb }}"
+                    alt="{{ download.title }} preview {{ loop.index }}"
+                    class="h-full w-full object-contain"
+                    {{ imageAttrs(thumb) }}
+                    loading="lazy"
+                    decoding="async"
+                  >
+                {% endfor %}
+              </div>
+            {% endif %}
+            <div class="flex flex-1 flex-col gap-2 p-5">
+              <h4 class="card-title text-base">{{ download.title }}</h4>
+              <p class="text-sm leading-relaxed text-slate-700">{{ download.description }}</p>
+              <a class="text-link mt-auto pt-2" href="{{ download.file }}" target="_blank" rel="noopener">Download {{ fileType }}<span class="sr-only">: {{ download.title }} (opens in a new tab)</span><span aria-hidden="true"> &darr;</span></a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="resource-contact" class="container pt-4 pb-16" data-reveal>
   <div class="content-card md:flex md:items-center md:justify-between md:gap-8 space-y-6 md:space-y-0">
     <div class="space-y-4">
       <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Need something else?</p>
       <h2 class="text-2xl md:text-3xl font-semibold text-slate-900">What would make life easier right now?</h2>
       <p class="text-gray-700 leading-relaxed">Tell us what your family is looking for. We’ll help find the right connection and use your feedback to grow this directory.</p>
     </div>
-    <a class="btn" href="mailto:iaarngcyp@gmail.com?subject=Resource%20request">Request a resource</a>
+    <a class="btn shrink-0" href="mailto:iaarngcyp@gmail.com?subject=Resource%20request">Request a resource</a>
   </div>
 </section>

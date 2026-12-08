@@ -1084,9 +1084,14 @@ const initResourceFilters = () => {
   const searchInput = root.querySelector('[data-resource-search]');
   const status = root.querySelector('[data-resource-status]');
   const empty = root.querySelector('[data-resource-empty]');
+  const emptyDetail = root.querySelector('[data-resource-empty-detail]');
+  const clearSearchButton = root.querySelector('[data-resource-clear-search]');
+  const resetButtons = Array.from(root.querySelectorAll('[data-resource-reset]'));
   const total = items.length;
 
   const state = { category: 'all', audience: 'all', query: '' };
+
+  const slugify = (value) => String(value).toLowerCase().replace(' & ', '-').replace(/ /g, '-');
 
   const setActive = (buttons, attr, value) => {
     buttons.forEach((button) => {
@@ -1096,65 +1101,143 @@ const initResourceFilters = () => {
     });
   };
 
+  const matches = (item, { category = state.category, audience = state.audience, query } = {}) => {
+    const audiences = (item.dataset.audience || '').split(' ');
+    return (category === 'all' || item.dataset.category === category)
+      && (audience === 'all' || audiences.includes(audience))
+      && (!query || (item.dataset.search || '').includes(query));
+  };
+
+  const labelFor = (buttons, attr, value) => {
+    const button = buttons.find((entry) => entry.dataset[attr] === value);
+    return button ? button.firstChild.textContent.trim() : value;
+  };
+
   const apply = () => {
     const query = state.query.trim().toLowerCase();
     let shown = 0;
 
     items.forEach((item) => {
-      const matchCategory = state.category === 'all' || item.dataset.category === state.category;
-      const audiences = (item.dataset.audience || '').split(' ');
-      const matchAudience = state.audience === 'all' || audiences.includes(state.audience);
-      const matchQuery = !query || (item.dataset.search || '').includes(query);
-      const visible = matchCategory && matchAudience && matchQuery;
+      const visible = matches(item, { query });
       item.hidden = !visible;
       if (visible) shown += 1;
     });
 
     groups.forEach((group) => {
-      const anyVisible = Array.from(group.querySelectorAll('[data-resource-item]')).some((item) => !item.hidden);
-      group.hidden = !anyVisible;
+      const visibleCount = Array.from(group.querySelectorAll('[data-resource-item]')).filter((item) => !item.hidden).length;
+      group.hidden = visibleCount === 0;
+      const count = group.querySelector('[data-group-count]');
+      if (count) count.textContent = String(visibleCount);
     });
 
-    if (empty) empty.classList.toggle('hidden', shown > 0);
+    // Topic counts reflect the current search and audience, so people can see
+    // where results are before they pick a topic.
+    categoryButtons.forEach((button) => {
+      const category = button.dataset.filterCategory;
+      const count = items.filter((item) => matches(item, { category, query })).length;
+      const badge = button.querySelector('[data-topic-count]');
+      if (badge) badge.textContent = String(count);
+    });
+
+    const filtersActive = state.category !== 'all' || state.audience !== 'all' || Boolean(query);
+
+    if (empty) empty.hidden = shown > 0;
+    if (clearSearchButton) clearSearchButton.hidden = !query;
+    if (emptyDetail && shown === 0) {
+      const parts = [];
+      if (query) parts.push(`“${state.query.trim()}”`);
+      if (state.category !== 'all') parts.push(`in ${labelFor(categoryButtons, 'filterCategory', state.category)}`);
+      if (state.audience !== 'all') parts.push(`for ${labelFor(audienceButtons, 'filterAudience', state.audience)}`);
+      emptyDetail.textContent = `Nothing matches ${parts.join(' ')}. Try fewer words, a different topic, or reset the filters.`;
+    }
+
     if (status) {
-      status.textContent = shown === total
+      status.textContent = !filtersActive
         ? `Showing all ${total} resources`
         : `Showing ${shown} of ${total} resources`;
     }
   };
 
+  const setCategory = (category) => {
+    state.category = category;
+    setActive(categoryButtons, 'filterCategory', state.category);
+  };
+
+  const setAudience = (audience) => {
+    state.audience = audience;
+    setActive(audienceButtons, 'filterAudience', state.audience);
+  };
+
+  const reset = () => {
+    setCategory('all');
+    setAudience('all');
+    state.query = '';
+    if (searchInput) searchInput.value = '';
+    apply();
+  };
+
   categoryButtons.forEach((button) => {
     button.addEventListener('click', () => {
-      state.category = button.dataset.filterCategory;
-      setActive(categoryButtons, 'filterCategory', state.category);
+      setCategory(button.dataset.filterCategory);
       apply();
     });
   });
 
   audienceButtons.forEach((button) => {
     button.addEventListener('click', () => {
-      state.audience = button.dataset.filterAudience;
-      setActive(audienceButtons, 'filterAudience', state.audience);
+      setAudience(button.dataset.filterAudience);
       apply();
     });
   });
 
   if (searchInput) {
-    searchInput.addEventListener('input', () => {
+    const onSearch = () => {
       state.query = searchInput.value;
       apply();
-    });
+    };
+    searchInput.addEventListener('input', onSearch);
+    searchInput.addEventListener('search', onSearch);
   }
 
-  // Deep links like /resources/#child-care pre-select that topic.
-  const hash = decodeURIComponent(window.location.hash.replace('#', ''));
-  if (hash) {
-    const match = categoryButtons.find((button) => {
-      const slug = button.dataset.filterCategory.toLowerCase().replace(' & ', '-').replace(/ /g, '-');
-      return slug === hash;
+  resetButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      reset();
+      searchInput?.focus();
     });
-    if (match) match.click();
-  }
+  });
+
+  clearSearchButton?.addEventListener('click', () => {
+    state.query = '';
+    if (searchInput) {
+      searchInput.value = '';
+      searchInput.focus();
+    }
+    apply();
+  });
+
+  // Deep links like /resources/#child-care show that topic with no other
+  // filters, both on load and when an in-page link changes the hash.
+  const applyHash = () => {
+    const hash = decodeURIComponent(window.location.hash.replace('#', ''));
+    if (!hash) return;
+    const match = categoryButtons.find((button) => slugify(button.dataset.filterCategory) === hash);
+    if (!match) return;
+    reset();
+    setCategory(match.dataset.filterCategory);
+    apply();
+  };
+
+  // Runs before the browser scrolls, so a hidden topic is shown first.
+  document.querySelectorAll('[data-resource-topic-link]').forEach((link) => {
+    link.addEventListener('click', () => {
+      reset();
+      setCategory(link.dataset.resourceTopicLink);
+      apply();
+    });
+  });
+
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
 };
 
 initResourceFilters();

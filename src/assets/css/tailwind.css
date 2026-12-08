@@ -158,56 +158,206 @@ footer a {
   @apply text-sm text-slate-700;
 }
 
-.resource-topic {
-  @apply rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-sm font-semibold text-primary transition-colors duration-150;
+.text-link {
+  @apply inline-flex items-center gap-1 rounded font-semibold text-primary underline decoration-primary/30 decoration-2 underline-offset-4 transition-colors duration-150;
+  @apply hover:decoration-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
 }
 
-.resource-topic:hover,
-.resource-topic:focus-visible,
+/* Resources page */
+
+.resource-hero__crisis {
+  @apply flex max-w-xl items-start gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm leading-relaxed text-white;
+}
+
+.resource-hero__crisis svg {
+  @apply mt-0.5 text-secondary;
+}
+
+.resource-hero__crisis a {
+  @apply rounded font-bold text-secondary underline decoration-2 underline-offset-4;
+  @apply hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
+}
+
+.resource-hero__crisis a[href^="#"] {
+  @apply ml-1 inline-block whitespace-nowrap;
+}
+
+.resource-finder {
+  @apply space-y-5 rounded-3xl border border-slate-200 bg-bg p-4 sm:p-5;
+}
+
+.resource-finder__label {
+  @apply block text-xs font-bold uppercase tracking-[0.13em] text-slate-700;
+}
+
+.resource-finder__search {
+  @apply w-full rounded-full border border-slate-400 bg-white py-3 pl-10 pr-4 text-base text-slate-900 shadow-sm placeholder:text-slate-500;
+  @apply focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/25;
+}
+
+.resource-topic {
+  @apply inline-flex items-center justify-between gap-1 rounded-full border border-primary/20 bg-white px-3.5 py-2 text-left text-sm font-semibold text-primary transition-colors duration-150;
+  @apply hover:border-primary hover:bg-primary/5;
+  @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+}
+
 .resource-topic.is-active {
-  @apply border-primary bg-primary text-white outline-none;
+  @apply border-primary bg-primary text-white hover:bg-primary;
+}
+
+.resource-topic--urgent:not(.is-active) {
+  @apply border-red-200 text-red-800 hover:border-red-700 hover:bg-red-50;
+}
+
+.resource-topic--urgent.is-active {
+  @apply border-red-800 bg-red-800 hover:bg-red-800;
 }
 
 .resource-topic--small {
-  @apply px-2.5 py-1 text-xs;
+  @apply px-3 py-1.5 text-xs;
 }
 
 .resource-topic__count {
-  @apply ml-1 rounded-full bg-white/60 px-1.5 text-[0.7rem] font-bold text-primary;
+  @apply ml-1 min-w-[1.5rem] rounded-full bg-primary/10 px-1.5 text-center text-xs font-bold text-primary;
 }
 
 .resource-topic.is-active .resource-topic__count {
   @apply bg-white/25 text-white;
 }
 
-.virtual-program-card {
+.resource-topic--urgent:not(.is-active) .resource-topic__count {
+  @apply bg-red-50 text-red-800;
+}
+
+.resource-reset {
+  @apply rounded-full px-2 py-1 text-sm font-semibold text-primary underline decoration-primary/30 decoration-2 underline-offset-4;
+  @apply hover:decoration-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+}
+
+.resource-group {
+  @apply space-y-4;
+}
+
+.resource-group__title {
+  @apply flex items-center gap-2 border-b border-slate-200 pb-2 text-lg font-semibold text-slate-900;
+}
+
+.resource-group__count {
+  @apply rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold tracking-normal text-slate-700;
+}
+
+.resource-group--urgent {
+  @apply rounded-3xl border border-red-200 bg-red-50/60 p-4 sm:p-5;
+}
+
+.resource-group--urgent .resource-group__title {
+  @apply border-red-200 text-red-900;
+}
+
+.resource-group--urgent .resource-group__count {
+  @apply bg-red-100 text-red-900;
+}
+
+.resource-directory-card {
+  @apply relative flex h-full gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition duration-200;
+  box-shadow: var(--shadow-card);
+}
+
+.resource-directory-card:hover,
+.resource-directory-card:focus-within {
+  @apply border-primary/50 shadow-md;
+}
+
+.resource-directory-card__logo {
+  @apply h-12 w-12 flex-shrink-0 rounded-xl border border-slate-200 bg-white object-contain;
+}
+
+.resource-directory-card__format {
+  @apply text-[0.7rem] font-bold uppercase tracking-[0.13em] text-primary/80;
+}
+
+/* Card titles use the brand heading face in sentence case for easy scanning. */
+.card-title,
+.resource-directory-card__title {
+  font-family: var(--font-heading);
+  @apply font-semibold leading-snug tracking-[0.02em] text-slate-900;
+}
+
+.resource-directory-card__title {
+  @apply text-base;
+}
+
+.resource-directory-card__title a {
+  @apply rounded text-primary underline decoration-transparent decoration-2 underline-offset-4;
+  @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+}
+
+/* Whole card is clickable through the title link. */
+.resource-directory-card__title a::after {
+  content: "";
+  @apply absolute inset-0 rounded-2xl;
+}
+
+.resource-directory-card:hover .resource-directory-card__title a {
+  @apply decoration-primary;
+}
+
+.resource-directory-card__meta {
+  @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1 text-xs text-slate-600;
+}
+
+.resource-directory-card__host {
+  @apply max-w-full truncate font-semibold text-primary;
+}
+
+.resource-directory-card .resource-logo-fallback {
+  @apply h-12 w-12;
+}
+
+.resource-empty {
+  @apply space-y-4 rounded-3xl border-2 border-dashed border-slate-300 bg-bg p-6 text-center sm:p-8;
+}
+
+.resource-empty .resource-group__title {
+  @apply justify-center;
+}
+
+.online-program-card {
   @apply flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white transition duration-200;
   box-shadow: var(--shadow-card);
 }
 
-.virtual-program-card:hover,
-.virtual-program-card:focus-within {
+.online-program-card:hover,
+.online-program-card:focus-within {
   @apply border-primary/40 shadow-md;
 }
 
-.virtual-program-card--soon {
+.online-program-card__media {
+  @apply relative aspect-video w-full overflow-hidden border-b border-slate-200 bg-slate-100;
+}
+
+.program-card {
+  @apply flex h-full flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5;
+}
+
+.program-card--soon {
   @apply border-dashed border-slate-300 bg-slate-50;
 }
 
-.virtual-program-card__media {
-  @apply relative h-40 w-full overflow-hidden bg-slate-100;
+.program-card .virtual-program-badge {
+  @apply static shadow-none;
+}
+
+.program-card__delivery {
+  @apply rounded-full border border-slate-200 px-2.5 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-slate-700;
 }
 
 .virtual-program-badge {
   @apply absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-semibold shadow-sm;
 }
 
-.virtual-program-delivery {
-  @apply absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-slate-700 shadow-sm;
-}
-
 .virtual-program-badge--live {
-  @apply bg-emerald-600 text-white;
+  @apply bg-emerald-700 text-white;
 }
 
 .virtual-program-badge--seasonal {
@@ -218,14 +368,26 @@ footer a {
   @apply bg-slate-700 text-white;
 }
 
-.resource-directory-card {
-  @apply rounded-2xl border border-slate-200 bg-white p-4 transition duration-200;
+.guide-card {
+  @apply flex h-full flex-col gap-3 rounded-3xl border border-primary/15 bg-primary/5 p-6;
+}
+
+.download-card {
+  @apply flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-200;
   box-shadow: var(--shadow-card);
 }
 
-.resource-directory-card:hover,
-.resource-directory-card:focus-within {
+.download-card:hover,
+.download-card:focus-within {
   @apply border-primary/40 shadow-md;
+}
+
+.download-card__preview {
+  @apply grid aspect-[4/3] grid-rows-[minmax(0,1fr)] gap-2 overflow-hidden border-b border-slate-200 bg-slate-50 p-3;
+}
+
+.download-card__preview img {
+  @apply min-h-0;
 }
 
 .resource-initials {
