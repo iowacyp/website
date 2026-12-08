@@ -289,6 +289,7 @@ const QS=[
 const fresh=ex=>({ex:ex||'Mom',stage:0,inv:[0,0,0,0,0,0],pages:[],score:0,fails:0,qUsed:[],qRight:0,boost:{aim:0,slow:0,wild:0,less:0,gift2:0},squad:['','',''],custom:[],diff:'normal',read:'short',voice:false,press:0,done:false});
 let G=fresh();
 try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s)G=Object.assign(fresh(),s)}catch(e){}
+if(G.ex!=='Mom'&&G.ex!=='Dad'){G.ex='Mom';try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}};
 const X=s=>s.replace(/\{X\}/g,esc(G.ex));
 const XN=()=>esc(G.ex);
@@ -431,7 +432,7 @@ function settingsHTML(){const opt=(k,v,l,sm)=>`<button type="button" data-set="$
 function settingsSheet(){$('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">Settings</h3><button class="link" data-a="close">Close</button></div><p class="sub" style="margin-bottom:10px">Difficulty changes start with the next round.</p>${settingsHTML()}`;$('modal').classList.add('show');$('sheet').dataset.k='set'}
 function title(){mode='title';B=null;
  show(`<div class="kick">Before we start</div><h2>Who's deploying?</h2><p>${G.read==='short'?'Pop orbs. Use tools. Get them home.':'Your parent is deploying. Collect tools, use them when things get hard, and bring them home one round at a time.'}</p>
- <div class="who">${['Mom','Dad'].map(n=>`<button type="button" data-who="${n}" class="${G.ex===n?'on':''}">${n}</button>`).join('')}<input class="txt" id="exn" maxlength="16" placeholder="Or type a name" aria-label="Name of your deployed parent"></div>
+ <div class="who">${['Mom','Dad'].map(n=>`<button type="button" data-who="${n}" class="${G.ex===n?'on':''}">${n}</button>`).join('')}</div>
  <div class="row"><button class="go" data-a="start">${G.stage>0&&!G.done?`Continue: round ${G.stage+1}`:'Start'}</button>${G.stage>0?'<button class="ghost" data-a="reset">Start over</button>':''}</div>
  <p class="sub">${D().n} (${D().age}) · ${G.read==='short'?'Short reading':'Full reading'} · Read aloud ${G.voice?'on':'off'} · <button class="link" style="padding:0;min-height:0" data-a="settings">Change</button></p>
  <p class="sub">Deploying soon? <button class="link" style="padding:0;min-height:0" data-a="parent">Write your own messages for your kid</button>${(G.custom||[]).some(x=>x&&x.trim())?' · Messages saved':''}</p>`);side()}
@@ -539,13 +540,13 @@ const EXTRAS=[['slow','Deep breath','Rows drop slower next round',{0:5,3:4}],['a
 function extrasHTML(){return`<div class="tools">${EXTRAS.map(([k,n,d,c])=>`<button type="button" data-buy="${k}" ${G.boost[k]||!afford(c)?'disabled':''}><span>${n}: <span class="sub">${G.boost[k]?'ready for next round':d}</span></span>${costChips(c)}</button>`).join('')}</div>`}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='modal')$('modal').classList.remove('show');return}
- if(b.dataset.who){G.ex=b.dataset.who;$('exn').value='';document.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(b.dataset.who){G.ex=b.dataset.who;document.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));return}
  if(b.dataset.tool!==undefined)return useTool(+b.dataset.tool);
- if(b.dataset.set){const[k,v]=b.dataset.set.split(':');const nm=$('exn');if(nm&&nm.value.trim())G.ex=nm.value.trim();G[k]=k==='voice'?v==='true':v;save();if(k==='voice'&&!G[k])try{speechSynthesis.cancel()}catch(e){}
+ if(b.dataset.set){const[k,v]=b.dataset.set.split(':');G[k]=k==='voice'?v==='true':v;save();if(k==='voice'&&!G[k])try{speechSynthesis.cancel()}catch(e){}
   if($('modal').classList.contains('show')&&$('sheet').dataset.k==='set')settingsSheet();else if(mode==='title')title();else if(k==='read'&&$('ov').classList.contains('show')){}side();return}
  if(b.dataset.buy){const it=EXTRAS.find(x=>x[0]===b.dataset.buy);if(!afford(it[3]))return;Object.entries(cost(it[3])).forEach(([k,v])=>G.inv[k]-=v);G.boost[it[0]]=1;save();side();const f=$('extras');if(f)f.innerHTML=extrasHTML();return}
  const a=b.dataset.a;if(!a)return;
- if(a==='start'){const v=($('exn')?.value||'').trim();if(v)G.ex=v;if(G.done)G=Object.assign(fresh(G.ex),{pages:G.pages,squad:G.squad,custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();brief()}
+ if(a==='start'){if(G.done)G=Object.assign(fresh(G.ex),{pages:G.pages,squad:G.squad,custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();brief()}
  if(a==='reset'){G=Object.assign(fresh(G.ex),{custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();title()}
  if(a==='play'){hide();mode='play';hud();side();if(innerWidth<840)try{document.querySelector('.board').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
  if(a==='replay')brief();
