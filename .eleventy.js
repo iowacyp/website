@@ -244,6 +244,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets/static": "assets" });
   eleventyConfig.addPassthroughCopy({ "src/assets/pwa": "assets/pwa" });
   eleventyConfig.addPassthroughCopy({ "src/hold-steady-app": "hold-steady/game" });
+  eleventyConfig.addPassthroughCopy({ "src/mission-ready-app": "mission-ready/game" });
+  eleventyConfig.addPassthroughCopy({ "src/build-your-future-app": "build-your-future/game" });
   eleventyConfig.addPassthroughCopy({
     "netlify/private/mission-ready/mission-ready-handout.pdf": "assets/files/mission-ready-family-handout.pdf",
   });

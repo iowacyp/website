@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Build Your Future</title>
+<meta name="theme-color" content="#11151d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Your Future">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="claude:search" content="A turn-based life simulation game that takes a player from age 10 to retirement. Each turn brings a life choice card, three time points to spend on work, learning, family or market research, a portfolio of index funds, bonds, sector stocks and crypto that react to market eras, and a shop of cars, houses, rentals and businesses that lose or gain value. It ends with a Life Score that weighs money and happiness, a run goal and a retirement receipt. A section below explains what players learn, with questions for parents and session tips for youth programs. Similar to a personal-finance roguelike or the Game of Life.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -243,6 +251,28 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .dlg ul{padding-left:20px}
 .dlg li{margin:6px 0}
 .kick{font-size:14px;color:var(--grow);font-weight:800;margin:0 0 4px}
+.hs{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px}
+.hs li{display:grid;grid-template-columns:1.4em auto auto minmax(0,1fr);align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0}
+.hs li:first-child{border-color:var(--gold)}
+.hs .r{font-weight:800;color:var(--mute)}.hs li:first-child .r{color:var(--gold)}
+.hs b{font:600 24px/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.hs .gl{font:700 15px/1 Fredoka,sans-serif;color:var(--gold);border:2px solid var(--gold);border-radius:50%;width:28px;height:28px;display:grid;place-items:center}
+.hs .m{color:var(--mute);font-size:13px;text-align:right;line-height:1.35}
+.stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.stg div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.stg b{display:block;font:600 22px/1.2 Fredoka,sans-serif;color:var(--grow);font-variant-numeric:tabular-nums}
+.stg span{font-size:13px;color:var(--mute);line-height:1.3;display:block}
+.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.achg>div{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--mute)}
+.achg>div.on{border-color:var(--gold);color:var(--ink);background:#2a2413}
+.achg .md{font-size:22px;line-height:1.1}.achg .on .md{color:var(--gold)}
+.achg b{display:block;font:600 16px/1.2 Fredoka,sans-serif}
+.achg small{display:block;font-size:13px;line-height:1.35}
+.dlg h3+.hs,.dlg h3+.stg,.dlg h3+.achg{margin-top:8px}
+.dlg .hs+h3,.dlg .stg+h3{margin-top:18px}
+.recbtn{display:block;margin-top:12px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 14px;font-weight:800;width:100%}
+.recbtn:hover{border-color:var(--gold)}
+.recbtn[hidden]{display:none}
 .goals{display:grid;gap:8px;margin-top:12px}
 .goals button{text-align:left;padding:12px 14px;background:#2d3a54;border:1px solid #415173}
 .goals button b{display:block}
@@ -955,6 +985,39 @@ $('#pane').addEventListener('click',e=>{
  if(a==='extra'){const L=S.loans.find(l=>l.uid===+b.dataset.u),p=Math.min(5000,L.bal,Math.max(S.cash,0));L.bal-=p;S.cash-=p;if(L.bal<=1)S.loans=S.loans.filter(l=>l!==L);log(`Paid ${fmt(p)} extra on ${L.name}`,'good')}
  render()});
 
+/* ---------- records: high scores, stats and achievements, kept on this device only ---------- */
+const ACH=[
+ ['retire','Retired','Finish your first life.'],
+ ['beatmax','Beat Cousin Max','Retire with more invested than Max.'],
+ ['triple','Max who?','Retire with three times what Max invested.'],
+ ['million','Millionaire','Retire with a $1 million net worth.'],
+ ['two','Double millionaire','Retire with a $2 million net worth.'],
+ ['debtfree','Owe nothing','Retire with no debt.'],
+ ['happy','Good life','Retire with average happiness of 60 or more.'],
+ ['gradeA','Straight A','Earn an A Life Score.'],
+ ['whole','The Whole Package','Get the best ending there is.'],
+ ['spread','Spread it out','Retire holding 3 or more kinds of investments.'],
+ ['goals','Goal getter','Complete all 5 goals.'],
+ ['lives5','Many lives','Live 5 lives.']];
+const STATS=[['lives','Lives lived'],['goals','Goals completed'],['beatmax','Times you beat Max'],['mem','Memories made']];
+const REC=(()=>{const KEY='iowacyp-records-build-your-future';let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!d||typeof d!=='object')d={};d.stats=d.stats||{};d.best=d.best||{};d.scores=Array.isArray(d.scores)?d.scores:[];d.ach=d.ach||{};
+ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+ return{d,
+  add(k,n){if(!n)return;d.stats[k]=(d.stats[k]||0)+n;keep()},
+  max(k,v){if(v>(d.best[k]||0)){d.best[k]=v;keep()}},
+  score(e){e.at=Date.now();d.scores.push(e);d.scores.sort((a,b)=>b.s-a.s||b.nw-a.nw);d.scores=d.scores.slice(0,5);keep();return d.scores.indexOf(e)},
+  earn(id){if(d.ach[id]||!ACH.some(a=>a[0]===id))return false;d.ach[id]=Date.now();keep();return true}}})();
+const achCount=()=>ACH.filter(a=>REC.d.ach[a[0]]).length;
+function showRecords(back){const o=$('#over'),prev=o.innerHTML,d=REC.d,dt=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ o.innerHTML=`<div class="dlg"><p class="kick">Saved on this device only</p><h2>Records</h2>
+ <h3>Best Life Scores</h3>${d.scores.length?`<ol class="hs">${d.scores.map((e,i)=>`<li><span class="r">${i+1}</span><b>${e.s}</b><span class="gl">${e.g}</span><span class="m">${e.t}<br>${fmt(e.nw)} net worth · ${dt(e.at)}</span></li>`).join('')}</ol>`:'<p>Live one life to retirement to post a score.</p>'}
+ <h3>Stats</h3><div class="stg">${STATS.map(([k,l])=>`<div><b>${(d.stats[k]||0).toLocaleString()}</b><span>${l}</span></div>`).join('')}<div><b>${fmt(d.best.nw||0)}</b><span>Best net worth</span></div><div><b>${Math.round(d.best.joy||0)}</b><span>Best average happiness</span></div></div>
+ <h3>Achievements · ${achCount()} of ${ACH.length}</h3><div class="achg">${ACH.map(a=>{const on=d.ach[a[0]];return`<div class="${on?'on':''}"><span class="md" aria-hidden="true">${on?'★':'☆'}</span><span><b>${a[1]}</b><small>${on?'':'Locked. '}${a[2]}</small></span></div>`}).join('')}</div>
+ <button class="go" id="recBack">Back</button></div>`;
+ o.scrollTop=0;o.querySelector('.dlg').scrollTop=0;$('#recBack').focus();
+ $('#recBack').onclick=()=>{o.innerHTML=prev;back()}}
+
 function end(){
  const nw=netWorth(),P=port(),grew=P-S.contrib-S.matchT,stuffNow=S.own.filter(o=>!itm(o.id).house&&!itm(o.id).rental).reduce((t,o)=>t+o.val,0);
  const avg=S.joyYrs?S.joySum/S.joyYrs:S.joy;
@@ -966,19 +1029,26 @@ function end(){
  const grade=score>=85?'A':score>=70?'B':score>=55?'C':score>=40?'D':'F';
  const ok={max:P>S.maxInv,triple:P>=3*S.maxInv,early:nw>=1e6,debtfree:!S.flags.cardDebt&&S.debt+loanTotal()<1,happy:nw>=1e6&&avg>=60}[S.goal];
  let done=[];try{done=JSON.parse(localStorage.getItem('longgame-goals')||'[]');if(ok&&!done.includes(S.goal)){done.push(S.goal);localStorage.setItem('longgame-goals',JSON.stringify(done))}}catch(e){}
+ const t0=Date.now(),had=REC.d.scores.length,beat=P>S.maxInv;
+ REC.add('lives',1);if(ok)REC.add('goals',1);if(beat)REC.add('beatmax',1);REC.add('mem',S.mem);REC.max('nw',nw);REC.max('joy',avg);
+ REC.earn('retire');if(beat)REC.earn('beatmax');if(P>=3*S.maxInv)REC.earn('triple');if(nw>=1e6)REC.earn('million');if(nw>=2e6)REC.earn('two');
+ if(S.debt+loanTotal()<1)REC.earn('debtfree');if(avg>=60)REC.earn('happy');if(grade==='A')REC.earn('gradeA');if(mT===4&&hT===2)REC.earn('whole');
+ if(ASSETS.filter(a=>S.hold[a.k]>1).length>=3)REC.earn('spread');if(GOALS.every(g=>done.includes(g.k)))REC.earn('goals');if(REC.d.stats.lives>=5)REC.earn('lives5');
+ const rank=REC.score({s:score,g:grade,t:T,nw:Math.round(nw)}),gotAch=ACH.filter(a=>REC.d.ach[a[0]]>=t0);
  const row=(l,v,cl)=>`<div class="row"><span>${l}</span><span class="money ${cl||''}">${v}</span></div>`;
  const starts=[10,18,25,35,45].filter(a=>a<S.endAge);
  $('#over').innerHTML=`<div class="dlg"><p class="kick">Age ${S.endAge} · Retirement</p><h2>${T}</h2><p>${mL} ${hL}</p>
- <div class="score"><div class="gr">${grade}</div><p>Life Score <b style="color:var(--ink);font-size:22px">${score}</b>/100<br>Money ${Math.round(money)}/60 · Happiness ${Math.round(hap)}/40<br>Average happiness ${Math.round(avg)} · ${S.mem} memories</p></div>
+ <div class="score"><div class="gr">${grade}</div><p>Life Score <b style="color:var(--ink);font-size:22px">${score}</b>/100<br>Money ${Math.round(money)}/60 · Happiness ${Math.round(hap)}/40<br>Average happiness ${Math.round(avg)} · ${S.mem} memories${rank===0&&had?'<br><b style="color:var(--gold)">New best Life Score!</b>':rank>0?`<br>#${rank+1} on this device`:''}</p></div>
  <div class="goalres ${ok?'ok':'no'}">${ok?'Goal complete':'Goal missed'}: ${goalOf().n}. ${goalOf().d}</div>
+ ${gotAch.length?`<div class="goalres ok" style="color:var(--gold);border-color:#7a6326;background:#2a2413">★ Achievement${gotAch.length>1?'s':''} unlocked: ${gotAch.map(a=>a[1]).join(', ')}</div>`:''}
  <div class="rec">${row('Net worth',fmt(nw))}${row('You put into investments',fmt(S.contrib))}${row('Matches from Mom and employers',fmt(S.matchT))}${row('Time and the market added',(grew>=0?'+':'')+fmt(grew),grew>=0?'g':'l')}${ASSETS.filter(a=>S.hold[a.k]>1).map(a=>row('&nbsp;&nbsp;'+a.n,fmt(S.hold[a.k]))).join('')}${row('Spent on stuff, trips and subscriptions',fmt(S.stuff+S.subT),'l')}${row('&nbsp;&nbsp;of that, idle cash lost to lifestyle creep',fmt(S.leak),'l')}${row('Stuff you still own is worth',fmt(stuffNow))}${S.debt+loanTotal()>0?row('Debt still owed',fmt(S.debt+loanTotal()),'l'):''}
  <div class="row tot"><span>Your ${S.littleN} little choices</span><span class="money g">${fmt(S.littleVal)}</span></div></div>
  <p>Cousin Max spent everything until 35, then put $600 a month in an index fund and never touched it. That's more than most players invest. He ended with <b style="color:var(--sky)">${fmt(S.maxInv)}</b>. You ended with <b style="color:var(--grow)">${fmt(P)}</b> invested.</p>
  <h3 style="margin-top:18px">The same $50 a month, started at different ages</h3>
  <table><thead><tr><th>Start at</th><th>You put in</th><th>Worth at ${S.endAge}</th></tr></thead><tbody>${starts.map(a=>`<tr><td>Age ${a}</td><td class="money">${fmt(50*12*(S.endAge-a))}</td><td class="money" style="color:var(--gold)">${fmt(fvAnn(50,S.endAge-a))}</td></tr>`).join('')}</tbody></table>
  <p style="font-size:13px">Assumes 7% a year, the long-run average for a broad stock index fund. Real years go up and down.</p>
- <button class="go" id="again">Play again</button></div>`;
- $('#over').hidden=false;$('#again').onclick=intro}
+ <button class="go" id="again">Play again</button><button class="recbtn" id="recs">Records and achievements</button></div>`;
+ $('#over').hidden=false;const bind=()=>{$('#again').onclick=intro;$('#recs').onclick=()=>showRecords(bind)};bind()}
 
 function intro(){
  let done=[];try{done=JSON.parse(localStorage.getItem('longgame-goals')||'[]')}catch(e){}
@@ -987,11 +1057,35 @@ function intro(){
  <ul><li>Gold numbers show what money could grow into.</li><li>Happiness counts as much as money.</li><li>Cousin Max starts investing at 35. Beat him by starting early.</li></ul>
  <p style="margin:8px 0 0"><a href="#about" id="aboutLink" style="color:var(--sky);font-weight:800">Parent or leader? See what players learn</a></p>
  <h3 style="margin-top:16px">Pick a goal for this run</h3>
- <div class="goals">${GOALS.map(g=>`<button data-g="${g.k}">${done.includes(g.k)?'<span class="done">Completed</span>':''}<b>${g.n}</b><small>${g.d}</small></button>`).join('')}</div></div>`;
+ <div class="goals">${GOALS.map(g=>`<button data-g="${g.k}">${done.includes(g.k)?'<span class="done">Completed</span>':''}<b>${g.n}</b><small>${g.d}</small></button>`).join('')}</div>
+ <button class="recbtn" id="recs">Records and achievements · ${REC.d.scores.length?`Best Life Score ${REC.d.scores[0].s} · `:''}${achCount()} of ${ACH.length} earned</button>
+ <button class="recbtn" id="inst"${canInstall()?'':' hidden'}>Put it on your home screen</button></div>`;
+ $('#recs').onclick=()=>showRecords(intro);$('#inst').onclick=()=>showInstall(intro);
  $('#over').hidden=false;
  $('#aboutLink').onclick=e=>{e.preventDefault();$('#over').hidden=true;$('#about').scrollIntoView({behavior:RM?'auto':'smooth'})};
  $('#over').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>start(GOALS.find(g=>g.k===b.dataset.g)))}
 function start(g){FX={tierPrev:null,carPrev:null,cardNew:true,histLen:0,hud:{},started:true};S=fresh(g);tab='life';cat='fun';log(`New life. Goal: ${g.n}.`);newTurn();render();$('#over').hidden=true}
+
+/* ---------- install (app on home screen) ---------- */
+let deferredInstall=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const canSW='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost');
+const canInstall=()=>!isStandalone()&&(!!deferredInstall||canSW||isIOS());
+function syncInstall(){const b=$('#inst');if(b)b.hidden=!canInstall()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;syncInstall()});
+addEventListener('appinstalled',()=>{deferredInstall=null;syncInstall()});
+async function showInstall(back){
+ if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;syncInstall();return}
+ const o=$('#over'),prev=o.innerHTML;
+ o.innerHTML=`<div class="dlg"><p class="kick">Install</p><h2>Put Build Your Future on your home screen</h2>
+ <p>It gets its own icon, opens full screen, and keeps working without Wi‑Fi.</p>
+ ${isIOS()?`<ol><li>Tap the <b>Share</b> button <svg width="20" height="20" style="vertical-align:-4px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>. In newer Safari it's inside the <b>⋯</b> menu.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on if you see it, then tap <b>Add</b>.</li></ol>`
+ :`<ol><li><b>Android (Chrome):</b> tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.</li><li><b>Computer (Chrome or Edge):</b> click the install icon at the right end of the address bar, or open the menu and choose <b>Install Build Your Future</b>.</li></ol>`}
+ <p style="font-size:14px">Records are saved on each device. On iPhone, the home-screen app keeps its own records, separate from Safari.</p>
+ <button class="go" id="instBack">Got it</button></div>`;
+ $('#instBack').focus();$('#instBack').onclick=()=>{o.innerHTML=prev;back()}}
+if(canSW)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 
 S=fresh(GOALS[0]);newTurn();render();intro();
 $('#playNow').onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:RM?'auto':'smooth'});if(!FX.started)intro()};

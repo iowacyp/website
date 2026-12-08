@@ -16,14 +16,23 @@ function sign(cookieName, expiration, secret) {
     .digest('base64url');
 }
 
-function hasAccess(headers, cookieName, secret) {
+// An access token is the cookie's value: "<expiration>.<signature>".
+function validToken(value, cookieName, secret) {
+  const match = /^(\d{10})\.([A-Za-z0-9_-]{43})$/.exec(value || '');
+  if (!secret || !match || Number(match[1]) <= Date.now() / 1000) return false;
+  return crypto.timingSafeEqual(Buffer.from(match[2]), Buffer.from(sign(cookieName, match[1], secret)));
+}
+
+function accessToken(headers, cookieName, secret) {
   const cookie = String(headers?.cookie || '').split(';')
     .map((part) => part.trim())
     .find((part) => part.startsWith(`${cookieName}=`));
   const value = cookie?.slice(cookieName.length + 1) || '';
-  const match = /^(\d{10})\.([A-Za-z0-9_-]{43})$/.exec(value);
-  if (!secret || !match || Number(match[1]) <= Date.now() / 1000) return false;
-  return crypto.timingSafeEqual(Buffer.from(match[2]), Buffer.from(sign(cookieName, match[1], secret)));
+  return validToken(value, cookieName, secret) ? value : '';
+}
+
+function hasAccess(headers, cookieName, secret) {
+  return Boolean(accessToken(headers, cookieName, secret));
 }
 
 function redirect(location, headers = {}) {
@@ -99,9 +108,37 @@ function createGameAccess(slug, pages) {
       }
       return redirect(pages.play ? `${gamePath}${pages.play}` : gamePath, headers);
     }
-    if (!hasAccess(event.headers, cookieName, secret)) return redirect(signupPath);
-
     const page = event.queryStringParameters?.page;
+    const appToken = event.queryStringParameters?.app || '';
+
+    // The install manifest is public. Given a family's access token, its start
+    // address carries that token, because an iPhone home-screen app does not
+    // share Safari's cookies and would otherwise open to the signup form.
+    if (page === 'manifest') {
+      const manifest = JSON.parse(await fs.readFile(path.join(privateDirectory, 'manifest.webmanifest'), 'utf8'));
+      manifest.id = gamePath;
+      manifest.scope = gamePath;
+      manifest.start_url = validToken(appToken, cookieName, secret) ? `${gamePath}app/${appToken}/` : `${gamePath}${pages.play || ''}`;
+      return {
+        statusCode: 200,
+        headers: { ...noCache, 'content-type': 'application/manifest+json; charset=utf-8' },
+        body: event.httpMethod === 'HEAD' ? '' : JSON.stringify(manifest, null, 2),
+      };
+    }
+
+    // An installed app opening for the first time: sign this browser in.
+    if (page === 'app') {
+      if (!validToken(appToken, cookieName, secret)) return redirect(signupPath);
+      const seconds = Number(appToken.split('.')[0]) - Math.floor(Date.now() / 1000);
+      return redirect(`${gamePath}${pages.play || ''}`, {
+        'referrer-policy': 'no-referrer',
+        'set-cookie': `${cookieName}=${appToken}; Path=/; Max-Age=${seconds}; Secure; HttpOnly; SameSite=Lax`,
+      });
+    }
+
+    const token = accessToken(event.headers, cookieName, secret);
+    if (!token) return redirect(signupPath);
+
     const filename = Object.hasOwn(pages, page) ? pages[page] : pages.index;
     const pdf = filename.endsWith('.pdf');
     const headers = {
@@ -111,12 +148,13 @@ function createGameAccess(slug, pages) {
     if (event.httpMethod === 'HEAD') return { statusCode: 200, headers, body: '' };
 
     const file = await fs.readFile(path.join(privateDirectory, filename));
-    return {
-      statusCode: 200,
-      headers,
-      isBase64Encoded: pdf,
-      body: file.toString(pdf ? 'base64' : 'utf8'),
-    };
+    if (pdf) return { statusCode: 200, headers, isBase64Encoded: true, body: file.toString('base64') };
+
+    // Point the page at a manifest that knows this family's access, so an
+    // installed app opens straight to the game.
+    const body = file.toString('utf8')
+      .replace('<link rel="manifest" href="manifest.webmanifest">', `<link rel="manifest" href="${gamePath}app/${token}/manifest.webmanifest">`);
+    return { statusCode: 200, headers, body };
   };
 }
 

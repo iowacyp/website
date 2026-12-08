@@ -1,0 +1,43 @@
+{
+  "name": "Build Your Future",
+  "short_name": "Your Future",
+  "description": "A game about time, money and a good life, from the Iowa Army National Guard Child & Youth Program.",
+  "start_url": "/build-your-future/game/",
+  "scope": "/build-your-future/game/",
+  "id": "/build-your-future/game/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#11151d",
+  "theme_color": "#11151d",
+  "categories": [
+    "games",
+    "education",
+    "kids"
+  ],
+  "icons": [
+    {
+      "src": "/build-your-future/game/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/build-your-future/game/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/build-your-future/game/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/build-your-future/game/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

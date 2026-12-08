@@ -3,13 +3,69 @@
   publish = "dist"
 
 [functions."build-your-future"]
-  included_files = ["netlify/private/build-your-future/*.html"]
+  included_files = ["netlify/private/build-your-future/*.webmanifest", "netlify/private/build-your-future/*.html"]
 
 [functions."mission-ready"]
-  included_files = ["netlify/private/mission-ready/*.html", "netlify/private/mission-ready/*.pdf"]
+  included_files = ["netlify/private/mission-ready/*.webmanifest", "netlify/private/mission-ready/*.html", "netlify/private/mission-ready/*.pdf"]
 
 [functions."hold-steady"]
-  included_files = ["netlify/private/hold-steady/*.html"]
+  included_files = ["netlify/private/hold-steady/*.webmanifest", "netlify/private/hold-steady/*.html"]
+
+# Install support: the app manifest, and the address an installed app opens
+# first (it carries the family's access, since iPhone apps don't share Safari's cookies).
+[[redirects]]
+  from = "/hold-steady/game/manifest.webmanifest"
+  to = "/.netlify/functions/hold-steady?page=manifest"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/hold-steady/game/app/:token/manifest.webmanifest"
+  to = "/.netlify/functions/hold-steady?page=manifest&app=:token"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/hold-steady/game/app/:token/"
+  to = "/.netlify/functions/hold-steady?page=app&app=:token"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/mission-ready/game/manifest.webmanifest"
+  to = "/.netlify/functions/mission-ready?page=manifest"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/mission-ready/game/app/:token/manifest.webmanifest"
+  to = "/.netlify/functions/mission-ready?page=manifest&app=:token"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/mission-ready/game/app/:token/"
+  to = "/.netlify/functions/mission-ready?page=app&app=:token"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/build-your-future/game/manifest.webmanifest"
+  to = "/.netlify/functions/build-your-future?page=manifest"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/build-your-future/game/app/:token/manifest.webmanifest"
+  to = "/.netlify/functions/build-your-future?page=manifest&app=:token"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/build-your-future/game/app/:token/"
+  to = "/.netlify/functions/build-your-future?page=app&app=:token"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/hold-steady/game/"

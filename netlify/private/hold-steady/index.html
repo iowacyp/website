@@ -218,6 +218,22 @@ footer a{color:var(--ink)}
 .qs p{margin:4px 0}
 .unl{background:#1d1606;border:1px solid #7a5a10;border-radius:14px;padding:10px 14px;margin-bottom:14px}
 .unl b{color:var(--warm)}
+.hs{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px}
+.hs li{display:grid;grid-template-columns:1.6em auto minmax(0,1fr);align-items:baseline;gap:10px;background:#0a1230;border:1px solid #1f2c66;border-radius:12px;padding:8px 12px}
+.hs li:first-child{border-color:var(--warm)}
+.hs .r{font-weight:800;color:var(--mute)}.hs li:first-child .r{color:var(--warm)}
+.hs b{font:600 20px/1.1 "Exo 2",sans-serif;font-variant-numeric:tabular-nums}
+.hs .m{color:var(--mute);font-size:13px;text-align:right}
+.stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.stg div{background:#0a1230;border:1px solid #1f2c66;border-radius:12px;padding:8px 12px}
+.stg b{display:block;font:600 22px/1.2 "Exo 2",sans-serif;color:var(--energy);font-variant-numeric:tabular-nums}
+.stg span{font-size:13px;color:var(--mute);line-height:1.3;display:block}
+.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.achg>div{display:flex;gap:10px;align-items:flex-start;border:1px solid #1f2c66;border-radius:12px;padding:9px 12px;color:var(--mute)}
+.achg>div.on{border-color:var(--warm);color:var(--ink);background:#1d1606}
+.achg .md{font-size:22px;line-height:1.1}.achg .on .md{color:var(--warm)}
+.achg b{display:block;font:600 16px/1.2 "Exo 2",sans-serif}
+.achg small{display:block;font-size:13px;line-height:1.35}
 .big-stars{font-size:40px;letter-spacing:6px;line-height:1;margin:4px 0 10px;color:#ffcf6e}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .go.sm{min-height:48px;font-size:16px}
@@ -521,13 +537,53 @@ const totalStars=k=>prog(k).stars.reduce((a,b)=>a+b,0);
 function unlocked(k,d){if(EVENT)return true;const u=UNLOCK[k];if(u.map!==undefined)return prog(d).stars[u.map]>0;if(u.stars)return totalStars(d)>=u.stars;return true;}
 function mapOpen(i,d){return EVENT||i===0||prog(d).stars[i-1]>0;}
 function reqText(k){const u=UNLOCK[k];if(u.map!==undefined)return`Beat ${MAPS[u.map].name}`;if(u.stars)return`${u.stars} stars`;return'';}
+/* ---------- records: high scores, stats and achievements, kept on this device only ---------- */
+const ACH=[
+ ['win','Held steady','Win any map.'],
+ ['boss','Big one','Stop a boss stressor.'],
+ ['tier3','All in','Take an upgrade path to tier 3.'],
+ ['hobby3','Side hustle','Have 3 Hobbies on the map at once.'],
+ ['insight','Full of insight','Hold 3 Insights at once.'],
+ ['star3','Nothing got close','Earn 3 stars on a map.'],
+ ['flawless','Untouched','Win with full calm.'],
+ ['close','Close call','Win with 3 calm or less.'],
+ ['simple','Keep it simple','Win with 6 skills or fewer on the map.'],
+ ['every','Well rounded','Place all 9 skills at least once.'],
+ ['quiz10','Know your stuff','Get 10 Skill Checks right.'],
+ ['maps','Every path','Beat every map on one setting.'],
+ ['allstars','All stars','Earn all 9 stars on one setting.'],
+ ['challenge','Challenge accepted','Win on Challenge.'],
+ ['stop500','Stress buster','Stop 500 stressors in all.']];
+const STATS=[['games','Games played'],['wins','Wins'],['waves','Waves held'],['stopped','Stressors stopped'],['bosses','Bosses stopped'],['placed','Skills placed'],['upgrades','Upgrades bought'],['qRight','Skill Checks right']];
+const REC=(()=>{const KEY='iowacyp-records-hold-steady';let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!d||typeof d!=='object')d={};d.stats=d.stats||{};d.best=d.best||{};d.scores=Array.isArray(d.scores)?d.scores:[];d.ach=d.ach||{};d.used=d.used||{};
+  const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+  return{d,
+    add(k,n){if(!n)return;d.stats[k]=(d.stats[k]||0)+n;keep()},
+    max(k,v){if(v>(d.best[k]||0)){d.best[k]=v;keep()}},
+    score(e){e.at=Date.now();d.scores.push(e);d.scores.sort((a,b)=>b.s-a.s);d.scores=d.scores.slice(0,5);keep();return d.scores.indexOf(e)},
+    earn(id){const a=ACH.find(x=>x[0]===id);if(d.ach[id]||!a)return false;d.ach[id]=Date.now();keep();if(S&&S.mode==='play')toast(`<span style="color:var(--warm)">★</span> Achievement unlocked: <b>${a[1]}</b>`,4);return true}}})();
+const achCount=()=>ACH.filter(a=>REC.d.ach[a[0]]).length;
+function recPlaced(type){REC.d.used[type]=1;REC.add('placed',1);if(ORDER.every(t=>REC.d.used[t]))REC.earn('every');if(S.towers.filter(t=>t.type==='hobby').length>=3)REC.earn('hobby3');}
+function recFlush(){const n=S.kills-(S.kf||0);if(n>0){S.kf=S.kills;REC.add('stopped',n);if(REC.d.stats.stopped>=500)REC.earn('stop500');}}
+function showRecords(){
+  const g=$('guide'),d=REC.d;g.classList.remove('hidden');g.scrollTop=0;
+  if(S&&S.mode==='play'&&!S.paused)togglePause();
+  const dt=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  g.innerHTML=`<div class="card" role="dialog" aria-label="Records"><div class="kick">Saved on this device only</div><h2>Records</h2>
+    <h4 class="sec">High scores</h4>${d.scores.length?`<ol class="hs">${d.scores.map((e,i)=>`<li><span class="r">${i+1}</span><b>${e.s.toLocaleString()}</b><span class="m">${(MAPS[e.m]||MAPS[0]).name} · ${(DIFF[e.k]||DIFF.standard).name} · ${e.w?'Won':`Wave ${e.v}`} · ${dt(e.at)}</span></li>`).join('')}</ol>`:'<p class="lede">Play a map to post a score. Stopping stressors, holding waves and keeping calm all add points.</p>'}
+    <h4 class="sec">Stats</h4><div class="stg">${STATS.map(([k,l])=>`<div><b>${(d.stats[k]||0).toLocaleString()}</b><span>${l}</span></div>`).join('')}<div><b>${(d.best.kills||0).toLocaleString()}</b><span>Most stopped in one game</span></div></div>
+    <h4 class="sec">Achievements · ${achCount()} of ${ACH.length}</h4><div class="achg">${ACH.map(a=>{const on=d.ach[a[0]];return`<div class="${on?'on':''}"><span class="md" aria-hidden="true">${on?'★':'☆'}</span><span><b>${a[1]}</b><small>${on?'':'Locked. '}${a[2]}</small></span></div>`}).join('')}</div>
+    <div class="row" style="margin-top:18px"><button class="go sm" id="rclose">Close</button></div></div>`;
+  $('rclose').onclick=()=>{g.classList.add('hidden');g.innerHTML='';};$('rclose').focus();
+}
 function starHTML(n,cls='stars'){return`<span class="${cls}">${[0,1,2].map(i=>`<span class="${i<n?'':'off'}">★</span>`).join('')}</span>`;}
 
 /* ---------- state ---------- */
 let S=null,D=DIFF.standard,uid=0;
 function reset(k,mi){
   D=DIFF[k];loadMap(mi);
-  S={mode:'play',calm:D.calm,energy:D.energy+MAP.energy,wave:0,total:D.waves,time:0,enemies:[],towers:[],shots:[],fx:[],queue:[],remain:{},spawnN:0,
+  S={mode:'play',t0:Date.now(),held:0,kf:0,calm:D.calm,energy:D.energy+MAP.energy,wave:0,total:D.waves,time:0,enemies:[],towers:[],shots:[],fx:[],queue:[],remain:{},spawnN:0,
      speed:S?S.speed:1,paused:false,sel:null,build:null,hover:null,seen:{},placed:{},dmgBy:Object.fromEntries(ORDER.map(k=>[k,0])),earned:0,kills:0,flash:0,tokens:0,quiz:false,qRight:0,qTotal:0,
      avail:ORDER.filter(t=>unlocked(t,k))};
   toastsEl.innerHTML='';$('btnPause').textContent='Pause';
@@ -626,6 +682,7 @@ function spawn(type,wave,boss,d=0,p,tr,kid){
 function waveTick(w){
   S.remain[w]--;
   if(S.remain[w]===0){
+    S.held=(S.held||0)+1;REC.add('waves',1);recFlush();
     let b=15+2*w,inc=0,calm=0;
     const hob=S.towers.filter(t=>t.type==='hobby').map(t=>t.s.income+(t.s.interest?Math.min(t.s.intCap,Math.floor(S.energy*t.s.interest)):0)).sort((x,y)=>y-x);
     hob.forEach((v,i)=>inc+=Math.round(v*Math.max(.4,1-.25*i)));
@@ -646,7 +703,7 @@ function hurt(e,amt,t,tag=1){
     if(tag>1){S.fx.push({kind:'txt',x:e.pos.x,y:e.pos.y-.35,txt:'Strong!',col:TW[t.type].color,big:1,life:1,max:1});burst(e.pos.x,e.pos.y,TW[t.type].color,6);}
     else S.fx.push({kind:'txt',x:e.pos.x,y:e.pos.y-.35,txt:e.guard&&e.slow>=1?'Guarded':'Too slow',col:'#9db0c6',life:.8,max:.8});}
   if(e.hp<=0){
-    e.dead=true;S.energy+=e.reward;S.kills++;
+    e.dead=true;S.energy+=e.reward;S.kills++;if(e.type==='boss'){REC.add('bosses',1);REC.earn('boss');}
     burst(e.pos.x,e.pos.y,EN[e.type].color,e.type==='boss'?70:16);
     S.fx.push({kind:'txt',x:e.pos.x,y:e.pos.y,txt:'+'+e.reward,life:.9,max:.9});
     let kids=[];
@@ -904,7 +961,7 @@ cv.addEventListener('pointerdown',ev=>{
     if(!canBuild(c,r)){toast(OBS.some(o=>o.c===c&&o.r===r)?'Something’s already there. Pick an open spot.':blocked[r]&&blocked[r][c]?'Skills go on open ground, not the path.':'That spot is taken.',2);return;}
     const b=TW[S.build];
     if(S.energy<b.cost){toast(`${b.name} needs <b>${b.cost} energy</b>. Hold a wave to earn more.`,2.5);return;}
-    S.energy-=b.cost;const nt=newTower(S.build,c,r);S.towers.push(nt);
+    S.energy-=b.cost;const nt=newTower(S.build,c,r);S.towers.push(nt);recPlaced(S.build);
     burst(c,r,b.color,8);
     if(!S.placed[S.build]){S.placed[S.build]=1;if(!wasBriefed(S.build))brief(S.build);}
     if(!S.placed.tip&&S.towers.length===4){S.placed.tip=1;toast('Tip: tap a placed skill to pick an <b>upgrade path</b>.',5);}
@@ -926,7 +983,7 @@ function pick(type){
   S.build=S.build===type?null:type;S.sel=null;renderBar();renderPanel();}
 function upgrade(p){const t=S.sel;if(!t||!canUp(t,p))return;const cur=p?t.b:t.a;const tr=TW[t.type].paths[p].tiers[cur];const cost=upCost(tr.cost);if(S.energy<cost)return;
   if(cost<tr.cost){S.tokens--;toast(`Insight used: <b>${tr.name}</b> for half price.`,2.5);}
-  S.energy-=cost;t.spent+=cost;if(p)t.b++;else t.a++;t.s=calc(t);burst(t.c,t.r,p?'#5fe0d0':'#ffcf6e',12);
+  S.energy-=cost;t.spent+=cost;if(p)t.b++;else t.a++;REC.add('upgrades',1);if(t.a>=3||t.b>=3)REC.earn('tier3');t.s=calc(t);burst(t.c,t.r,p?'#5fe0d0':'#ffcf6e',12);
   S.fx.push({kind:'txt',x:t.c,y:t.r-.5,txt:tr.name,col:p?'#5fe0d0':'#ffcf6e',big:1,life:1.3,max:1.3});renderPanel();hud();}
 function sell(){const t=S.sel;if(!t)return;S.energy+=Math.floor(t.spent*D.refund);S.towers=S.towers.filter(x=>x!==t);S.sel=null;renderPanel();hud();}
 function cycleTarget(){const t=S.sel;if(!t)return;const i=TARGETS.findIndex(x=>x[0]===t.target);t.target=TARGETS[(i+1)%TARGETS.length][0];renderPanel();}
@@ -1065,7 +1122,7 @@ function showQuiz(){
   const close=()=>{el.classList.add('hidden');el.innerHTML='';S.quiz=false;renderPanel();};
   bs.forEach(b=>b.onclick=()=>{const pick=opts[+b.dataset.i];const right=pick===q.a;
     bs.forEach(x=>{x.disabled=true;if(opts[+x.dataset.i]===q.a)x.classList.add('ok');});if(!right)b.classList.add('no');
-    if(right){S.qRight++;if(S.tokens<INSIGHT.max){S.tokens++;}else{S.energy+=20;}}
+    if(right){S.qRight++;if(S.tokens<INSIGHT.max){S.tokens++;}else{S.energy+=20;}REC.add('qRight',1);if(S.tokens>=INSIGHT.max)REC.earn('insight');if(REC.d.stats.qRight>=10)REC.earn('quiz10');}
     $('qf').innerHTML=`${right?(full?'<b>Right! +20 energy.</b> ':'<b>Right! +1 Insight.</b> '):'<b>Not quite.</b> '}${q.why}`;
     $('qskip').textContent='Keep playing';$('qskip').classList.remove('skip');$('qskip').focus();hud();});
   $('qskip').onclick=close;
@@ -1094,9 +1151,11 @@ function showTitle(){
       <li>Keys: 1–9 pick a skill, Space sends a wave, P pauses, comma and period upgrade the selected skill.</li>
     </ul></details>
     ${isStandalone()||$('btnInstall').hidden?'':`<div class="row" style="margin-top:14px"><button class="btn" id="tInst" style="border-color:#ffd84a99;color:#ffe9a0">Install on your phone or computer</button></div>`}
+    <div class="row" style="margin-top:14px"><button class="btn" id="tRec">Records and achievements · ${achCount()} of ${ACH.length}</button></div>
     <label class="evt"><input type="checkbox" id="evt" ${EVENT?'checked':''}> Event mode: unlock every map and skill (for youth leaders running it at an event)</label></div>`);
   ov.querySelectorAll('.dc').forEach(b=>b.onclick=()=>showMaps(b.dataset.k));
   if($('tInst'))$('tInst').onclick=()=>$('btnInstall').click();
+  $('tRec').onclick=showRecords;
   $('evt').onchange=e=>{EVENT=e.target.checked;try{localStorage.setItem('holdsteady-event',EVENT?'1':'0');}catch(x){}};
 }
 function showMaps(k){
@@ -1126,23 +1185,31 @@ function end(won){
   const prev=pr.stars[MI];if(stars>prev){pr.stars[MI]=stars;saveProg();}
   const newSkills=ORDER.filter(t=>unlocked(t,k)&&!before.includes(t));
   const newMap=MAPS.findIndex((m,i)=>mapOpen(i,k)&&!mapsBefore[i]);
+  const t0=Date.now();recFlush();const held=S.held||0,had=REC.d.scores.length;
+  const score=Math.round((S.kills*10+held*100+(won?500+Math.round(S.calm/D.calm*1000):0))*({easy:1,standard:1.5,challenge:2}[k]||1));
+  REC.add('games',1);REC.max('kills',S.kills);
+  if(won){REC.add('wins',1);REC.earn('win');if(stars===3)REC.earn('star3');if(S.calm>=D.calm)REC.earn('flawless');if(S.calm<=3)REC.earn('close');if(S.towers.length<=6)REC.earn('simple');if(k==='challenge')REC.earn('challenge');if(MAPS.every((m,i)=>pr.stars[i]>0))REC.earn('maps');if(totalStars(k)>=MAPS.length*3)REC.earn('allstars');}
+  const rank=REC.score({s:score,m:MI,k,w:won?1:0,v:won?S.total:S.wave});
+  const gotAch=ACH.filter(a=>REC.d.ach[a[0]]>=(S.t0||t0));
   const tot=Object.values(S.dmgBy).reduce((a,b)=>a+b,0)||1;
   const rows=ORDER.map(t=>({t,v:S.dmgBy[t]})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v);
   const top=rows[0]?TW[rows[0].t].name:null;
   const paths=S.towers.filter(t=>t.a===3||t.b===3).map(t=>TW[t.type].paths[t.a===3?0:1].name);
   const next=MI+1<MAPS.length&&mapOpen(MI+1,k)?MI+1:-1;
-  const unl=[...(newMap>=0?[`New map: <b>${MAPS[newMap].name}</b>`]:[]),...newSkills.map(t=>`New skill: <b>${TW[t].name}</b>. ${TW[t].role}`)];
+  const unl=[...(newMap>=0?[`New map: <b>${MAPS[newMap].name}</b>`]:[]),...newSkills.map(t=>`New skill: <b>${TW[t].name}</b>. ${TW[t].role}`),...gotAch.map(a=>`Achievement: <b>${a[1]}</b>. ${a[2]}`)];
   openOv(`<div class="card">
     <div class="kick">${MAP.name} · ${D.name}, ${D.ages}</div>
     <h2>${won?'You held steady.':'Calm ran out.'}</h2>
     ${won?`<div class="big-stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>`:''}
     <p class="lede">${won?`All ${S.total} waves, with ${S.calm} of ${D.calm} calm left.${stars<3?` Keep more calm for ${stars===1?'more stars':'the third star'}.`:' Nothing got close.'}`:`You made it to wave ${S.wave} of ${S.total}. That happens. Try a different mix or a different upgrade path, because some stressors need a specific answer.`}${stars>0&&stars<=prev?` Your best here is ${prev} ${prev===1?'star':'stars'}.`:''}${S.earned?` Hobby earned you ${S.earned} energy.`:''}${S.qTotal?` Skill Checks: ${S.qRight} of ${S.qTotal} right.`:''}</p>
+    <p class="lede" style="margin-top:-8px">Score <b>${score.toLocaleString()}</b>${rank===0&&had?' · <b style="color:var(--warm)">New high score!</b>':rank>0?` · #${rank+1} on this device`:''}</p>
     ${unl.length?`<div class="unl">${unl.map(u=>`<div>${u}</div>`).join('')}</div>`:''}
     ${rows.length?`<h4 class="sec">Skills you leaned on</h4><div class="rank">${rows.map(r=>`<div class="rk"><span>${TW[r.t].name}</span><span class="tr"><span class="fl" style="width:${(r.v/tot*100).toFixed(1)}%;background:${TW[r.t].color}"></span></span><span class="v">${Math.round(r.v/tot*100)}%</span></div>`).join('')}</div>`:''}
     <div class="qs"><p><b>Talk it over</b></p>
       <p>${top?`You leaned on <b>${top}</b> the most${paths.length?`, and maxed out <b>${[...new Set(paths)].slice(0,2).join('</b> and <b>')}</b>`:''}. What does that look like in your real life?`:'Which skill would you place first next time?'}</p>
       <p>Which skill did you skip? Is there a real-life version you could try this week?</p></div>
-    <div class="row">${next>=0&&won?`<button class="go sm" id="nx">Next map: ${MAPS[next].name}</button>`:''}<button class="${next>=0&&won?'btn':'go sm'}" id="again">Play again</button><button class="btn" id="mp">Maps</button><button class="btn" id="eg">Field guide</button></div></div>`);
+    <div class="row">${next>=0&&won?`<button class="go sm" id="nx">Next map: ${MAPS[next].name}</button>`:''}<button class="${next>=0&&won?'btn':'go sm'}" id="again">Play again</button><button class="btn" id="mp">Maps</button><button class="btn" id="eg">Field guide</button><button class="btn" id="rc">Records</button></div></div>`);
+  $('rc').onclick=showRecords;
   if($('nx'))$('nx').onclick=()=>{closeOv();reset(k,next);};
   $('again').onclick=()=>{closeOv();reset(k,MI);};
   $('mp').onclick=()=>showMaps(k);$('eg').onclick=showGuide;
@@ -1175,7 +1242,7 @@ let deferredInstall=null;
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const canSW='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude\.ai|claudeusercontent/.test(location.hostname);
-function showInstallBtn(){if(isStandalone())return;if(deferredInstall||canSW)$('btnInstall').hidden=false;}
+function showInstallBtn(){if(isStandalone())return;if(deferredInstall||canSW||isIOS())$('btnInstall').hidden=false;}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;showInstallBtn();});
 addEventListener('appinstalled',()=>{deferredInstall=null;$('btnInstall').hidden=true;toast('<b>Installed!</b> Look for Hold Steady on your home screen.',4);});
 $('btnInstall').onclick=async()=>{
@@ -1183,9 +1250,9 @@ $('btnInstall').onclick=async()=>{
   const share='<svg class="ishare" viewBox="0 0 24 24" fill="none" stroke="#29e3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
   openOv(`<div class="card"><h2>Put Hold Steady on your home screen</h2>
     <p class="lede">It gets its own icon, opens full screen, and works without Wi‑Fi once it’s installed.</p>
-    ${isIOS()?`<ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button ${share} at the bottom (or top) of the screen.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>`
+    ${isIOS()?`<ol class="steps"><li>Tap the <b>Share</b> button ${share}. In newer Safari it’s inside the <b>⋯</b> menu.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on if you see it, then tap <b>Add</b>.</li></ol>`
     :`<ol class="steps"><li><b>Android (Chrome):</b> tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.</li><li><b>Computer (Chrome or Edge):</b> click the install icon at the right end of the address bar, or open the menu and choose <b>Install Hold Steady</b>.</li></ol>`}
-    <p class="inote">Progress and stars are saved on each device. On iPhone, the home-screen app keeps its own progress separate from Safari.</p>
+    <p class="inote">Progress, stars and records are saved on each device. On iPhone, the home-screen app keeps its own progress, separate from Safari.</p>
     <div class="row" style="margin-top:14px"><button class="go sm" id="instOk">Got it</button></div></div>`);
   $('instOk').onclick=()=>{if(!S||S.mode!=='play'){showTitle();return;}closeOv();if(S.paused)togglePause();};
 };
@@ -1202,7 +1269,7 @@ function loop(now){
 loadMap(0);resize();addEventListener('resize',()=>{resize();if(S)renderPop();});
 renderBar();showTitle();requestAnimationFrame(loop);
 window.__hs={INSIGHT,get S(){return S},reset,startWave,update,TW,EN,DIFF,MAPS,canBuild,canUp,get PATHS(){return PATHS},setEvent:v=>{EVENT=v},
-  place:(type,c,r)=>{const b=TW[type];if(!canBuild(c,r)||S.energy<b.cost||!S.avail.includes(type))return false;S.energy-=b.cost;S.towers.push(newTower(type,c,r));return true;},
+  place:(type,c,r)=>{const b=TW[type];if(!canBuild(c,r)||S.energy<b.cost||!S.avail.includes(type))return false;S.energy-=b.cost;S.towers.push(newTower(type,c,r));recPlaced(type);return true;},
   up:(t,p)=>{S.sel=t;upgrade(p);S.sel=null;renderPanel();}};
 }
 </script>

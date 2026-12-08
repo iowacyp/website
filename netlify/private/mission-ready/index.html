@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission READY</title>
+<meta name="theme-color" content="#0f1730">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mission READY">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="claude:search" content="A bubble shooter game for kids with a parent who is deployed. Pop and collect coping tools like feelings, flexibility, support, healthy habits, belonging and fun, then spend them to handle real deployment moments such as a canceled call or a quiet first night. Each round moves through the deployment cycle toward homecoming, with bonus questions and toolbox pages. Similar to Snood or Puzzle Bobble.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -133,7 +141,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
     <div class="card">
       <h3>My toolbox</h3>
       <div class="inv" id="inv"></div>
-      <div class="meta"><span>Score <b id="sScore">0</b></span><span>Questions right <b id="sQ">0</b></span><span id="sP"></span><button class="link" id="openBook" type="button">Toolbox pages</button><button class="link" data-a="settings" type="button">Settings</button></div>
+      <div class="meta"><span>Score <b id="sScore">0</b></span><span>Questions right <b id="sQ">0</b></span><span id="sP"></span><button class="link" id="openBook" type="button">Toolbox pages</button><button class="link" data-a="records" type="button">Records</button><button class="link" data-a="install" type="button" hidden>Install app</button><button class="link" data-a="settings" type="button">Settings</button></div>
       <ul class="how"><li>Match 3 or more to pop. Knocked-loose orbs count double.</li><li>Spend tools after each round. Each choice gives a bonus.</li><li>Gray worry clouds don't pop. Knock them loose.</li><li>Wrong bonus answers raise Pressure. Right answers clear it.</li></ul>
     </div>
   </aside>
@@ -149,8 +157,35 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .note h4{margin:0 0 4px;font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:19px;color:var(--sun)}
 .note p{margin:0;font-size:16px}
 .note.lock h4{color:var(--mute)}
+.steps{margin:12px 0;padding-left:22px;font-size:16px}
+.steps li{margin:8px 0}
+.rh{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:19px;color:var(--sun);margin:18px 0 8px}
+.hs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hs li{display:grid;grid-template-columns:1.6em auto minmax(0,1fr);align-items:baseline;gap:10px;background:#1c2852;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.hs li:first-child{border-color:var(--sun)}
+.hs .r{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;color:var(--mute)}
+.hs li:first-child .r{color:var(--sun)}
+.hs b{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:20px;font-variant-numeric:tabular-nums}
+.hs .sub{font-size:14px;text-align:right}
+.st{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.st div{background:#1c2852;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.st b{display:block;font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
+.st span{font-size:14px;color:var(--mute);line-height:1.25;display:block}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ach>div{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--mute)}
+.ach>div.on{border-color:var(--sun);color:var(--ink);background:#1c2852}
+.ach .medal{font-size:22px;line-height:1.1;color:var(--mute)}
+.ach .on .medal{color:var(--sun)}
+.ach b{display:block;font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:17px}
+.ach small{display:block;font-size:14px;line-height:1.3}
+.atoast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,160%);visibility:hidden;display:flex;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--sun);border-radius:14px;padding:10px 18px;box-shadow:0 10px 30px #0009;z-index:20;transition:transform .3s ease,visibility .3s;pointer-events:none;max-width:92vw}
+.atoast.show{transform:translate(-50%,0);visibility:visible}
+.atoast .medal{font-size:28px;color:var(--sun);line-height:1}
+.atoast small{display:block;font-size:13px;color:var(--mute)}
+.atoast b{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:19px}
 </style>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Toolbox pages"><div class="sheet" id="sheet"></div></div>
+<div class="atoast" id="achToast" role="status" aria-live="polite"></div>
 
 <style>
 .grown{max-width:1120px;margin:0 auto;border-top:1px solid var(--line);padding-top:22px;color:var(--mute)}
@@ -286,13 +321,56 @@ const QS=[
  {q:'What should you NOT post online during a deployment?',a:'Where your parent is and when they\'re coming home',w:['That you miss them','A picture you drew','That you made the team'],e:'Keeping that private is called OPSEC.'}
 ];
 
-const fresh=ex=>({ex:ex||'Mom',stage:0,inv:[0,0,0,0,0,0],pages:[],score:0,fails:0,qUsed:[],qRight:0,boost:{aim:0,slow:0,wild:0,less:0,gift2:0},squad:['','',''],custom:[],diff:'normal',read:'short',voice:false,press:0,done:false});
+const fresh=ex=>({ex:ex||'Mom',stage:0,inv:[0,0,0,0,0,0],pages:[],score:0,fails:0,qUsed:[],qRight:0,boost:{aim:0,slow:0,wild:0,less:0,gift2:0},squad:['','',''],custom:[],diff:'normal',read:'short',voice:false,press:0,done:false,t0:Date.now(),r3:[],qs:0,fEver:0});
 let G=fresh();
 try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s)G=Object.assign(fresh(),s)}catch(e){}
 if(G.ex!=='Mom'&&G.ex!=='Dad'){G.ex='Mom';try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}};
 const X=s=>s.replace(/\{X\}/g,esc(G.ex));
 const XN=()=>esc(G.ex);
+
+/* ---------- records: high scores, stats and achievements, kept on this device only ---------- */
+const ACH=[
+ ['first','Wheels up','Clear your first round.'],
+ ['star3','Sharpshooter','Earn 3 stars on a round.'],
+ ['bigpop','Big pop','Pop 7 or more orbs with one shot.'],
+ ['avalanche','Avalanche','Knock 10 or more orbs loose with one shot.'],
+ ['bank','Bank shot','Make a match after bouncing off the walls twice.'],
+ ['gift','Special delivery','Catch the gift orb.'],
+ ['rainbow','Rainbow','Fire a rainbow orb.'],
+ ['bounce','Bounce back','Clear a round right after a rough one.'],
+ ['quiz5','On a roll','Get 5 bonus questions right in a row.'],
+ ['squad','Squad up','Name your support squad.'],
+ ['home','Homecoming','Finish all 9 rounds.'],
+ ['steady','Smooth deployment','Finish all 9 rounds without a rough round.'],
+ ['perfect','Perfect deployment','Earn 3 stars on all 9 rounds in one deployment.'],
+ ['hard','The hard way home','Finish all 9 rounds on Hard.'],
+ ['pages','Full toolbox','Unlock all 18 toolbox pages.'],
+ ['orbs','Orb buster','Pop 1,000 orbs in all.']];
+const STATS=[['homes','Homecomings'],['rounds','Rounds cleared'],['stars3','3-star rounds'],['popped','Orbs popped'],['dropped','Orbs knocked loose'],['qRight','Bonus questions right'],['tools','Tools used'],['gifts','Gift orbs caught']];
+const BESTS=[['bestShot','Most orbs in one shot'],['qStreak','Longest bonus streak']];
+const REC=(()=>{const KEY='iowacyp-records-mission-ready';let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!d||typeof d!=='object')d={};d.stats=d.stats||{};d.best=d.best||{};d.scores=Array.isArray(d.scores)?d.scores:[];d.ach=d.ach||{};
+ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};let onEarn=()=>{};
+ return{d,on:f=>{onEarn=f},
+  add(k,n){if(!n)return;d.stats[k]=(d.stats[k]||0)+n;keep()},
+  max(k,v){if(v>(d.best[k]||0)){d.best[k]=v;keep()}},
+  score(e){e.at=Date.now();d.scores.push(e);d.scores.sort((a,b)=>b.s-a.s);d.scores=d.scores.slice(0,5);keep();return d.scores.indexOf(e)},
+  earn(id){if(d.ach[id]||!ACH.some(a=>a[0]===id))return false;d.ach[id]=Date.now();keep();onEarn(id);return true}}})();
+const achQ=[];let achT=0;
+REC.on(id=>{achQ.push(ACH.find(a=>a[0]===id));if(!achT)nextAch()});
+function nextAch(){const el=$('achToast'),a=achQ.shift();if(!a){achT=0;return}
+ el.innerHTML=`<span class="medal" aria-hidden="true">★</span><span><small>Achievement unlocked</small><b>${a[1]}</b></span>`;el.classList.add('show');
+ achT=setTimeout(()=>{el.classList.remove('show');achT=setTimeout(nextAch,400)},3200)}
+const achCount=()=>ACH.filter(a=>REC.d.ach[a[0]]).length;
+function recordsSheet(){const d=REC.d,dt=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ $('sheet').dataset.k='rec';$('modal').setAttribute('aria-label','Records');
+ $('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">Records</h3><button class="link" data-a="close">Close</button></div>
+ <p class="sub">Saved on this device only.</p>
+ <h4 class="rh">High scores</h4>${d.scores.length?`<ol class="hs">${d.scores.map((e,i)=>`<li><span class="r">${i+1}</span><b>${e.s.toLocaleString()}</b><span class="sub">${(DIFF[e.d]||DIFF.normal).n} · ${e.q} right · ${dt(e.at)}</span></li>`).join('')}</ol>`:'<p class="sub">Finish all 9 rounds to post a score.</p>'}
+ <h4 class="rh">Stats</h4><div class="st">${STATS.map(([k,l])=>`<div><b>${(d.stats[k]||0).toLocaleString()}</b><span>${l}</span></div>`).join('')}${BESTS.map(([k,l])=>`<div><b>${(d.best[k]||0).toLocaleString()}</b><span>${l}</span></div>`).join('')}</div>
+ <h4 class="rh">Achievements · ${achCount()} of ${ACH.length}</h4><div class="ach">${ACH.map(a=>{const on=d.ach[a[0]];return`<div class="${on?'on':''}"><span class="medal" aria-hidden="true">${on?'★':'☆'}</span><span><b>${a[1]}</b><small>${on?'':'Locked. '}${a[2]}</small></span></div>`}).join('')}</div>`;
+ $('modal').classList.add('show');$('sheet').scrollTop=0}
 const msgOf=i=>((G.custom||[])[i]||'').trim()||(G.read==='short'?SHORTMSG[i]:STAGES[i].msg);
 const D=()=>DIFF[G.diff]||DIFF.normal;
 const first=t=>{const m=String(t).match(/^[\s\S]*?[.!?]["”'’)]?(?=\s|$)/);return m?m[0]:String(t)};
@@ -352,6 +430,7 @@ function place(r,c,col){while(B.g.length<=r)B.g.push(new Array(COLS).fill(null))
   B.danger=Math.max(0,B.danger-1)}
  else B.danger++;
  G.score+=popped*10+dropped*20;
+ if(popped){REC.add('popped',popped);REC.add('dropped',dropped);REC.max('bestShot',popped+dropped);if(popped>=7)REC.earn('bigpop');if(dropped>=10)REC.earn('avalanche');if(B.bn>=2)REC.earn('bank');if((REC.d.stats.popped||0)>=1000)REC.earn('orbs')}
  while(B.g.length&&B.g[B.g.length-1].every(x=>!x))B.g.pop();
  if(B.danger>=B.drop)insertRow();
  side();
@@ -360,7 +439,7 @@ function place(r,c,col){while(B.g.length<=r)B.g.push(new Array(COLS).fill(null))
  const l=colorsLeft();if(!l.includes(B.next))B.next=nextColor();
  B.cur=B.next;B.next=nextColor();hud()}
 
-function fire(){if(mode!=='play'||B.shot)return;B.shot={x:LX,y:LY,vx:Math.cos(aim)*SPD,vy:-Math.sin(aim)*SPD,c:B.cur};B.shots++}
+function fire(){if(mode!=='play'||B.shot)return;if(B.cur===WILD)REC.earn('rainbow');B.shot={x:LX,y:LY,vx:Math.cos(aim)*SPD,vy:-Math.sin(aim)*SPD,c:B.cur};B.shots++}
 
 // A shot only stops when its center comes within HIT of an orb's center.
 // Touching orbs (40 apart) still block, but a well-aimed shot can slip
@@ -369,12 +448,12 @@ const HIT=2*R-10;
 // Moves a shot one sub-step; returns true when it hits the ceiling or an orb.
 // The aim line uses this too, so the preview matches the real shot exactly.
 function advance(s){s.x+=s.vx/4;s.y+=s.vy/4;
- if(s.x<R){s.x=R;s.vx*=-1}if(s.x>W-R){s.x=W-R;s.vx*=-1}
+ if(s.x<R){s.x=R;s.vx*=-1;s.bn=(s.bn||0)+1}if(s.x>W-R){s.x=W-R;s.vx*=-1;s.bn=(s.bn||0)+1}
  if(s.y-R<=B.top)return true;
  for(let r=0;r<B.g.length;r++)for(let c=0;c<COLS;c++){if(!B.g[r][c])continue;const[cx,cy]=xy(r,c);if((cx-s.x)**2+(cy-s.y)**2<HIT*HIT)return true}
  return false}
 function step(){const s=B.shot;if(!s)return;
- for(let i=0;i<4;i++)if(advance(s)){const p=snap(s.x,s.y);B.shot=null;if(p)place(p[0],p[1],s.c);return}}
+ for(let i=0;i<4;i++)if(advance(s)){const p=snap(s.x,s.y);B.shot=null;B.bn=s.bn||0;if(p)place(p[0],p[1],s.c);return}}
 
 /* ---------- drawing ---------- */
 function shade(h,f){const n=parseInt(h.slice(1),16);const m=v=>Math.round(v*f);return`rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`}
@@ -431,7 +510,7 @@ function show(h){const o=$('ov');o.classList.toggle('qmode',mode==='quiz');o.inn
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 function sayOv(){const o=$('ov');speak([...o.querySelectorAll('.kick,h2,p,.msg,.pg,.tools button>span:first-child,.qopt button')].map(e=>e.textContent.trim()).filter(Boolean).join('. '))}
 function hide(){$('ov').classList.remove('show')}
-function unlock(k){if(k&&PAGES[k]&&!G.pages.includes(k)){G.pages.push(k);return true}return false}
+function unlock(k){if(k&&PAGES[k]&&!G.pages.includes(k)){G.pages.push(k);if(G.pages.length>=PAGE_ORDER.length)REC.earn('pages');return true}return false}
 const pageHTML=(k,isNew)=>`<div class="pg"><b>${isNew?'New toolbox page: ':''}${PAGES[k][0]}</b>${G.read==='short'?(PAGE_SHORT[k]||first(PAGES[k][1])):PAGES[k][1]}</div>`;
 const afford=c=>Object.entries(cost(c)).every(([k,v])=>G.inv[k]>=v);
 const costChips=c=>`<span class="chips">${Object.entries(cost(c)).map(([k,v])=>`<span class="chip ${G.inv[k]>=v?'ok':'short'}" title="${v} ${TOOL[k]}" aria-label="${v} ${TOOL[k]}">${ICON(k,20)}${v}</span>`).join('')}</span>`;
@@ -447,7 +526,9 @@ function title(){mode='title';B=null;
  <div class="who">${['Mom','Dad'].map(n=>`<button type="button" data-who="${n}" class="${G.ex===n?'on':''}">${n}</button>`).join('')}</div>
  <div class="row"><button class="go" data-a="start">${G.stage>0&&!G.done?`Continue: round ${G.stage+1}`:'Start'}</button>${G.stage>0?'<button class="ghost" data-a="reset">Start over</button>':''}</div>
  <p class="sub">${D().n} (${D().age}) · ${G.read==='short'?'Short reading':'Full reading'} · Read aloud ${G.voice?'on':'off'} · <button class="link" style="padding:0;min-height:0" data-a="settings">Change</button></p>
- <p class="sub">Deploying soon? <button class="link" style="padding:0;min-height:0" data-a="parent">Write your own messages for your kid</button>${(G.custom||[]).some(x=>x&&x.trim())?' · Messages saved':''}</p>`);side()}
+ <p class="sub">Deploying soon? <button class="link" style="padding:0;min-height:0" data-a="parent">Write your own messages for your kid</button>${(G.custom||[]).some(x=>x&&x.trim())?' · Messages saved':''}</p>
+ <p class="sub"><button class="link" style="padding:0;min-height:0" data-a="records">Records and achievements</button> · ${REC.d.scores.length?`Best score ${REC.d.scores[0].s.toLocaleString()} · `:''}${achCount()} of ${ACH.length} earned</p>
+ ${canInstall()?'<p class="sub"><button class="link" style="padding:0;min-height:0" data-a="install">Put Mission READY on your home screen</button></p>':''}`);side()}
 
 function brief(){mode='brief';newBoard(G.stage);const st=STAGES[G.stage];
  show(`<div class="kick">Round ${G.stage+1} of ${N} · ${st.cyc}</div><h2>${st.n}</h2>${G.read==='short'?'':`<p>${st.tip}</p>`}
@@ -456,7 +537,8 @@ function brief(){mode='brief';newBoard(G.stage);const st=STAGES[G.stage];
  ${B.pr?`<p style="color:var(--hot);font-size:15px"><b>Pressure ${B.pr}:</b> +${B.pr} row${B.pr>1?'s':''}, faster drops.</p>`:''}
  <button class="go" data-a="play">Play</button>`);side()}
 
-function cleared(){G.fails=0;const par=B.rows*B.st.colors,sc=B.shots<=par?3:B.shots<=par*1.6?2:1;G.score+=sc*50;save();side();
+function cleared(){const back=G.fails>0;G.fails=0;const par=B.rows*B.st.colors,sc=B.shots<=par?3:B.shots<=par*1.6?2:1;G.score+=sc*50;
+ REC.add('rounds',1);REC.earn('first');if(back)REC.earn('bounce');if(sc===3){REC.add('stars3',1);REC.earn('star3');G.r3=G.r3||[];if(!G.r3.includes(G.stage))G.r3.push(G.stage)}if(B.gift){REC.add('gifts',1);REC.earn('gift')}save();side();
  challenge(`<div class="kick">Round cleared</div><div class="stars" aria-label="${sc} of 3 stars">${'★'.repeat(sc)}${'☆'.repeat(3-sc)}</div>${B.gift?'<p style="color:var(--sun)">You caught the gift orb: +3 of every tool.</p>':''}${gotChips(B.got)}`)}
 
 function challenge(head){mode='chal';const st=STAGES[G.stage];const any=st.tools.some(t=>afford(t.c));
@@ -465,7 +547,7 @@ function challenge(head){mode='chal';const st=STAGES[G.stage];const any=st.tools
  <div class="tools">${st.tools.map((t,i)=>{const pk=PERK[mainOf(t.c)];return`<button type="button" data-tool="${i}" ${afford(t.c)?'':'disabled'}><span>${esc(t.l)}</span>${costChips(t.c)}<span class="sub" style="font-size:14px">Bonus: ${pk[1]} (${pk[2]})</span></button>`}).join('')}</div>
  ${any?'':'<button class="go" data-a="replay">Play another round</button>'}`)}
 
-function useTool(i){const st=STAGES[G.stage],t=st.tools[i];if(!afford(t.c))return;Object.entries(cost(t.c)).forEach(([k,v])=>G.inv[k]-=v);const nw=unlock(t.p);G.score+=25;
+function useTool(i){const st=STAGES[G.stage],t=st.tools[i];if(!afford(t.c))return;Object.entries(cost(t.c)).forEach(([k,v])=>G.inv[k]-=v);const nw=unlock(t.p);G.score+=25;REC.add('tools',1);
  const pk=PERK[mainOf(t.c)];if(pk[0]==='fun'){const lo=G.inv.indexOf(Math.min(...G.inv));G.inv[lo]=Math.min(CAP,G.inv[lo]+4)}else G.boost[pk[0]]=1;save();side();mode='used';
  show(`<div class="kick">You used: ${esc(t.l)}</div><p style="font-size:18px">${X(S(t.r))}</p><p style="color:var(--sun);font-size:15px">Bonus: ${pk[1]} (${pk[2]})</p>${pageHTML(t.p,nw)}
  <button class="go" data-a="${st.squadAfter&&!G.squad.some(Boolean)?'squad':'msg'}">Continue</button>`)}
@@ -488,24 +570,27 @@ function quiz(){mode='quiz';let pool=QS.map((q,i)=>i).filter(i=>!G.qUsed.include
  <div class="qopt">${opts.map((o,i)=>`<button type="button" data-o="${i}">${esc(o)}</button>`).join('')}</div><div id="qfb"></div></div>`);
  $('ov').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const right=opts[+b.dataset.o]===q.a;
   $('ov').querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(opts[+x.dataset.o]===q.a)x.classList.add('right')});if(!right)b.classList.add('wrong');
-  const had=G.press||0;if(right){G.score+=100;G.inv[4]=Math.min(CAP,G.inv[4]+3);G.qRight++;G.press=0}else G.press=Math.min(PMAX(),had+1);
+  const had=G.press||0;if(right){G.score+=100;G.inv[4]=Math.min(CAP,G.inv[4]+3);G.qRight++;G.press=0;G.qs=(G.qs||0)+1;REC.add('qRight',1);REC.max('qStreak',G.qs);if(G.qs>=5)REC.earn('quiz5')}else{G.press=Math.min(PMAX(),had+1);G.qs=0}
   const stake=right?'+100 points, +3 Belonging'+(had?' · <b style="color:var(--ok)">Pressure cleared</b>':''):`<b style="color:var(--hot)">Pressure ${G.press}:</b> +${G.press} row${G.press>1?'s':''} next round`;save();side();
   $('qfb').innerHTML=`<p style="margin:4px 0 10px"><b style="color:${right?'var(--ok)':'var(--sun)'}">${right?'Right!':'Not quite.'}</b>${G.read==='short'?'':' '+esc(q.e)}</p><p style="margin:0 0 10px;font-size:15px">${stake}</p><button class="go" data-a="next">Next round →</button>`;$('qfb').querySelector('.go').focus({preventScroll:true});$('qfb').scrollIntoView({block:'nearest'});if(G.voice)speak($('qfb').querySelector('p').textContent)})}
 
-function failed(){mode='fail';G.fails++;const r1=unlock('rough');const h=G.fails>=2&&unlock('squad');save();side();
+function failed(){mode='fail';G.fails++;G.fEver=1;const r1=unlock('rough');const h=G.fails>=2&&unlock('squad');save();side();
  show(`<div class="kick">Orbs crossed the line</div><h2>Rough round.</h2><p>You keep what you collected.</p>
  ${gotChips(B.got)}
  ${r1?pageHTML('rough',true):''}${h?pageHTML('squad',true):''}
  <div class="row"><button class="go" data-a="replay">Try again</button><button class="ghost" data-a="chal">Use my tools</button></div>`)}
 
 function ending(nw){mode='end';B=null;const sq=G.squad.filter(Boolean);
+ const had=REC.d.scores.length;REC.add('homes',1);REC.earn('home');if(G.diff==='hard')REC.earn('hard');if(!G.fEver)REC.earn('steady');if((G.r3||[]).length>=N)REC.earn('perfect');
+ const rank=REC.score({s:G.score,d:G.diff,q:G.qRight}),won=ACH.filter(a=>REC.d.ach[a[0]]>=(G.t0||0));
  show(`<div class="kick">Deployment complete</div><h2>${XN()} is home.</h2>
  <div class="msg"><div class="from">Message from ${XN()}</div>${esc(msgOf(N-1))}</div>
  ${pageHTML('reconnect',nw)}
  ${sq.length?`<p><b>Your support squad:</b> ${sq.map(esc).join(', ')}</p>`:''}
- <p>Score <b>${G.score.toLocaleString()}</b> · ${G.qRight} questions right · ${G.pages.length} of ${PAGE_ORDER.length} toolbox pages</p>
- <p class="sub">Play again to find the other pages.</p>
- <div class="row"><button class="go" data-a="again">Play again</button><button class="ghost" data-a="book">Toolbox pages</button></div>`)}
+ <p>Score <b>${G.score.toLocaleString()}</b>${rank===0&&had?' · <b style="color:var(--sun)">New high score!</b>':rank>0?` · #${rank+1} on this device`:''} · ${G.qRight} questions right · ${G.pages.length} of ${PAGE_ORDER.length} toolbox pages</p>
+ ${won.length?`<p class="sub">Achievements this deployment: <b style="color:var(--sun)">${won.map(a=>a[1]).join(', ')}</b></p>`:''}
+ <p class="sub">${G.pages.length<PAGE_ORDER.length?'Play again to find the other pages.':'You found every toolbox page.'}</p>
+ <div class="row"><button class="go" data-a="again">Play again</button><button class="ghost" data-a="book">Toolbox pages</button><button class="ghost" data-a="records">Records</button></div>`)}
 
 function side(){const s=Math.min(G.stage,N);
  $('stage').innerHTML=s>=N?`Home<small>${XN()} made it. So did you.</small>`:`Round ${s+1}: ${esc(STAGES[s].n)}<small>${esc(STAGES[s].cyc)} · ${N-s} round${N-s>1?'s':''} until homecoming</small>`;
@@ -526,7 +611,7 @@ function parentSheet(){$('sheet').dataset.k='';$('sheet').innerHTML=`<div class=
  <div class="row" style="margin-top:12px"><button class="go" data-a="saveParent">Save my messages</button><button class="ghost" data-a="close">Cancel</button></div>`;
  $('modal').classList.add('show');$('sheet').querySelector('textarea').focus()}
 
-function book(){$('sheet').dataset.k='';$('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">Toolbox pages · ${G.pages.length}/${PAGE_ORDER.length}</h3><button class="link" data-a="close">Close</button></div>`+
+function book(){$('sheet').dataset.k='';$('modal').setAttribute('aria-label','Toolbox pages');$('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">Toolbox pages · ${G.pages.length}/${PAGE_ORDER.length}</h3><button class="link" data-a="close">Close</button></div>`+
  (G.squad.some(Boolean)?`<div class="note"><h4>My support squad</h4><p>${G.squad.filter(Boolean).map(esc).join(' · ')}</p></div>`:'')+
  PAGE_ORDER.map(k=>G.pages.includes(k)?`<div class="note"><h4>${PAGES[k][0]}</h4><p>${PAGES[k][1]}</p></div>`:`<div class="note lock"><h4>Locked page</h4><p style="color:var(--mute)">Try different tools to find this one.</p></div>`).join('');
  $('modal').classList.add('show');$('sheet').querySelector('button').focus()}
@@ -565,19 +650,41 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  if(a==='replay')brief();
  if(a==='chal')challenge();
  if(a==='squad')squad();
- if(a==='saveSquad'){G.squad=[0,1,2].map(i=>($('sq'+i).value||'').trim());const nw=G.squad.some(Boolean)&&unlock('squad');save();message();if(nw){const o=$('ov');o.insertAdjacentHTML('afterbegin',pageHTML('squad',true))}}
+ if(a==='saveSquad'){G.squad=[0,1,2].map(i=>($('sq'+i).value||'').trim());if(G.squad.some(Boolean))REC.earn('squad');const nw=G.squad.some(Boolean)&&unlock('squad');save();message();if(nw){const o=$('ov');o.insertAdjacentHTML('afterbegin',pageHTML('squad',true))}}
  if(a==='msg')message();
  if(a==='quiz')quiz();
  if(a==='next'){mode='extras';show(`<div class="kick">Up next: round ${G.stage+1} · ${esc(STAGES[G.stage].n)}</div><h2>Gear up</h2><p>Optional: spend leftovers on a boost.</p><div id="extras">${extrasHTML()}</div><button class="go" data-a="replay">Let's go</button>`)}
  if(a==='again'){G=Object.assign(fresh(G.ex),{pages:G.pages,squad:G.squad,custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();brief()}
  if(a==='book')book();
+ if(a==='records')recordsSheet();
+ if(a==='install')installSheet();
  if(a==='settings')settingsSheet();
  if(a==='say')sayOv();
  if(a==='parent')parentSheet();
  if(a==='saveParent'){G.custom=STAGES.map((st,i)=>($('cm'+i).value||'').trim());save();$('modal').classList.remove('show');if(mode==='title')title()}
  if(a==='close'){$('modal').classList.remove('show');if(mode==='title')title()}});
 
-title();loop();
+/* ---------- install (app on home screen) ---------- */
+let deferredInstall=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const canSW='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost');
+const canInstall=()=>!isStandalone()&&(!!deferredInstall||canSW||isIOS());
+function syncInstall(){document.querySelectorAll('[data-a="install"]').forEach(b=>b.hidden=!canInstall())}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;syncInstall()});
+addEventListener('appinstalled',()=>{deferredInstall=null;syncInstall()});
+async function installSheet(){
+ if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;syncInstall();return}
+ $('sheet').dataset.k='inst';$('modal').setAttribute('aria-label','Install Mission READY');
+ $('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">Put Mission READY on your home screen</h3><button class="link" data-a="close">Close</button></div>
+ <p>It gets its own icon, opens full screen, and keeps working without Wi‑Fi.</p>
+ ${isIOS()?`<ol class="steps"><li>Tap the <b>Share</b> button <svg width="20" height="20" style="vertical-align:-4px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>. In newer Safari it's inside the <b>⋯</b> menu.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on if you see it, then tap <b>Add</b>.</li></ol>`
+ :`<ol class="steps"><li><b>Android (Chrome):</b> tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.</li><li><b>Computer (Chrome or Edge):</b> click the install icon at the right end of the address bar, or open the menu and choose <b>Install Mission READY</b>.</li></ol>`}
+ <p class="sub">Progress and records are saved on each device. On iPhone, the home-screen app keeps its own progress, separate from Safari.</p>`;
+ $('modal').classList.add('show');$('sheet').scrollTop=0}
+if(canSW)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+
+title();loop();syncInstall();
 }
 </script>
 </body>
