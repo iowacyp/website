@@ -1,0 +1,8 @@
+{# Email feedback link for a game. Set gameName before including. #}
+{% set feedbackSubject = feedbackSubject or (gameName ~ ' feedback') %}
+{% set feedbackBody = 'What did your child think of ' ~ gameName ~ '?\n\nWhat helped, or what could be better?\n\nMay we share your words (without your name) on our website? Yes / No\n' %}
+<div class="rounded-2xl border border-primary/15 bg-primary/5 p-5">
+  <h2 class="text-lg font-semibold normal-case tracking-tight text-slate-900">How did it go?</h2>
+  <p class="mt-2 text-slate-700">Tell us what your family thought of {{ gameName }}, what helped, and what we could do better.</p>
+  <a class="btn-secondary mt-4 inline-flex w-fit" href="mailto:{{ site.contactEmail or 'iaarngcyp@gmail.com' }}?subject={{ feedbackSubject | urlencode }}&amp;body={{ feedbackBody | urlencode }}">Share feedback</a>
+</div>

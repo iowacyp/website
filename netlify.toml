@@ -68,6 +68,11 @@
   force = true
 
 [[redirects]]
+  from = "/stories/mission-ready/*"
+  to = "/stories/three-free-games/"
+  status = 301
+
+[[redirects]]
   from = "/hold-steady/game/"
   to = "/.netlify/functions/hold-steady"
   status = 200

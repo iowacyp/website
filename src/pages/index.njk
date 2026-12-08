@@ -55,13 +55,13 @@ permalink: /
 
 {# Free games, in display order. Links open the signup page, or the game itself for families already signed up on this browser. #}
 {% set homeGameIds = ['mission-ready', 'hold-steady', 'build-your-future'] %}
-{% set homeGameStories = { 'mission-ready': '/stories/mission-ready/' } %}
 <section class="bg-white py-10 md:py-14" aria-labelledby="home-games-heading">
   <div class="container space-y-8">
     <div class="mx-auto max-w-2xl space-y-3 text-center">
       <p class="inline-flex rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white">New</p>
       <h2 id="home-games-heading" class="text-2xl font-semibold normal-case tracking-tight text-slate-900 md:text-4xl">Free games for Guard kids</h2>
       <p class="text-lg text-slate-600">Play in the browser or install on a phone. Each game comes with a family handout.</p>
+      <a class="link-underline" href="/stories/three-free-games/">Read the story</a>
     </div>
     <div class="grid gap-6 md:grid-cols-3">
       {% for gameId in homeGameIds %}
@@ -81,12 +81,7 @@ permalink: /
               <div class="flex flex-1 flex-col gap-3 p-5">
                 <h3 class="card-title text-xl normal-case tracking-tight">{{ game.label }}</h3>
                 <p class="text-sm leading-relaxed text-slate-700">{{ game.summary }}</p>
-                <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
-                  <a class="btn w-full sm:w-fit text-center" href="{{ game.url }}" data-game-link="{{ game.id }}" data-game-path="{{ game.url }}game/" data-game-name="{{ game.label }}">{{ game.cta }}</a>
-                  {% if homeGameStories[game.id] %}
-                    <a class="link-underline text-sm" href="{{ homeGameStories[game.id] }}">Read the story</a>
-                  {% endif %}
-                </div>
+                <a class="btn mt-auto w-full sm:w-fit text-center" href="{{ game.url }}" data-game-link="{{ game.id }}" data-game-path="{{ game.url }}game/" data-game-name="{{ game.label }}">{{ game.cta }}</a>
               </div>
             </article>
           {% endif %}

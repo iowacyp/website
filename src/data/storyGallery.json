@@ -1,25 +1,30 @@
 {
   "items": [
     {
-      "id": "mission-ready",
-      "title": "Iowa CYP launches Mission READY for military kids",
+      "id": "three-free-games",
+      "title": "Iowa CYP launches three free games for military kids",
       "eyebrow": "Good news for Guard families",
       "published": "December 7, 2026",
       "publishedISO": "2026-12-07",
       "image": "/assets/img/resources/mission-ready.webp",
       "thumbnail": "/assets/img/resources/mission-ready.webp",
       "alt": "Mission READY artwork showing three kids looking out over a sunset",
-      "hook": "A free browser game gives military kids a place to play, practice asking for help, and stay connected with a parent during deployment.",
-      "quote": "I love you from every mile.",
-      "quoteAttribution": "A parent message in Mission READY",
+      "hook": "Mission READY, Hold Steady and Build Your Future turn screen time into practice for deployment, stress and money decisions.",
       "body": [
-        "Iowa Guard families have a new way to get ready for a deployment together. The Iowa Army National Guard Child & Youth Program created Mission READY, a free browser game that gives kids a chance to play and practice skills they can use while a parent is away.",
-        "Kids start by popping colorful orbs to collect tools like flexibility, support, and healthy habits. Then they put those tools to work. If a video call falls through, for example, a child can try a way to handle the disappointment and think about what they might do the next time it happens. Each of the nine rounds adds a page to their toolbox.",
-        "Before leaving, a deploying parent can write messages for their child on the device the child will use. One message appears after each round. It could be an inside joke, a reminder that they're proud, or a few familiar words their child can come back to.",
-        "The companion handout gives parents and caregivers ways to keep the conversation going. One place to start is to ask who’s on their child’s support squad and name the people they can turn to while their parent is away. Families can sign up for free to play in a browser and open the handout."
+        "The Iowa Army National Guard Child & Youth Program has created three free games for military-connected kids. Each one teaches a skill kids can use in real life, and kids can play in a web browser or install the game on a phone.",
+        "Mission READY helps kids through a parent’s deployment. In nine rounds, from saying goodbye to welcoming a parent home, kids collect coping tools and use them on real situations, like a canceled video call. Messages from the deployed parent appear along the way, and parents can write their own before they leave. The message is simple: military kids don’t have to go through a deployment alone.",
+        "Hold Steady is about everyday stress. Kids defend three familiar places, their neighborhood, school and a family’s moving week, by building skills like breathing, keeping a routine, journaling, getting enough sleep and asking for help.",
+        "Build Your Future is about money. Players make choices from age 10 to retirement and see how earning, spending, saving, investing, credit and risk shape where they end up. It’s a safe place to make mistakes before the choices are real.",
+        "Each game comes with a family handout with questions to talk about after playing. Because the games are online, they also reach Guard kids who live far from in-person events or can’t fit them into a busy schedule.",
+        "Parents and caregivers can sign up for free on each game’s page."
       ],
-      "impact": "Families can use the game before a parent leaves to talk through changes, name trusted people, and set up messages their child can read during the deployment.",
-      "relatedLink": { "url": "/mission-ready/", "label": "Sign up and play Mission READY" }
+      "impact": "The games give kids a low-pressure way to practice skills they’ll need, and give families an easy way to start conversations about deployment, stress and money.",
+      "relatedLink": {
+        "url": "/resources/#cyp-programs",
+        "label": "See the games and sign up"
+      },
+      "feedbackGame": "our games",
+      "feedbackSubject": "Iowa CYP games feedback"
     },
     {
       "id": "meet-the-state-teen-panel",

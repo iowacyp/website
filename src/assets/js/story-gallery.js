@@ -123,10 +123,10 @@
             ${(story.body || []).map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}
           </div>
           <aside class="space-y-5">
-            <blockquote class="rounded-3xl border-l-4 border-secondary bg-secondary/10 p-6 font-heading text-2xl font-semibold leading-snug text-slate-900">
+            ${story.quote ? `<blockquote class="rounded-3xl border-l-4 border-secondary bg-secondary/10 p-6 font-heading text-2xl font-semibold leading-snug text-slate-900">
               <p>&ldquo;${escapeHtml(story.quote)}&rdquo;</p>
               ${story.quoteAttribution ? `<cite class="mt-4 block font-sans text-sm font-bold not-italic uppercase tracking-[0.16em] text-primary/60">&mdash; ${escapeHtml(story.quoteAttribution)}</cite>` : ''}
-            </blockquote>
+            </blockquote>` : ''}
             <div class="rounded-3xl border border-primary/15 bg-white p-6 shadow-lg">
               <p class="text-xs font-bold uppercase tracking-[0.22em] text-primary/60">Why it matters</p>
               <p class="mt-3 leading-relaxed text-slate-700">${escapeHtml(story.impact)}</p>
@@ -203,7 +203,7 @@
     }
     if (attractEyebrow) attractEyebrow.textContent = attractStory.eyebrow;
     if (attractTitle) attractTitle.textContent = attractStory.title;
-    if (attractQuote) attractQuote.textContent = `“${attractStory.quote}”`;
+    if (attractQuote) attractQuote.textContent = attractStory.quote ? `“${attractStory.quote}”` : attractStory.hook;
     if (attractCount) attractCount.textContent = `Story ${attractPosition} of ${stories.length}`;
   };
 
