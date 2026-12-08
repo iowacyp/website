@@ -108,8 +108,18 @@ function createGameAccess(slug, pages) {
       }
       return redirect(pages.play ? `${gamePath}${pages.play}` : gamePath, headers);
     }
-    const page = event.queryStringParameters?.page;
-    const appToken = event.queryStringParameters?.app || '';
+    // Rewrite rules may not pass their own query string along, so read the
+    // page from the requested address too.
+    const requested = [event.path, event.rawUrl && new URL(event.rawUrl).pathname].filter(Boolean).join(' ');
+    const appMatch = /\/game\/app\/([^/\s]+)\//.exec(requested);
+    const appToken = event.queryStringParameters?.app || (appMatch ? decodeURIComponent(appMatch[1]) : '');
+    let page = event.queryStringParameters?.page;
+    if (!page) {
+      if (/\/game\/(app\/[^/\s]+\/)?manifest\.webmanifest(\s|$)/.test(requested)) page = 'manifest';
+      else if (appMatch) page = 'app';
+      else if (/\/game\/play\.html(\s|$)/.test(requested) && pages.play) page = 'play';
+      else if (/\/game\/handout\.pdf(\s|$)/.test(requested) && pages.handout) page = 'handout';
+    }
 
     // The install manifest is public. Given a family's access token, its start
     // address carries that token, because an iPhone home-screen app does not
