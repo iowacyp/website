@@ -362,12 +362,19 @@ function place(r,c,col){while(B.g.length<=r)B.g.push(new Array(COLS).fill(null))
 
 function fire(){if(mode!=='play'||B.shot)return;B.shot={x:LX,y:LY,vx:Math.cos(aim)*SPD,vy:-Math.sin(aim)*SPD,c:B.cur};B.shots++}
 
+// A shot only stops when its center comes within HIT of an orb's center.
+// Touching orbs (40 apart) still block, but a well-aimed shot can slip
+// through a one-orb gap into the space behind it.
+const HIT=2*R-10;
+// Moves a shot one sub-step; returns true when it hits the ceiling or an orb.
+// The aim line uses this too, so the preview matches the real shot exactly.
+function advance(s){s.x+=s.vx/4;s.y+=s.vy/4;
+ if(s.x<R){s.x=R;s.vx*=-1}if(s.x>W-R){s.x=W-R;s.vx*=-1}
+ if(s.y-R<=B.top)return true;
+ for(let r=0;r<B.g.length;r++)for(let c=0;c<COLS;c++){if(!B.g[r][c])continue;const[cx,cy]=xy(r,c);if((cx-s.x)**2+(cy-s.y)**2<HIT*HIT)return true}
+ return false}
 function step(){const s=B.shot;if(!s)return;
- for(let i=0;i<4;i++){s.x+=s.vx/4;s.y+=s.vy/4;
-  if(s.x<R){s.x=R;s.vx*=-1}if(s.x>W-R){s.x=W-R;s.vx*=-1}
-  let hit=s.y-R<=B.top;
-  if(!hit)for(let r=0;r<B.g.length&&!hit;r++)for(let c=0;c<COLS;c++){if(!B.g[r][c])continue;const[cx,cy]=xy(r,c);if((cx-s.x)**2+(cy-s.y)**2<(2*R-5)**2){hit=true;break}}
-  if(hit){const p=snap(s.x,s.y);B.shot=null;if(p)place(p[0],p[1],s.c);return}}}
+ for(let i=0;i<4;i++)if(advance(s)){const p=snap(s.x,s.y);B.shot=null;if(p)place(p[0],p[1],s.c);return}}
 
 /* ---------- drawing ---------- */
 function shade(h,f){const n=parseInt(h.slice(1),16);const m=v=>Math.round(v*f);return`rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`}
@@ -401,8 +408,13 @@ function draw(){ctx.clearRect(0,0,W,H);
  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.setLineDash([10,8]);ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,DEAD);ctx.lineTo(W,DEAD);ctx.stroke();ctx.setLineDash([]);
  const covered=(r,c)=>nbrs(r,c).some(([a,b])=>a===r+1&&cell(a,b));
  B.g.forEach((row,r)=>row.forEach((x,c)=>{if(!x)return;const[px,py]=xy(r,c);orb(px,py,x.c,{gift:x.gift,hid:B.hidden&&x.c>=0&&covered(r,c)})}));
- if(mode==='play'&&!B.shot){let x=LX,y=LY,vx=Math.cos(aim),vy=-Math.sin(aim);ctx.fillStyle='rgba(255,255,255,.7)';const n=B.longAim?70:D().aim;
-  for(let i=0;i<n;i++){x+=vx*14;y+=vy*14;if(x<R){x=2*R-x;vx*=-1}if(x>W-R){x=2*(W-R)-x;vx*=-1}if(y<B.top+R)break;ctx.globalAlpha=1-i/(n+2);ctx.beginPath();ctx.arc(x,y,2.6,0,7);ctx.fill()}ctx.globalAlpha=1}
+ if(mode==='play'&&!B.shot){const n=B.longAim?70:D().aim,gap=14,sub=SPD/4;const s={x:LX,y:LY,vx:Math.cos(aim)*SPD,vy:-Math.sin(aim)*SPD};
+  ctx.fillStyle='rgba(255,255,255,.7)';let dots=0,run=0,land=null;
+  // Dots every 14px along the true path, up to this difficulty's aim length.
+  for(let k=0;k<4000&&dots<n;k++){if(advance(s)){land=snap(s.x,s.y);break}run+=sub;if(run>=gap){run-=gap;ctx.globalAlpha=1-dots/(n+2);ctx.beginPath();ctx.arc(s.x,s.y,2.6,0,7);ctx.fill();dots++}}
+  ctx.globalAlpha=1;
+  // Landing ring: only when the aim line is long enough to reach it.
+  if(land){const[gx,gy]=xy(land[0],land[1]);ctx.save();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(gx,gy,R-3,0,7);ctx.stroke();ctx.restore()}}
  ctx.save();ctx.translate(LX,LY);ctx.rotate(-aim+Math.PI/2);ctx.fillStyle='#f6f2ea';ctx.fillRect(-6,-44,12,30);ctx.restore();
  ctx.fillStyle='#24305c';ctx.beginPath();ctx.arc(LX,LY+12,36,Math.PI,0);ctx.fill();
  if(!B.shot)orb(LX,LY,B.cur);
@@ -530,8 +542,9 @@ const doSwap=()=>{if(mode==='play'&&B&&!B.shot)[B.cur,B.next]=[B.next,B.cur]};
 const doWild=()=>{if(mode==='play'&&B&&!B.shot&&B.wild>0&&B.cur!==WILD){B.next=B.cur;B.cur=WILD;B.wild--;hud()}};
 $('swap').addEventListener('click',doSwap);$('wild').addEventListener('click',doWild);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('show');if(mode!=='play')return;
- if(e.key==='ArrowLeft'){aim=Math.min(Math.PI-.15,aim+.05);e.preventDefault()}
- if(e.key==='ArrowRight'){aim=Math.max(.15,aim-.05);e.preventDefault()}
+ const nudge=e.shiftKey?.004:.02;
+ if(e.key==='ArrowLeft'){aim=Math.min(Math.PI-.15,aim+nudge);e.preventDefault()}
+ if(e.key==='ArrowRight'){aim=Math.max(.15,aim-nudge);e.preventDefault()}
  if(e.key===' '||e.key==='ArrowUp'){fire();e.preventDefault()}
  if(e.key==='x')doSwap();if(e.key==='w')doWild()});
 $('openBook').addEventListener('click',book);
