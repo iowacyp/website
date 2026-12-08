@@ -27,9 +27,9 @@ permalink: /state-teen-panel/index.html
     <div class="max-w-3xl rounded-[2rem] border border-white/10 bg-slate-950/88 p-6 md:p-10 text-white space-y-6 text-center shadow-2xl backdrop-blur-md">
       <p class="text-sm uppercase tracking-[0.15em] text-secondary">Teen Leadership</p>
       <h1 class="text-3xl md:text-4xl font-semibold text-white">STATE TEEN PANEL</h1>
-      <p class="text-white/95 text-base md:text-lg leading-relaxed">If you’re 13–17 and part of a Guard family, you can help plan events, welcome younger kids, and tell us what teens want from Iowa CYP.</p>
+      <p class="text-white/95 text-base md:text-lg leading-relaxed">For Iowa Guard teens ages 13–17. Plan events, welcome younger kids, and tell CYP what teens need.</p>
       <div class="flex flex-wrap justify-center gap-3">
-        <a class="hero-cta" href="#get-involved">How to join</a>
+        <a class="hero-cta" href="#apply-button">How to join</a>
         <a class="hero-cta-secondary" href="#meet-the-panel">Meet the Panel</a>
       </div>
     </div>
@@ -38,24 +38,20 @@ permalink: /state-teen-panel/index.html
 
 <section id="what-we-do" class="bg-white py-20" data-reveal>
   <div id="get-involved" class="container grid gap-10 lg:grid-cols-2 lg:items-start">
-    <article class="content-card space-y-6 h-full">
-      <div class="space-y-4">
+    <div class="space-y-6">
+      <article class="content-card space-y-4">
         <p class="text-sm uppercase tracking-[0.15em] text-primary/70">About STP</p>
         <h2 class="text-2xl md:text-3xl font-semibold text-slate-900 leading-tight">What panel members do</h2>
-        <p class="text-slate-700 leading-relaxed">At a family event, you might help a younger kid join an activity. At a planning meeting, you might share what would make it easier for other teens to get involved. CYP staff work alongside you as you learn.</p>
-        <p class="text-slate-700 leading-relaxed">Panel members also have opportunities to represent Iowa at regional and national gatherings and hear from teens in other military families.</p>
-      </div>
+        <p class="text-slate-700 leading-relaxed">Help run family events, plan activities with CYP staff, and tell us what teens want. Some members represent Iowa at regional and national gatherings.</p>
 
-      {% if advocacyStory.quote %}
-        <blockquote class="italic text-primary leading-relaxed bg-primary/5 border border-primary/10 rounded-3xl p-5">
-          &ldquo;{{ advocacyStory.quote }}&rdquo;
-          <a class="link-underline mt-3 block w-fit text-xs uppercase tracking-wide text-primary/70 not-italic" href="/stories/{{ advocacyStory.id }}/">Charlee</a>
-        </blockquote>
-      {% endif %}
+        {% if advocacyStory.quote %}
+          <blockquote class="italic text-primary leading-relaxed bg-primary/5 border border-primary/10 rounded-3xl p-5">
+            &ldquo;{{ advocacyStory.quote }}&rdquo;
+            <a class="link-underline mt-3 block w-fit text-xs uppercase tracking-wide text-primary/70 not-italic" href="/stories/{{ advocacyStory.id }}/">Charlee</a>
+          </blockquote>
+        {% endif %}
+      </article>
 
-    </article>
-
-    <div class="space-y-6">
       <div class="frame-shell aspect-video rounded-3xl overflow-hidden border border-slate-200 shadow-sm" data-frame-shell>
         <iframe
           data-frame-src="https://www.youtube.com/embed/9on-5cZKmnA"
@@ -66,45 +62,36 @@ permalink: /state-teen-panel/index.html
           allowfullscreen
         ></iframe>
       </div>
+    </div>
 
-      <div class="content-card space-y-4">
+    <div id="apply" class="content-card space-y-6 bg-primary/5">
+      <div class="space-y-3">
+        <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Apply</p>
+        <h2 class="text-2xl md:text-3xl font-semibold text-slate-900 leading-tight">Join the State Teen Panel</h2>
+        <p class="text-slate-700 leading-relaxed">Applications open each spring. Spots are limited. A CYP coordinator will contact you after you apply.</p>
+      </div>
+      <div id="apply-button" class="flex flex-col sm:flex-row gap-3">
+        <a class="btn" href="{{ site.links.stpApply }}">Apply to STP</a>
+        <a class="btn-secondary" href="/contact/#general-contact">Ask a question</a>
+      </div>
+      <div class="space-y-3 border-t border-slate-200 pt-6">
         <h3 class="text-base font-semibold uppercase tracking-[0.1em] text-slate-900">Who can join</h3>
         <ul class="space-y-2 text-sm text-slate-700">
           <li class="flex items-start gap-2.5">
             <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/30" aria-hidden="true"></span>
-            <span>Ages 13–17 at time of application</span>
+            <span>Ages 13–17 when you apply</span>
           </li>
           <li class="flex items-start gap-2.5">
             <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/30" aria-hidden="true"></span>
-            <span>Connected to the Iowa National Guard (child, stepchild, or legal dependent of a Guard member)</span>
+            <span>Child, stepchild, or dependent of an Iowa National Guard member</span>
           </li>
           <li class="flex items-start gap-2.5">
             <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/30" aria-hidden="true"></span>
-            <span>Interested in leadership, service, and peer connection</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/30" aria-hidden="true"></span>
-            <span>Able to attend STP events and camps throughout the year</span>
+            <span>Able to attend STP events and camps during the year</span>
           </li>
         </ul>
       </div>
-    </div>
-  </div>
-</section>
-
-<section id="apply" class="bg-primary/5 py-20" data-reveal>
-  <div class="container">
-    <div class="max-w-4xl mx-auto content-card space-y-8">
-      <div class="space-y-4 text-center">
-        <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Ready to lead?</p>
-        <h2 class="text-2xl md:text-3xl font-semibold text-slate-900">Apply to join the State Teen Panel</h2>
-        <p class="text-slate-700 leading-relaxed max-w-2xl mx-auto">Applications open each spring for a limited number of spots. After you apply, a CYP coordinator will get in touch about what comes next.</p>
-      </div>
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-        <a class="btn" href="{{ site.links.stpApply }}">Apply to STP</a>
-        <a class="btn-secondary" href="/contact/#general-contact">Ask a question first</a>
-      </div>
-      <p id="support-youth-volunteer" class="text-center text-slate-700">Interested in helping at events or with STP activities? <a class="font-semibold text-primary underline underline-offset-4" href="/youth-volunteering/">Explore youth volunteering</a>.</p>
+      <p id="support-youth-volunteer" class="text-sm text-slate-700">Want to help without joining? <a class="font-semibold text-primary underline underline-offset-4" href="/youth-volunteering/">Explore youth volunteering</a>.</p>
     </div>
   </div>
 </section>
@@ -114,7 +101,7 @@ permalink: /state-teen-panel/index.html
     <header class="max-w-3xl space-y-4" data-reveal>
       <p class="text-sm uppercase tracking-[0.15em] text-primary/70">Meet the leaders</p>
       <h2 id="meet-the-panel-title" class="text-3xl md:text-4xl font-semibold text-slate-900 leading-tight">Meet the State Teen Panel</h2>
-      <p class="text-lg text-slate-700 leading-relaxed">Meet the nine teens who help welcome families and shape what Iowa CYP does next.</p>
+      <p class="text-lg text-slate-700 leading-relaxed">The nine teens who welcome families and help shape Iowa CYP.</p>
     </header>
   </div>
 
@@ -149,8 +136,8 @@ permalink: /state-teen-panel/index.html
     <div class="container pb-20 pt-8 md:pb-28" data-reveal>
       <div class="stp-member-cta mx-auto max-w-4xl text-center">
         <p class="text-sm font-semibold uppercase tracking-[0.18em] text-secondary">The next chapter</p>
-        <h3 class="mt-4 text-3xl font-semibold text-white md:text-4xl">They grew up with CYP. Now they help make it feel like home for the next generation.</h3>
-        <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/85">State Teen Panel members turn the connection, confidence, and support they found through Iowa CYP into leadership that welcomes younger military-connected youth. If you are ready to serve, lead, and give back, we would love to meet you.</p>
+        <h3 class="mt-4 text-3xl font-semibold text-white md:text-4xl">They grew up with CYP. Now they lead the next generation.</h3>
+        <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/85">Ready to lead and give back? We’d love to meet you.</p>
         <a class="btn-secondary mt-8 inline-flex bg-secondary text-slate-950 hover:bg-secondary/90" href="{{ site.links.stpApply }}">Apply to join the State Teen Panel</a>
       </div>
     </div>
@@ -167,19 +154,19 @@ permalink: /state-teen-panel/index.html
       <div class="space-y-6 text-sm text-gray-700 leading-relaxed">
         <details class="rounded-2xl border border-slate-200 px-5 py-4">
           <summary class="cursor-pointer font-semibold text-slate-900 text-base">Do I have to have previous leadership experience?</summary>
-          <p class="mt-2">No. STP is designed to build leadership skills, not require them. If you're motivated and want to make a difference for military-connected youth, you're a great fit.</p>
+          <p class="mt-2">No. STP builds leadership skills; it doesn’t require them.</p>
         </details>
         <details class="rounded-2xl border border-slate-200 px-5 py-4">
           <summary class="cursor-pointer font-semibold text-slate-900 text-base">How much of a time commitment is it?</summary>
-          <p class="mt-2">STP members typically attend a few key events per year including summer camp and a planning session. Time varies by activity — we work with teens to fit schedules.</p>
+          <p class="mt-2">A few events a year, including summer camp and a planning session. We work around your schedule.</p>
         </details>
         <details class="rounded-2xl border border-slate-200 px-5 py-4">
           <summary class="cursor-pointer font-semibold text-slate-900 text-base">Is there any cost to participate?</summary>
-          <p class="mt-2">Most STP activities are covered by Iowa CYP. If any costs arise, financial assistance is available — cost should never be a barrier.</p>
+          <p class="mt-2">Iowa CYP covers most activities. Financial help is available for any other costs.</p>
         </details>
         <details class="rounded-2xl border border-slate-200 px-5 py-4">
           <summary class="cursor-pointer font-semibold text-slate-900 text-base">What happens after I apply?</summary>
-          <p class="mt-2">A CYP coordinator will reach out within a few days to schedule a brief conversation and walk you through the next steps.</p>
+          <p class="mt-2">A CYP coordinator will contact you within a few days to set up a short conversation.</p>
         </details>
       </div>
     </div>
