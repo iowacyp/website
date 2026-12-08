@@ -1,0 +1,12 @@
+{#
+  Shown instead of the signup form when this browser already signed up.
+  Expects gameName and gamePath. Script: initGameSignupMemory in main.js.
+#}
+<div class="content-card content-card--tinted space-y-4" data-game-returning hidden>
+  <p class="text-sm font-semibold uppercase tracking-[0.13em] text-primary/80">Welcome back</p>
+  <p class="text-lg leading-relaxed text-slate-800">You already signed up on this browser, so you can go straight to {{ gameName }}.</p>
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+    <a class="btn" href="{{ gamePath }}">Open {{ gameName }}</a>
+    <button type="button" class="text-link text-sm" data-game-signup-again>Sign up with a different email</button>
+  </div>
+</div>

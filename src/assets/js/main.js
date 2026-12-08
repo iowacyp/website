@@ -1242,6 +1242,96 @@ const initResourceFilters = () => {
 
 initResourceFilters();
 
+// Remembers game signups so returning families can open the game right away.
+// The server's access cookie is HttpOnly, so a HEAD request to the game asks
+// the gate directly: 200 means this browser has access, a redirect means not.
+// A localStorage hint lets pages react instantly and skip the check for
+// people who never signed up on this browser.
+const initGameSignupMemory = () => {
+  const signupPage = document.querySelector('[data-game-signup]');
+  const gameLinks = Array.from(document.querySelectorAll('[data-game-link]'));
+  if (!signupPage && !gameLinks.length) return;
+
+  const hintKey = (slug) => `iowacyp-game-signed-up:${slug}`;
+  const storage = (() => {
+    try {
+      return window.localStorage;
+    } catch (_error) {
+      return null;
+    }
+  })();
+  const hasHint = (slug) => Boolean(storage?.getItem(hintKey(slug)));
+  const setHint = (slug, value) => {
+    try {
+      if (value) storage?.setItem(hintKey(slug), '1');
+      else storage?.removeItem(hintKey(slug));
+    } catch (_error) {
+      // Private browsing can block storage; the server check still works.
+    }
+  };
+
+  const checkAccess = async (gamePath) => {
+    try {
+      const response = await fetch(gamePath, {
+        method: 'HEAD',
+        redirect: 'manual',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      return response.ok;
+    } catch (_error) {
+      return null; // Unknown (offline or blocked): leave things as they are.
+    }
+  };
+
+  if (signupPage) {
+    const slug = signupPage.dataset.gameSignup;
+    const gamePath = signupPage.dataset.gamePath;
+    const returning = signupPage.querySelector('[data-game-returning]');
+    const formArea = signupPage.querySelector('[data-game-signup-form]');
+    const form = formArea?.querySelector('form');
+    const signupAgain = signupPage.querySelector('[data-game-signup-again]');
+    let choseToSignUp = false;
+
+    const showReturning = (show) => {
+      if (!returning || !formArea || choseToSignUp) return;
+      returning.hidden = !show;
+      formArea.hidden = show;
+    };
+
+    if (hasHint(slug)) showReturning(true);
+
+    checkAccess(gamePath).then((allowed) => {
+      if (allowed === null) return;
+      setHint(slug, allowed);
+      showReturning(allowed);
+    });
+
+    signupAgain?.addEventListener('click', () => {
+      showReturning(false);
+      choseToSignUp = true;
+      form?.querySelector('input[name="email"]')?.focus();
+    });
+
+    // The form posts to the gate, which redirects into the game on success.
+    // If it fails, the next check clears this hint.
+    form?.addEventListener('submit', () => setHint(slug, true));
+  }
+
+  gameLinks.forEach(async (link) => {
+    const slug = link.dataset.gameLink;
+    if (!hasHint(slug)) return;
+    const allowed = await checkAccess(link.dataset.gamePath);
+    if (allowed === null) return;
+    setHint(slug, allowed);
+    if (!allowed) return;
+    link.href = link.dataset.gamePath;
+    link.textContent = `Play ${link.dataset.gameName}`;
+  });
+};
+
+initGameSignupMemory();
+
 const initSiteSearch = () => {
   const modal = document.querySelector('[data-modal="site-search"]');
   if (!modal) return;

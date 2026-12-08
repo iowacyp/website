@@ -6,7 +6,7 @@ permalink: /build-your-future/index.html
 ---
 
 <section class="container py-10 md:py-14">
-  <div class="mx-auto max-w-2xl space-y-6">
+  <div class="mx-auto max-w-2xl space-y-6" data-game-signup="build-your-future" data-game-path="/build-your-future/game/">
     <h1>Build Your Future</h1>
     <p>Help your child practice making smart money choices in a free browser game. Parents and guardians can sign up below to start playing.</p>
     {% set formId = 'buildYourFutureSignup' %}
@@ -14,8 +14,13 @@ permalink: /build-your-future/index.html
     {% set formAction = '/.netlify/functions/build-your-future' %}
     {% set submitLabel = 'Sign up and play' %}
     {% set tagsValue = 'build-your-future-access,website-gate' %}
-    {% include "partials/subscribe-form-fields.njk" %}
-    <p><a class="underline" href="/build-your-future/game/">Already signed up on this browser? Open the game.</a></p>
+    {% set gameName = 'Build Your Future' %}
+    {% set gamePath = '/build-your-future/game/' %}
+    {% include "partials/game-returning.njk" %}
+    <div class="space-y-6" data-game-signup-form>
+      {% include "partials/subscribe-form-fields.njk" %}
+      <p><a class="underline" href="/build-your-future/game/">Already signed up on this browser? Open the game.</a></p>
+    </div>
     <p><a class="underline" href="/assets/files/build-your-future-family-handout.pdf">Download the family handout (PDF)</a></p>
   </div>
 </section>

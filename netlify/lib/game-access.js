@@ -4,7 +4,8 @@ const path = require('node:path');
 const { handler: subscribe } = require('../functions/subscribe-proxy');
 const leadershipReview = require('./leadership-review.json');
 
-const accessSeconds = 30 * 24 * 60 * 60;
+// Families who sign up once should not be asked again for a year.
+const accessSeconds = 365 * 24 * 60 * 60;
 const noCache = { 'cache-control': 'private, no-store' };
 
 function sign(cookieName, expiration, secret) {
