@@ -55,7 +55,10 @@ function createGameAccess(slug, pages) {
   const signupPath = `/${slug}/`;
   const gamePath = `${signupPath}game/`;
   const cookieName = `__Host-${slug}`;
-  const privateDirectory = path.resolve('netlify/private', slug);
+  // Relative to this file, not the working directory: the bundle layout
+  // differs between Netlify's Git builds and CLI deploys (lib/ and private/
+  // are always siblings).
+  const privateDirectory = path.resolve(__dirname, '..', 'private', slug);
 
   return async (event) => {
     const secret = (process.env.PUBLIC_SUBSCRIBE_SHARED_SECRET || '').trim();

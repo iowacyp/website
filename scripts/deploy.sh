@@ -30,6 +30,10 @@ if [[ -z "${SITE_ID}" ]]; then
   exit 1
 fi
 
+# Netlify's function servers can only read files that everyone can read.
+# Some editors save game files as owner-only, which breaks the games.
+chmod -R a+rX netlify/private netlify/lib netlify/functions
+
 echo "Deploying to Netlify..."
 NETLIFY_WAIT_SECONDS="${NETLIFY_WAIT_SECONDS:-300}"
 
