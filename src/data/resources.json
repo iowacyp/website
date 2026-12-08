@@ -141,7 +141,7 @@
       "status": "live",
       "audience": ["kids", "caregivers"],
       "format": "game",
-      "image": "/assets/img/resources/mission-ready.webp",
+      "image": "/assets/img/resources/mission-ready-family-and-service.webp",
       "wideImage": true,
       "cta": "Sign up and play"
     },
@@ -155,7 +155,7 @@
       "status": "live",
       "audience": ["kids", "teens", "caregivers"],
       "format": "game",
-      "image": "/assets/img/resources/hold-steady.webp",
+      "image": "/assets/img/resources/hold-steady-community.webp",
       "wideImage": true,
       "cta": "Sign up and play"
     },
@@ -169,6 +169,8 @@
       "status": "live",
       "audience": ["kids", "teens", "caregivers"],
       "format": "game",
+      "image": "/assets/img/resources/build-your-financial-future.webp",
+      "wideImage": true,
       "cta": "Sign up and play"
     },
     {
