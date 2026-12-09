@@ -56,11 +56,31 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .hud button{pointer-events:auto;background:#24305c;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;white-space:nowrap}
 .hud button.wild{border-color:var(--sun);color:var(--sun)}
 .hud button[hidden]{display:none}
-.ov{position:absolute;inset:0;background:rgba(12,18,40,.95);display:none;touch-action:pan-y;-webkit-overflow-scrolling:touch;flex-direction:column;gap:12px;padding:24px 22px;overflow:auto}
+.ov{position:absolute;inset:0;background:radial-gradient(ellipse at 15% 0%,#26355c 0%,transparent 58%),linear-gradient(160deg,#151e38,#0c1227 78%);display:none;touch-action:pan-y;-webkit-overflow-scrolling:touch;flex-direction:column;gap:12px;padding:24px 22px;overflow:auto}
 .ov.show{display:flex}
 .ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
 .ov h2{font-size:clamp(26px,4vw,34px)}
 .ov p{margin:0}
+.ov:not(.qmode)>.go{width:100%;box-shadow:0 4px 0 #a75a24}
+.ov [data-a="say"]{align-self:flex-start;border:1px solid #53638d;border-radius:999px;padding:8px 14px;min-height:44px;text-decoration:none;color:var(--ink)}
+.ov [data-a="say"]:hover{background:#24305c}
+.ov.start-screen{gap:14px;padding:clamp(14px,5vw,24px)}
+.start-intro{display:grid;gap:8px}
+.start-intro h2{font-size:clamp(27px,6vw,36px);line-height:1.05}
+.start-intro p{color:var(--mute)}
+.start-screen .who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.start-screen .who button{border-radius:12px;min-height:48px}
+.start-screen .who button.on{background:#3d302a;color:#ffd099;border-color:var(--sun)}
+.start-screen .row .go{flex:1;box-shadow:0 4px 0 #a75a24}
+.start-options{display:grid;gap:0;border:1px solid #405078;border-radius:14px;background:#101933;overflow:hidden}
+.start-options button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;background:none;border:0;padding:9px 12px;min-height:44px;line-height:1.2}
+.start-options button+button{border-top:1px solid #354365}
+.start-options button:hover,.start-options button:focus-visible{background:#24305c}
+.start-options button:focus-visible{outline-offset:-3px}
+.start-options button[hidden]{display:none}
+.start-options button small{display:block;margin-top:3px;color:var(--mute);font-size:13px}
+.start-options button>span:last-child{color:var(--sun);font-size:20px}
+
 .kick{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;color:var(--sun);font-size:16px}
 .sub{color:var(--mute);font-size:15px}
 .go{background:var(--sun);color:#2a1600;border:0;border-radius:12px;padding:12px 20px;font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:19px;min-height:48px;align-self:flex-start}
@@ -85,6 +105,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .tools button{display:grid;gap:6px;text-align:left;background:#1c2852;border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:48px;font-size:16px}
 .tools button:hover:not(:disabled){border-color:var(--sun)}
 .tools button:disabled{opacity:.45;cursor:not-allowed}
+.ov.challenge-screen>:first-child{margin-top:0}
+.ov.challenge-screen>:last-child{margin-bottom:0}
+.challenge-story{display:grid;gap:6px;padding:14px 14px 15px;border-left:3px solid var(--sun);border-radius:4px 13px 13px 4px;background:#202c50}
+.challenge-story h2{line-height:1.12}
+.challenge-choices button{gap:5px;padding:9px 12px}
+.challenge-choices button>span:first-child{font-size:17px;font-weight:700;line-height:1.2}
+.round-results{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px;color:var(--mute);font-size:14px}
+.round-results .kick{color:inherit;font:inherit;font-weight:700}
+.round-results .stars{font-size:18px}
+.round-results .chip{font-size:13px}
+.round-results .chip svg{width:16px;height:16px}
 .ov.qmode{background:rgba(5,8,22,.97)}
 .qcard{--ok:#2f7a19;--sun:#b45d0c;--hot:#c0392b;background:#fff8ee;color:#1d1a33;border-radius:22px;padding:22px 20px 20px;box-shadow:0 0 0 3px #ffb35c,0 24px 60px rgba(0,0,0,.55);display:grid;gap:12px;position:relative;margin-top:26px;animation:qpop .28s cubic-bezier(.2,1.4,.4,1)}
 @keyframes qpop{from{transform:scale(.88);opacity:0}}
@@ -134,6 +165,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin-top:12px;font-size:15px;color:var(--mute)}
 .meta b{color:var(--ink)}
 .link{background:none;border:0;color:var(--sun);text-decoration:underline;padding:8px 0;min-height:44px;text-align:left}
+#restartGame[hidden],#leaveEndless[hidden],#quizTotal[hidden],.how li[hidden],#openBook[hidden],#chain[hidden]{display:none}
 .how{font-size:15px;color:var(--mute);margin:6px 0 0;padding-left:18px}
 </style>
   <aside class="side">
@@ -141,8 +173,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
     <div class="card">
       <h3>My toolbox</h3>
       <div class="inv" id="inv"></div>
-      <div class="meta"><span>Score <b id="sScore">0</b></span><span>Questions right <b id="sQ">0</b></span><span id="sP"></span><button class="link" id="openBook" type="button">Toolbox pages</button><button class="link" data-a="records" type="button">Records</button><button class="link" data-a="install" type="button" hidden>Install app</button><button class="link" data-a="settings" type="button">Settings</button></div>
-      <ul class="how"><li>Match 3 or more to pop. Knocked-loose orbs count double.</li><li>Spend tools after each round. Each choice gives a bonus.</li><li>Gray worry clouds don't pop. Knock them loose.</li><li>Wrong bonus answers raise Pressure. Right answers clear it.</li></ul>
+      <div class="meta"><span>Score <b id="sScore">0</b></span><span id="quizTotal">Questions right <b id="sQ">0</b></span><span id="sP"></span><button class="link" id="openBook" type="button">Toolbox pages</button><button class="link" data-a="records" type="button">Records</button><button class="link" data-a="install" type="button" hidden>Install app</button><button class="link" data-a="settings" type="button">Settings</button><button class="link" data-a="reset" type="button" id="restartGame" hidden>Start over</button><button class="link" data-a="leaveEndless" id="leaveEndless" type="button" hidden>Main menu</button></div>
+      <ul class="how"><li>Match 3 or more to pop. Knocked-loose orbs count double.</li><li id="storyToolsTip">Spend tools after each round. Each choice gives a bonus.</li><li id="endlessToolsTip" hidden>Buy one boost between boards or save your tools.</li><li>Gray worry clouds don't pop. Knock them loose.</li><li id="quizTip">Wrong bonus answers raise Pressure. Right answers clear it.</li></ul>
     </div>
   </aside>
 </div>
@@ -321,11 +353,12 @@ const QS=[
  {q:'What should you NOT post online during a deployment?',a:'Where your parent is and when they\'re coming home',w:['That you miss them','A picture you drew','That you made the team'],e:'Keeping that private is called OPSEC.'}
 ];
 
-const fresh=ex=>({ex:ex||'Mom',stage:0,inv:[0,0,0,0,0,0],pages:[],score:0,fails:0,qUsed:[],qRight:0,boost:{aim:0,slow:0,wild:0,less:0,gift2:0},purchasedBoost:null,roundBoosts:null,squad:['','',''],custom:[],diff:'normal',read:'short',voice:false,press:0,done:false,t0:Date.now(),r3:[],qs:0,fEver:0});
+const fresh=ex=>({ex:ex||'Mom',stage:0,started:false,inv:[0,0,0,0,0,0],pages:[],score:0,fails:0,qUsed:[],qRight:0,boost:{aim:0,slow:0,wild:0,less:0,gift2:0},purchasedBoost:null,roundBoosts:null,squad:['','',''],custom:[],diff:'normal',read:'short',voice:false,press:0,done:false,t0:Date.now(),r3:[],qs:0,fEver:0});
 let G=fresh();
 try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s)G=Object.assign(fresh(),s)}catch(e){}
 if(G.ex!=='Mom'&&G.ex!=='Dad'){G.ex='Mom';try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}}
-const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}};
+let storyGame=null;
+const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(storyGame||G))}catch(e){}};
 const X=s=>s.replace(/\{X\}/g,esc(G.ex));
 const XN=()=>esc(G.ex);
 
@@ -350,12 +383,17 @@ const ACH=[
 const STATS=[['homes','Homecomings'],['rounds','Rounds cleared'],['stars3','3-star rounds'],['popped','Orbs popped'],['dropped','Orbs knocked loose'],['qRight','Bonus questions right'],['tools','Tools used'],['gifts','Gift orbs caught']];
 const BESTS=[['bestShot','Most orbs in one shot'],['qStreak','Longest bonus streak']];
 const REC=(()=>{const KEY='iowacyp-records-mission-ready';let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
- if(!d||typeof d!=='object')d={};d.stats=d.stats||{};d.best=d.best||{};d.scores=Array.isArray(d.scores)?d.scores:[];d.ach=d.ach||{};
+ if(!d||typeof d!=='object')d={};d.stats=d.stats||{};d.best=d.best||{};d.scores=Array.isArray(d.scores)?d.scores:[];d.endless=Array.isArray(d.endless)?d.endless:[];d.ach=d.ach||{};
  const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};let onEarn=()=>{};
  return{d,on:f=>{onEarn=f},
   add(k,n){if(!n)return;d.stats[k]=(d.stats[k]||0)+n;keep()},
   max(k,v){if(v>(d.best[k]||0)){d.best[k]=v;keep()}},
-  score(e){e.at=Date.now();d.scores.push(e);d.scores.sort((a,b)=>b.s-a.s);d.scores=d.scores.slice(0,5);keep();return d.scores.indexOf(e)},
+  score(e,table='scores'){
+   e.at=Date.now();
+   d[table].push(e);
+   d[table].sort((a,b)=>b.s-a.s||(b.boards||0)-(a.boards||0));
+   d[table]=d[table].slice(0,5);keep();return d[table].indexOf(e);
+  },
   earn(id){if(d.ach[id]||!ACH.some(a=>a[0]===id))return false;d.ach[id]=Date.now();keep();onEarn(id);return true}}})();
 const achQ=[];let achT=0;
 REC.on(id=>{achQ.push(ACH.find(a=>a[0]===id));if(!achT)nextAch()});
@@ -367,7 +405,8 @@ function recordsSheet(){const d=REC.d,dt=t=>new Date(t).toLocaleDateString(undef
  $('sheet').dataset.k='rec';$('modal').setAttribute('aria-label','Records');
  $('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">Records</h3><button class="link" data-a="close">Close</button></div>
  <p class="sub">Saved on this device only.</p>
- <h4 class="rh">High scores</h4>${d.scores.length?`<ol class="hs">${d.scores.map((e,i)=>`<li><span class="r">${i+1}</span><b>${e.s.toLocaleString()}</b><span class="sub">${(DIFF[e.d]||DIFF.normal).n} · ${e.q} right · ${dt(e.at)}</span></li>`).join('')}</ol>`:'<p class="sub">Finish all 9 rounds to post a score.</p>'}
+ <h4 class="rh">Story high scores</h4>${d.scores.length?`<ol class="hs">${d.scores.map((e,i)=>`<li><span class="r">${i+1}</span><b>${e.s.toLocaleString()}</b><span class="sub">${(DIFF[e.d]||DIFF.normal).n} · ${e.q} right · ${dt(e.at)}</span></li>`).join('')}</ol>`:'<p class="sub">Finish all 9 rounds to post a score.</p>'}
+ <h4 class="rh">Endless high scores</h4>${d.endless.length?`<ol class="hs">${d.endless.map((e,i)=>`<li><span class="r">${i+1}</span><b>${e.s.toLocaleString()}</b><span class="sub">${(DIFF[e.d]||DIFF.normal).n} · ${e.boards} cleared · ${dt(e.at)}</span></li>`).join('')}</ol>`:'<p class="sub">Finish an Endless run to post a score.</p>'}
  <h4 class="rh">Stats</h4><div class="st">${STATS.map(([k,l])=>`<div><b>${(d.stats[k]||0).toLocaleString()}</b><span>${l}</span></div>`).join('')}${BESTS.map(([k,l])=>`<div><b>${(d.best[k]||0).toLocaleString()}</b><span>${l}</span></div>`).join('')}</div>
  <h4 class="rh">Achievements · ${achCount()} of ${ACH.length}</h4><div class="ach">${ACH.map(a=>{const on=d.ach[a[0]];return`<div class="${on?'on':''}"><span class="medal" aria-hidden="true">${on?'★':'☆'}</span><span><b>${a[1]}</b><small>${on?'':'Locked. '}${a[2]}</small></span></div>`}).join('')}</div>`;
  $('modal').classList.add('show');$('sheet').scrollTop=0}
@@ -401,13 +440,18 @@ function colorsLeft(){const s=new Set();B.g.forEach(row=>row.forEach(x=>{if(x&&x
 function nextColor(){const l=colorsLeft();return l.length?l[rnd(l.length)]:rnd(B.st.colors)}
 function makeRow(r,n){const row=new Array(COLS).fill(null);for(let c=0;c<maxC(r);c++){let col=rnd(n);const left=row[c-1],up=B.g[r-1]&&B.g[r-1][c];if(Math.random()<.45){if(left&&left.c>=0)col=left.c;else if(up&&up.c>=0)col=up.c}row[c]={c:col}}return row}
 
+function endlessBoard(i){
+ return {rows:Math.min(8,4+i),colors:Math.min(6,3+Math.floor(i/2)),
+  drop:Math.max(6,10-Math.floor(i/2)),rocks:Math.min(7,Math.max(0,i-1))};
+}
+
 function newBoard(i){
  if(!G.roundBoosts){
   G.roundBoosts={...G.boost};
   if(G.purchasedBoost)G.roundBoosts[G.purchasedBoost]=1;
   G.boost={aim:0,slow:0,wild:0,less:0,gift2:0};G.purchasedBoost=null;save();
  }
- const st=STAGES[i],d=D(),bo=G.roundBoosts,pr=G.press;
+ const st=storyGame?endlessBoard(i):STAGES[i],d=D(),bo=G.roundBoosts,pr=G.press;
  const rows=Math.max(3,st.rows+d.rows-(bo.less?1:0)+pr);
  B={st,rows,hidden:!!st.hidden&&d.hidden,drop:Math.max(3,st.drop+d.drop+(bo.slow?4:0)-(G.diff==='hard'?pr*2:0)),pr,longAim:!!bo.aim,wild:bo.wild?2:0,g:[],par:0,top:0,shots:0,danger:0,cur:0,next:0,shot:null,got:[0,0,0,0,0,0],gift:false,
   perks:[bo.slow&&'Deep breath (slower rows)',bo.aim&&'Focus (long aim line)',bo.wild&&'Good day orbs ×2',bo.less&&'Routine (one less row)',bo.gift2&&'Teamwork (extra gift orb)'].filter(Boolean)};
@@ -426,6 +470,11 @@ function snap(x,y){let best=null,bd=1e9;const r0=Math.max(0,Math.round((y-R-B.to
 function addInv(k,v){const b=G.inv[k];G.inv[k]=Math.min(CAP,b+v);if(B)B.got[k]+=G.inv[k]-b}
 function collect(x,m){if(x.c>=0)addInv(x.c,m||1);if(x.gift){B.gift=true;for(let i=0;i<6;i++)addInv(i,3)}}
 
+function finishBoard(callback,delay){
+ const board=B;mode='wait';
+ setTimeout(()=>{if(B===board&&mode==='wait')callback()},delay);
+}
+
 function place(r,c,col){while(B.g.length<=r)B.g.push(new Array(COLS).fill(null));
  if(col===WILD){const cnt={};for(const[a,b]of nbrs(r,c)){const x=cell(a,b);if(x&&x.c>=0)cnt[x.c]=(cnt[x.c]||0)+1}const ks=Object.keys(cnt);col=ks.length?+ks.sort((p,q)=>cnt[q]-cnt[p])[0]:nextColor()}
  B.g[r][c]={c:col};
@@ -441,10 +490,10 @@ function place(r,c,col){while(B.g.length<=r)B.g.push(new Array(COLS).fill(null))
  if(popped){REC.add('popped',popped);REC.add('dropped',dropped);REC.max('bestShot',popped+dropped);if(popped>=7)REC.earn('bigpop');if(dropped>=10)REC.earn('avalanche');if(B.bn>=2)REC.earn('bank');if((REC.d.stats.popped||0)>=1000)REC.earn('orbs')}
  while(B.g.length&&B.g[B.g.length-1].every(x=>!x))B.g.pop();
  const l=colorsLeft();
- if(!l.length){side();mode='wait';setTimeout(cleared,650);return}
+ if(!l.length){side();finishBoard(cleared,650);return}
  if(B.danger>=B.drop)insertRow(l);
  side();
- for(let a=0;a<B.g.length;a++)for(let b=0;b<COLS;b++)if(B.g[a][b]&&xy(a,b)[1]+R>DEAD){mode='wait';setTimeout(failed,350);return}
+ for(let a=0;a<B.g.length;a++)for(let b=0;b<COLS;b++)if(B.g[a][b]&&xy(a,b)[1]+R>DEAD){finishBoard(failed,350);return}
  if(!l.includes(B.next))B.next=nextColor();
  B.cur=B.next;B.next=nextColor();hud()}
 
@@ -515,7 +564,7 @@ function draw(){ctx.clearRect(0,0,W,H);
 function loop(){if(mode==='play'&&B)step();draw();requestAnimationFrame(loop)}
 
 /* ---------- screens ---------- */
-function show(h){const o=$('ov');o.classList.toggle('qmode',mode==='quiz');o.innerHTML=h+'<button type="button" class="link" data-a="say" style="font-size:15px">Read this to me</button>';o.classList.add('show');o.scrollTop=0;const b=o.querySelector('.go:not(:disabled)');if(b)b.focus({preventScroll:true});if(G.voice)sayOv()}
+function show(h){const o=$('ov');o.classList.toggle('qmode',mode==='quiz');o.classList.toggle('start-screen',mode==='title');o.classList.toggle('challenge-screen',mode==='chal');o.innerHTML=h+'<button type="button" class="link" data-a="say" style="font-size:15px">Read this to me</button>';o.classList.add('show');o.scrollTop=0;const b=o.querySelector('.go:not(:disabled)');if(b&&mode!=='title')b.focus({preventScroll:true});if(G.voice)sayOv()}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 function sayOv(){const o=$('ov');speak([...o.querySelectorAll('.kick,h2,p,.msg,.pg,.tools button>span:first-child,.qopt button')].map(e=>e.textContent.trim()).filter(Boolean).join('. '))}
 function hide(){$('ov').classList.remove('show')}
@@ -526,20 +575,46 @@ const costChips=c=>`<span class="chips">${Object.entries(cost(c)).map(([k,v])=>`
 const gotChips=got=>`<div class="chips">${got.map((v,k)=>v?`<span class="chip" title="${TOOL[k]}" aria-label="plus ${v} ${TOOL[k]}">${ICON(k,20)}+${v}</span>`:'').join('')||'<span class="chip">Nothing this time</span>'}</div>`;
 
 function settingsHTML(){const opt=(k,v,l,sm)=>`<button type="button" data-set="${k}:${v}" class="${String(G[k])===String(v)?'on':''}">${l}${sm?` <small style="opacity:.75">${sm}</small>`:''}</button>`;
- return`<div style="display:grid;gap:8px"><span class="sub">Difficulty</span><div class="who">${Object.entries(DIFF).map(([k,d])=>opt('diff',k,d.n,d.age)).join('')}</div>
+ return`<div style="display:grid;gap:8px"><span class="sub">Difficulty</span><div class="who">${storyGame?`<span>${D().n} · Set before starting a run</span>`:Object.entries(DIFF).map(([k,d])=>opt('diff',k,d.n,d.age)).join('')}</div>
  <span class="sub">Reading</span><div class="who">${opt('read','short','Short and simple')}${opt('read','full','Full')}</div>
  <span class="sub">Read everything out loud</span><div class="who">${opt('voice',true,'On')}${opt('voice',false,'Off')}</div></div>`}
-function settingsSheet(){$('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">Settings</h3><button class="link" data-a="close">Close</button></div><p class="sub" style="margin-bottom:10px">Difficulty changes start with the next round.</p>${settingsHTML()}`;$('modal').classList.add('show');$('sheet').dataset.k='set'}
+const hasRun=()=>!G.done&&G.stage<N&&(G.started||G.stage>0||G.score>0||G.fails>0);
+function startNewGame(){
+ G=Object.assign(fresh(G.ex),{pages:G.done?G.pages:[],squad:G.squad,custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});
+ G.started=true;save();brief();
+}
+function settingsSheet(){$('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">Settings</h3><button class="link" data-a="close">Close</button></div><p class="sub" style="margin-bottom:10px">${storyGame?'Difficulty is fixed for this run.':'Difficulty changes start with the next round.'}</p>${settingsHTML()}`;$('modal').classList.add('show');$('sheet').dataset.k='set'}
 function title(){mode='title';B=null;
- show(`<div class="kick">Before we start</div><h2>Who's deploying?</h2><p>${G.read==='short'?'Pop orbs. Use tools. Get them home.':'Your parent is deploying. Collect tools, use them when things get hard, and bring them home one round at a time.'}</p>
- <div class="who">${['Mom','Dad'].map(n=>`<button type="button" data-who="${n}" class="${G.ex===n?'on':''}">${n}</button>`).join('')}</div>
- <div class="row"><button class="go" data-a="start">${G.stage>0&&!G.done?`Continue: round ${G.stage+1}`:'Start'}</button>${G.stage>0?'<button class="ghost" data-a="reset">Start over</button>':''}</div>
- <p class="sub">${D().n} (${D().age}) · ${G.read==='short'?'Short reading':'Full reading'} · Read aloud ${G.voice?'on':'off'} · <button class="link" style="padding:0;min-height:0" data-a="settings">Change</button></p>
- <p class="sub">Deploying soon? <button class="link" style="padding:0;min-height:0" data-a="parent">Write your own messages for your kid</button>${(G.custom||[]).some(x=>x&&x.trim())?' · Messages saved':''}</p>
- <p class="sub"><button class="link" style="padding:0;min-height:0" data-a="records">Records and achievements</button> · ${REC.d.scores.length?`Best score ${REC.d.scores[0].s.toLocaleString()} · `:''}${achCount()} of ${ACH.length} earned</p>
- ${canInstall()?'<p class="sub"><button class="link" style="padding:0;min-height:0" data-a="install">Put Mission READY on your home screen</button></p>':''}`);side()}
+ const option=(action,label,detail='')=>`<button type="button" data-a="${action}"><span>${label}${detail?`<small>${detail}</small>`:''}</span><span aria-hidden="true">›</span></button>`;
+ show(`<div class="start-intro"><h2>Who's deploying?</h2><p>${G.read==='short'?'Pop orbs. Use tools. Get them home.':'Your parent is deploying. Collect tools, use them when things get hard, and bring them home one round at a time.'}</p></div>
+ <div class="who" role="group" aria-label="Who’s deploying?">${['Mom','Dad'].map(n=>`<button type="button" data-who="${n}" class="${G.ex===n?'on':''}" aria-pressed="${G.ex===n}">${n}</button>`).join('')}</div>
+ <div class="row"><button class="go" data-a="start">${G.stage>0&&!G.done?`Continue to round ${G.stage+1}`:G.done?'New game':'Start game'}</button>${hasRun()?'<button class="ghost" data-a="reset">Start over</button>':''}</div>
+ <div class="start-options">
+ ${option('endless','Endless Play','Clear as many boards as you can')}
+ ${option('settings','Game settings',`${D().n} (${D().age}) · ${G.read==='short'?'Short reading':'Full reading'} · Read aloud ${G.voice?'on':'off'}`)}
+ ${option('parent','Write messages for your kid',(G.custom||[]).some(x=>x&&x.trim())?'Messages saved':'For the deploying parent')}
+ ${option('records','Records and achievements',`${REC.d.scores.length?`Best score ${REC.d.scores[0].s.toLocaleString()} · `:''}${achCount()} of ${ACH.length} earned`)}
+ ${canInstall()?option('install','Add to home screen'):''}
+ </div>`);side()}
 
-function brief(){mode='brief';newBoard(G.stage);const st=STAGES[G.stage];
+function startEndless(){
+ storyGame=storyGame||G;
+ const {ex,diff,read,voice}=storyGame;
+ G=Object.assign(fresh(ex),{diff,read,voice,started:true});brief();
+}
+function leaveEndless(){
+ G=storyGame;storyGame=null;title();
+}
+
+function brief(){mode='brief';newBoard(G.stage);
+ if(storyGame){
+  show(`<div class="kick">Endless Play</div><h2>Board ${G.stage+1}</h2>
+  ${G.stage===0?'<p>Clear as many boards as you can. Your run ends when the orbs cross the line.</p>':''}
+  ${B.st.rocks?'<p class="sub">Knock loose the orbs holding up the worry clouds.</p>':''}
+  ${B.perks.length?`<p>Bonus: ${B.perks.join(' · ')}</p>`:''}
+  <button class="go" data-a="play">Play</button>`);side();return;
+ }
+ const st=STAGES[G.stage];
  show(`<div class="kick">Round ${G.stage+1} of ${N} · ${st.cyc}</div><h2>${st.n}</h2>${G.read!=='short'||st.rocks||B.hidden?`<p>${st.tip}</p>`:''}
  <div class="preview"><span>Next: <b style="color:var(--ink)">${X(S(st.ch))}</b></span><span>Collect enough for one:</span>${st.tools.map(t=>`<div>${costChips(t.c)}</div>`).join('')}</div>
  ${G.stage===0?'<p class="sub">Every shot fills the row-drop meter. Matches fill it more slowly.</p>':''}
@@ -548,14 +623,16 @@ function brief(){mode='brief';newBoard(G.stage);const st=STAGES[G.stage];
  <button class="go" data-a="play">Play</button>`);side()}
 
 function cleared(){const back=G.fails>0;G.fails=0;const par=B.rows*B.st.colors,sc=B.shots<=par?3:B.shots<=par*1.6?2:1;G.score+=sc*50;
+ if(storyGame){G.stage++;G.roundBoosts=null;gearUp(`<p>Board ${G.stage} cleared · Score ${G.score.toLocaleString()}</p>`);side();return}
  REC.add('rounds',1);REC.earn('first');if(back)REC.earn('bounce');if(sc===3){REC.add('stars3',1);REC.earn('star3');G.r3=G.r3||[];if(!G.r3.includes(G.stage))G.r3.push(G.stage)}if(B.gift){REC.add('gifts',1);REC.earn('gift')}save();side();
- challenge(`<div class="kick">Round cleared</div><div class="stars" aria-label="${sc} of 3 stars">${'★'.repeat(sc)}${'☆'.repeat(3-sc)}</div>${B.gift?'<p style="color:var(--sun)">You caught the gift orb: +3 of every tool.</p>':''}${gotChips(B.got)}`)}
+ challenge(`<div class="kick">Round cleared <span class="stars" role="img" aria-label="${sc} of 3 stars">${'★'.repeat(sc)}${'☆'.repeat(3-sc)}</span></div>${B.gift?'<p>Gift orb: +3 of every tool.</p>':''}${gotChips(B.got)}`)}
 
 function challenge(head){mode='chal';const st=STAGES[G.stage];const any=st.tools.some(t=>afford(t.c));
- show(`${head||''}<div class="kick" style="margin-top:6px">What happens</div><h2 style="font-size:clamp(22px,3.2vw,28px)">${X(S(st.ch))}</h2>
- <p class="sub">${any?'Pick one:':'Not enough tools yet. Play another round. You keep what you have.'}</p>
- <div class="tools">${st.tools.map((t,i)=>{const pk=PERK[mainOf(t.c)];return`<button type="button" data-tool="${i}" ${afford(t.c)?'':'disabled'}><span>${esc(t.l)}</span>${costChips(t.c)}<span class="sub" style="font-size:14px">Bonus: ${pk[1]} (${pk[2]})</span></button>`}).join('')}</div>
- ${any?'':'<button class="go" data-a="replay">Play another round</button>'}`)}
+ show(`<div class="challenge-story"><div class="kick">What happens</div><h2>${X(S(st.ch))}</h2></div>
+ <p class="sub">${any?'Choose a response.':'Not enough tools yet. Play another round. You keep what you have.'}</p>
+ <div class="tools challenge-choices">${st.tools.map((t,i)=>{const pk=PERK[mainOf(t.c)];return`<button type="button" data-tool="${i}" ${afford(t.c)?'':'disabled'}><span>${esc(t.l)}</span>${costChips(t.c)}<span class="sub" style="font-size:14px">Bonus: ${pk[1]} (${pk[2]})</span></button>`}).join('')}</div>
+ ${any?'':'<button class="go" data-a="replay">Play another round</button>'}
+ ${head?`<div class="round-results">${head}</div>`:''}`)}
 
 function useTool(i){const st=STAGES[G.stage],t=st.tools[i];if(!afford(t.c))return;Object.entries(cost(t.c)).forEach(([k,v])=>G.inv[k]-=v);const nw=unlock(t.p);G.score+=25;REC.add('tools',1);
  const pk=PERK[mainOf(t.c)];if(pk[0]==='fun'){const lo=G.inv.indexOf(Math.min(...G.inv));G.inv[lo]=Math.min(CAP,G.inv[lo]+4)}else G.boost[pk[0]]=1;save();side();mode='used';
@@ -584,7 +661,16 @@ function quiz(){mode='quiz';let pool=QS.map((q,i)=>i).filter(i=>!G.qUsed.include
   const stake=right?'+100 points, +3 Belonging'+(had?' · <b style="color:var(--ok)">Pressure cleared</b>':''):G.press?`<b style="color:var(--hot)">Pressure ${G.press}:</b> ${pressureEffect(G.press)} next round`:'';save();side();
   $('qfb').innerHTML=`<p style="margin:4px 0 10px"><b style="color:${right?'var(--ok)':'var(--sun)'}">${right?'Right!':'Not quite.'}</b>${G.read==='short'?'':' '+esc(q.e)}</p>${stake?`<p style="margin:0 0 10px;font-size:15px">${stake}</p>`:''}<button class="go" data-a="next">Next round →</button>`;$('qfb').querySelector('.go').focus({preventScroll:true});$('qfb').scrollIntoView({block:'nearest'});if(G.voice)speak($('qfb').querySelector('p').textContent)})}
 
-function failed(){mode='fail';G.fails++;G.fEver=1;const r1=unlock('rough');const h=G.fails>=2&&unlock('squad');save();side();
+function failed(){
+ if(storyGame){
+  mode='end';G.done=true;B=null;
+  REC.score({s:G.score,d:G.diff,boards:G.stage},'endless');
+  show(`<div class="kick">Endless Play</div><h2>Run complete</h2><p>Orbs crossed the line.</p>
+  <p><b>${G.score.toLocaleString()}</b> points · ${G.stage} boards cleared</p>
+  <button class="go" data-a="endless">Play Endless again</button>
+  <div class="row"><button class="ghost" data-a="leaveEndless">Main menu</button><button class="ghost" data-a="records">Records</button></div>`);side();return;
+ }
+ mode='fail';G.fails++;G.fEver=1;const r1=unlock('rough');const h=G.fails>=2&&unlock('squad');save();side();
  show(`<div class="kick">Orbs crossed the line</div><h2>Rough round.</h2><p>You keep what you collected.${B.perks.length?' Your boosts carry into a retry.':''}</p>
  ${gotChips(B.got)}
  ${r1?pageHTML('rough',true):''}${h?pageHTML('squad',true):''}
@@ -600,12 +686,18 @@ function ending(nw){mode='end';B=null;const sq=G.squad.filter(Boolean);
  <p>Score <b>${G.score.toLocaleString()}</b>${rank===0&&had?' · <b style="color:var(--sun)">New high score!</b>':rank>0?` · #${rank+1} on this device`:''} · ${G.qRight} questions right · ${G.pages.length} of ${PAGE_ORDER.length} toolbox pages</p>
  ${won.length?`<p class="sub">Achievements this deployment: <b style="color:var(--sun)">${won.map(a=>a[1]).join(', ')}</b></p>`:''}
  <p class="sub">${G.pages.length<PAGE_ORDER.length?'Play again to find the other pages.':'You found every toolbox page.'}</p>
- <div class="row"><button class="go" data-a="again">Play again</button><button class="ghost" data-a="book">Toolbox pages</button><button class="ghost" data-a="records">Records</button></div>`)}
+ <div class="row"><button class="go" data-a="again">New game</button><button class="ghost" data-a="book">Toolbox pages</button><button class="ghost" data-a="records">Records</button></div>`)}
 
-function side(){const s=Math.min(G.stage,N);
- $('stage').innerHTML=s>=N?`Home<small>${XN()} made it. So did you.</small>`:`Round ${s+1}: ${esc(STAGES[s].n)}<small>${esc(STAGES[s].cyc)} · ${N-s} round${N-s>1?'s':''} until homecoming</small>`;
+function side(){
+ $('restartGame').hidden=!!storyGame||!hasRun()||mode==='title';
+ $('leaveEndless').hidden=!storyGame||G.done;
+ $('quizTotal').hidden=$('openBook').hidden=$('chain').hidden=$('storyToolsTip').hidden=$('quizTip').hidden=!!storyGame;
+ $('endlessToolsTip').hidden=!storyGame;
+ const s=Math.min(G.stage,N);
+ $('stage').innerHTML=storyGame?`Endless Play<small>${G.done?`${G.stage} boards cleared`:`Board ${G.stage+1}`}</small>`:s>=N?`Home<small>${XN()} made it. So did you.</small>`:`Round ${s+1}: ${esc(STAGES[s].n)}<small>${esc(STAGES[s].cyc)} · ${N-s} round${N-s>1?'s':''} until homecoming</small>`;
  $('inv').innerHTML=TOOL.map((n,k)=>`<div class="tb${G.inv[k]>=CAP?' full':''}" role="meter" aria-label="${n}" aria-valuemin="0" aria-valuemax="${CAP}" aria-valuenow="${G.inv[k]}">${ICON(k,28)}<div><small>${n}${G.inv[k]>=CAP?' · full':''}</small><div class="trk"><i style="width:${G.inv[k]/CAP*100}%;background:${COL[k]}"></i></div></div><b>${G.inv[k]}</b></div>`).join('');
  $('sScore').textContent=G.score.toLocaleString();$('mini').innerHTML=TOOL.map((n,k)=>`<span class="pl" style="--c:${COL[k]};--p:${G.inv[k]/CAP*100}%" title="${n}: ${G.inv[k]}">${ICON(k,16)}<span>${G.inv[k]}</span></span>`).join('')+(G.press?`<span style="color:var(--hot)">P${G.press}</span>`:'');$('sQ').textContent=G.qRight;$('sP').innerHTML=G.press?`Pressure <b style="color:var(--hot)">${G.press}</b>`:'';
+ if(storyGame){hud();return}
  const X0=14,X1=346,xs=i=>X0+(X1-X0)*i/(N-1),cur=Math.min(s,N-1),done=s>=N;
  let m=`<line x1="${X0}" y1="30" x2="${X1}" y2="30" stroke="#2d3a6a" stroke-width="3" stroke-linecap="round"/>`;
  if(s>0)m+=`<line x1="${X0}" y1="30" x2="${xs(done?N-1:cur)}" y2="30" stroke="#ffb35c" stroke-width="3" stroke-linecap="round"/>`;
@@ -651,16 +743,24 @@ function extrasHTML(){return`<div class="tools">${EXTRAS.map(([k,n,d,c])=>{
  return `<button type="button" data-buy="${k}" ${canBuyBoost(k,c)?'':'disabled'}><span>${n}: <span class="sub">${status}</span></span>${costChips(c)}</button>`;
  }).join('')}</div>`}
 
+function gearUp(summary=''){
+ mode='extras';
+ const next=storyGame?`Up next: board ${G.stage+1}`:`Up next: round ${G.stage+1} · ${esc(STAGES[G.stage].n)}`;
+ show(`<div class="kick">${next}</div><h2>Gear up</h2>${summary}
+ <p>Buy one boost for the next ${storyGame?'board':'round'}, or save your tools.</p>
+ <div id="extras">${extrasHTML()}</div><button class="go" data-a="replay">Let's go</button>`);
+}
+
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='modal')$('modal').classList.remove('show');return}
- if(b.dataset.who){G.ex=b.dataset.who;document.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(b.dataset.who){G.ex=b.dataset.who;document.querySelectorAll('[data-who]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});return}
  if(b.dataset.tool!==undefined)return useTool(+b.dataset.tool);
- if(b.dataset.set){const[k,v]=b.dataset.set.split(':');G[k]=k==='voice'?v==='true':v;if(k==='diff')G.press=Math.min(PMAX(),G.press);save();if(k==='voice'&&!G[k])try{speechSynthesis.cancel()}catch(e){}
+ if(b.dataset.set){const[k,v]=b.dataset.set.split(':');G[k]=k==='voice'?v==='true':v;if(storyGame)storyGame[k]=G[k];if(k==='diff')G.press=Math.min(PMAX(),G.press);save();if(k==='voice'&&!G[k])try{speechSynthesis.cancel()}catch(e){}
   if($('modal').classList.contains('show')&&$('sheet').dataset.k==='set')settingsSheet();else if(mode==='title')title();else if(k==='read'&&$('ov').classList.contains('show')){}side();return}
  if(b.dataset.buy){const it=EXTRAS.find(x=>x[0]===b.dataset.buy);if(!it||!canBuyBoost(it[0],it[3]))return;
   Object.entries(cost(it[3])).forEach(([k,v])=>G.inv[k]-=v);G.purchasedBoost=it[0];save();side();$('extras').innerHTML=extrasHTML();$('ov').querySelector('[data-a="replay"]').focus();return}
  const a=b.dataset.a;if(!a)return;
- if(a==='start'){if(G.done)G=Object.assign(fresh(G.ex),{pages:G.pages,squad:G.squad,custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();brief()}
- if(a==='reset'){G=Object.assign(fresh(G.ex),{custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();title()}
+ if(a==='start'){if(G.done)return startNewGame();G.started=true;save();brief()}
+ if(a==='reset'&&hasRun()&&confirm('Start a new game? This clears your current run, including tools and toolbox pages. Your records, settings, support squad, and parent messages are kept.'))startNewGame();
  if(a==='play'){hide();mode='play';hud();side();if(innerWidth<840)try{document.querySelector('.board').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
  if(a==='replay')brief();
  if(a==='chal')challenge();
@@ -668,8 +768,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  if(a==='saveSquad'){G.squad=[0,1,2].map(i=>($('sq'+i).value||'').trim());if(G.squad.some(Boolean))REC.earn('squad');const nw=G.squad.some(Boolean)&&unlock('squad');save();message();if(nw){const o=$('ov');o.insertAdjacentHTML('afterbegin',pageHTML('squad',true))}}
  if(a==='msg')message();
  if(a==='quiz')quiz();
- if(a==='next'){mode='extras';show(`<div class="kick">Up next: round ${G.stage+1} · ${esc(STAGES[G.stage].n)}</div><h2>Gear up</h2><p>Buy one boost for the next round, or save your tools.</p><div id="extras">${extrasHTML()}</div><button class="go" data-a="replay">Let's go</button>`)}
- if(a==='again'){G=Object.assign(fresh(G.ex),{pages:G.pages,squad:G.squad,custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();brief()}
+ if(a==='next')gearUp();
+ if(a==='again')startNewGame();
+ if(a==='endless')startEndless();
+ if(a==='leaveEndless'&&storyGame&&(G.done||confirm('Return to the main menu and end this Endless run?')))leaveEndless();
  if(a==='book')book();
  if(a==='records')recordsSheet();
  if(a==='install')installSheet();

@@ -1,5 +1,5 @@
 /* Mission READY offline support. Bump VERSION whenever you upload a new game file. */
-const VERSION = 'mission-ready-v4';
+const VERSION = 'mission-ready-v8';
 const START = './';
 const SHELL = ['./manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png',
