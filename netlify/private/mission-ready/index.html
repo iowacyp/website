@@ -294,7 +294,7 @@ const STAGES=[
   tools:[{l:'Make a welcome-home sign',c:{5:6,4:4},p:'fun',r:'Glitter everywhere. Worth it.'},
    {l:'Talk about what might feel different',c:{0:5,2:5},p:'reconnect',r:'Turns out the grown-ups are nervous too.'},
    {l:'Make a countdown chain',c:{3:6,1:4},p:'control',r:'Twenty-one links. One comes off every night.'}]},
- {n:'Together again',cyc:'Reconnecting as a family',rows:8,colors:6,drop:6,rocks:4,tip:'Final round. Bring it home.',
+ {n:'Together again',cyc:'Reconnecting as a family',rows:8,colors:6,drop:6,rocks:4,tip:'Knock loose the orbs holding up the worry clouds.',
   msg:"I'm home. Things may feel different for a while. We'll figure it out together.",mp:'reconnect',pr:'Tell them things may feel different for a while, and you will figure it out together.',
   ch:'{X} is home, but wants to do bedtime the old way.',
   tools:[{l:'Show them your new routines',c:{3:6,4:4},p:'routine',r:'They had no idea pizza night moved.'},
@@ -321,7 +321,7 @@ const QS=[
  {q:'What should you NOT post online during a deployment?',a:'Where your parent is and when they\'re coming home',w:['That you miss them','A picture you drew','That you made the team'],e:'Keeping that private is called OPSEC.'}
 ];
 
-const fresh=ex=>({ex:ex||'Mom',stage:0,inv:[0,0,0,0,0,0],pages:[],score:0,fails:0,qUsed:[],qRight:0,boost:{aim:0,slow:0,wild:0,less:0,gift2:0},squad:['','',''],custom:[],diff:'normal',read:'short',voice:false,press:0,done:false,t0:Date.now(),r3:[],qs:0,fEver:0});
+const fresh=ex=>({ex:ex||'Mom',stage:0,inv:[0,0,0,0,0,0],pages:[],score:0,fails:0,qUsed:[],qRight:0,boost:{aim:0,slow:0,wild:0,less:0,gift2:0},purchasedBoost:null,roundBoosts:null,squad:['','',''],custom:[],diff:'normal',read:'short',voice:false,press:0,done:false,t0:Date.now(),r3:[],qs:0,fEver:0});
 let G=fresh();
 try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s)G=Object.assign(fresh(),s)}catch(e){}
 if(G.ex!=='Mom'&&G.ex!=='Dad'){G.ex='Mom';try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}}
@@ -376,7 +376,9 @@ const D=()=>DIFF[G.diff]||DIFF.normal;
 const first=t=>{const m=String(t).match(/^[\s\S]*?[.!?]["”'’)]?(?=\s|$)/);return m?m[0]:String(t)};
 const S=t=>G.read==='short'?first(t):t;
 const cost=c=>Object.fromEntries(Object.entries(c).map(([k,v])=>[k,Math.max(1,Math.round(v*D().cost))]));
-const PMAX=()=>G.diff==='easy'?2:3;
+const PMAX=()=>G.diff==='easy'?0:G.diff==='hard'?3:1;
+G.press=Math.min(PMAX(),G.press||0);
+const pressureEffect=pr=>`+${pr} row${pr>1?'s':''}${G.diff==='hard'?', faster drops':''}`;
 const ICONP=['<path d="M0 6C-9 0-6-8 0-3C6-8 9 0 0 6Z"/>','<path d="M5.5-3.5A6 6 0 1 0 6 1.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M2-6.5L6-3.5 2.5-0.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>','<circle cy="-4" r="3"/><circle cx="-4.6" cy="3.5" r="3"/><circle cx="4.6" cy="3.5" r="3"/>','<path d="M-5.5 0L-1.5 4.2 5.5-4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>','<path d="M-6.5 0L0-6.5 6.5 0H4.6V6H-4.6V0Z"/>','<path d="M0-7.5L2.1-2.6 7.2-2.3 3.3 1 4.5 6 0 3.3-4.5 6-3.3 1-7.2-2.3-2.1-2.6Z"/>'];
 const ICON=(k,z)=>`<svg width="${z||18}" height="${z||18}" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="10" fill="${COL[k]}"/><g fill="#191431" color="#191431" opacity=".7">${ICONP[k]}</g></svg>`;
 const mainOf=c=>+Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0];
@@ -399,16 +401,23 @@ function colorsLeft(){const s=new Set();B.g.forEach(row=>row.forEach(x=>{if(x&&x
 function nextColor(){const l=colorsLeft();return l.length?l[rnd(l.length)]:rnd(B.st.colors)}
 function makeRow(r,n){const row=new Array(COLS).fill(null);for(let c=0;c<maxC(r);c++){let col=rnd(n);const left=row[c-1],up=B.g[r-1]&&B.g[r-1][c];if(Math.random()<.45){if(left&&left.c>=0)col=left.c;else if(up&&up.c>=0)col=up.c}row[c]={c:col}}return row}
 
-function newBoard(i){const st=STAGES[i],d=D(),bo=G.boost;const pr=G.press||0;const rows=Math.max(3,st.rows+d.rows-(bo.less?1:0)+pr);
- B={st,rows,hidden:!!st.hidden&&d.hidden,drop:Math.max(3,st.drop+d.drop+(bo.slow?4:0)-pr*2),pr,longAim:!!bo.aim,wild:bo.wild?2:0,g:[],par:0,top:0,shots:0,danger:0,cur:0,next:0,shot:null,got:[0,0,0,0,0,0],gift:false,
+function newBoard(i){
+ if(!G.roundBoosts){
+  G.roundBoosts={...G.boost};
+  if(G.purchasedBoost)G.roundBoosts[G.purchasedBoost]=1;
+  G.boost={aim:0,slow:0,wild:0,less:0,gift2:0};G.purchasedBoost=null;save();
+ }
+ const st=STAGES[i],d=D(),bo=G.roundBoosts,pr=G.press;
+ const rows=Math.max(3,st.rows+d.rows-(bo.less?1:0)+pr);
+ B={st,rows,hidden:!!st.hidden&&d.hidden,drop:Math.max(3,st.drop+d.drop+(bo.slow?4:0)-(G.diff==='hard'?pr*2:0)),pr,longAim:!!bo.aim,wild:bo.wild?2:0,g:[],par:0,top:0,shots:0,danger:0,cur:0,next:0,shot:null,got:[0,0,0,0,0,0],gift:false,
   perks:[bo.slow&&'Deep breath (slower rows)',bo.aim&&'Focus (long aim line)',bo.wild&&'Good day orbs ×2',bo.less&&'Routine (one less row)',bo.gift2&&'Teamwork (extra gift orb)'].filter(Boolean)};
- G.boost={aim:0,slow:0,wild:0,less:0,gift2:0};
  for(let r=0;r<rows;r++)B.g.push(makeRow(r,st.colors));
  for(let k=0;k<Math.round((st.rocks||0)*d.rocks);k++){const r=rnd(rows),c=rnd(maxC(r));B.g[r][c]={c:-1}}
  const cand=shuffle(B.g.flatMap((row,r)=>r>=1?row.filter(x=>x&&x.c>=0):[]));cand.slice(0,bo.gift2?2:1).forEach(x=>x.gift=true);
  B.cur=nextColor();B.next=nextColor();hud()}
 
-function insertRow(){B.par^=1;B.g.unshift(null);B.g[0]=makeRow(0,B.st.colors);const l=colorsLeft();B.g[0].forEach(x=>{if(x&&x.c>=0&&!l.includes(x.c)&&l.length)x.c=l[rnd(l.length)]});B.danger=0}
+function insertRow(colors){B.par^=1;B.g.unshift(makeRow(0,colors.length));
+ B.g[0].forEach(x=>{if(x)x.c=colors[x.c]});B.danger=0}
 
 function snap(x,y){let best=null,bd=1e9;const r0=Math.max(0,Math.round((y-R-B.top)/RH));
  for(let r=Math.max(0,r0-1);r<=r0+1;r++){const o=((r+B.par)&1)===1;for(let c=0;c<(o?COLS-1:COLS);c++){if(B.g[r]&&B.g[r][c])continue;const cx=R+c*2*R+(o?R:0),cy=R+r*RH+B.top;const d=(cx-x)**2+(cy-y)**2;if(d<bd){bd=d;best=[r,c]}}}
@@ -426,17 +435,17 @@ function place(r,c,col){while(B.g.length<=r)B.g.push(new Array(COLS).fill(null))
  if(grp.length>=3){grp.forEach(([a,b])=>{const[px,py]=xy(a,b);const x=B.g[a][b];collect(x,1);anims.push({t:'pop',x:px,y:py,c:x.c,gift:x.gift,k:0});B.g[a][b]=null});popped=grp.length;if(popped>=5&&col>=0)addInv(col,2);
   const hold=new Set(),q=[];(B.g[0]||[]).forEach((x,cc)=>{if(x){hold.add(cc);q.push([0,cc])}});
   for(let i=0;i<q.length;i++)for(const[a,b]of nbrs(...q[i])){const k=a*16+b;if(!hold.has(k)&&cell(a,b)){hold.add(k);q.push([a,b])}}
-  B.g.forEach((row,a)=>row.forEach((x,b)=>{if(x&&!hold.has(a*16+b)){const[px,py]=xy(a,b);collect(x,2);anims.push({t:'fall',x:px,y:py,c:x.c,gift:x.gift,vx:(Math.random()-.5)*3,vy:-2-Math.random()*2});B.g[a][b]=null;dropped++}}));
-  B.danger=Math.max(0,B.danger-1)}
- else B.danger++;
+  B.g.forEach((row,a)=>row.forEach((x,b)=>{if(x&&!hold.has(a*16+b)){const[px,py]=xy(a,b);collect(x,2);anims.push({t:'fall',x:px,y:py,c:x.c,gift:x.gift,vx:(Math.random()-.5)*3,vy:-2-Math.random()*2});B.g[a][b]=null;dropped++}}));}
+ B.danger+=popped ? 0.5 : 1;
  G.score+=popped*10+dropped*20;
  if(popped){REC.add('popped',popped);REC.add('dropped',dropped);REC.max('bestShot',popped+dropped);if(popped>=7)REC.earn('bigpop');if(dropped>=10)REC.earn('avalanche');if(B.bn>=2)REC.earn('bank');if((REC.d.stats.popped||0)>=1000)REC.earn('orbs')}
  while(B.g.length&&B.g[B.g.length-1].every(x=>!x))B.g.pop();
- if(B.danger>=B.drop)insertRow();
+ const l=colorsLeft();
+ if(!l.length){side();mode='wait';setTimeout(cleared,650);return}
+ if(B.danger>=B.drop)insertRow(l);
  side();
- if(!colorsLeft().length){mode='wait';setTimeout(cleared,650);return}
  for(let a=0;a<B.g.length;a++)for(let b=0;b<COLS;b++)if(B.g[a][b]&&xy(a,b)[1]+R>DEAD){mode='wait';setTimeout(failed,350);return}
- const l=colorsLeft();if(!l.includes(B.next))B.next=nextColor();
+ if(!l.includes(B.next))B.next=nextColor();
  B.cur=B.next;B.next=nextColor();hud()}
 
 function fire(){if(mode!=='play'||B.shot)return;if(B.cur===WILD)REC.earn('rainbow');B.shot={x:LX,y:LY,vx:Math.cos(aim)*SPD,vy:-Math.sin(aim)*SPD,c:B.cur};B.shots++}
@@ -531,10 +540,11 @@ function title(){mode='title';B=null;
  ${canInstall()?'<p class="sub"><button class="link" style="padding:0;min-height:0" data-a="install">Put Mission READY on your home screen</button></p>':''}`);side()}
 
 function brief(){mode='brief';newBoard(G.stage);const st=STAGES[G.stage];
- show(`<div class="kick">Round ${G.stage+1} of ${N} · ${st.cyc}</div><h2>${st.n}</h2>${G.read==='short'?'':`<p>${st.tip}</p>`}
+ show(`<div class="kick">Round ${G.stage+1} of ${N} · ${st.cyc}</div><h2>${st.n}</h2>${G.read!=='short'||st.rocks||B.hidden?`<p>${st.tip}</p>`:''}
  <div class="preview"><span>Next: <b style="color:var(--ink)">${X(S(st.ch))}</b></span><span>Collect enough for one:</span>${st.tools.map(t=>`<div>${costChips(t.c)}</div>`).join('')}</div>
+ ${G.stage===0?'<p class="sub">Every shot fills the row-drop meter. Matches fill it more slowly.</p>':''}
  ${B.perks.length?`<p style="color:var(--sun);font-size:15px">Bonus: ${B.perks.join(' · ')}</p>`:''}
- ${B.pr?`<p style="color:var(--hot);font-size:15px"><b>Pressure ${B.pr}:</b> +${B.pr} row${B.pr>1?'s':''}, faster drops.</p>`:''}
+ ${B.pr?`<p style="color:var(--hot);font-size:15px"><b>Pressure ${B.pr}:</b> ${pressureEffect(B.pr)}.</p>`:''}
  <button class="go" data-a="play">Play</button>`);side()}
 
 function cleared(){const back=G.fails>0;G.fails=0;const par=B.rows*B.st.colors,sc=B.shots<=par?3:B.shots<=par*1.6?2:1;G.score+=sc*50;
@@ -557,7 +567,7 @@ function squad(){mode='squad';
  ${[0,1,2].map(i=>`<input class="txt" style="width:100%;border-radius:12px" id="sq${i}" maxlength="30" placeholder="Person ${i+1}" value="${esc(G.squad[i]||'')}" aria-label="Support squad person ${i+1}">`).join('')}
  <div class="row"><button class="go" data-a="saveSquad">Save my squad</button><button class="ghost" data-a="msg">Skip for now</button></div>`)}
 
-function message(){const done=G.stage,st=STAGES[done];const nw=unlock(st.mp);const mine=!!((G.custom||[])[done]||'').trim();G.stage++;save();side();
+function message(){const done=G.stage,st=STAGES[done];const nw=unlock(st.mp);const mine=!!((G.custom||[])[done]||'').trim();G.stage++;G.roundBoosts=null;save();side();
  if(G.stage>=N){G.done=true;save();return ending(nw)}
  mode='msg';
  show(`<div class="kick">Round ${done+1} of ${N} complete</div>
@@ -571,11 +581,11 @@ function quiz(){mode='quiz';let pool=QS.map((q,i)=>i).filter(i=>!G.qUsed.include
  $('ov').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const right=opts[+b.dataset.o]===q.a;
   $('ov').querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(opts[+x.dataset.o]===q.a)x.classList.add('right')});if(!right)b.classList.add('wrong');
   const had=G.press||0;if(right){G.score+=100;G.inv[4]=Math.min(CAP,G.inv[4]+3);G.qRight++;G.press=0;G.qs=(G.qs||0)+1;REC.add('qRight',1);REC.max('qStreak',G.qs);if(G.qs>=5)REC.earn('quiz5')}else{G.press=Math.min(PMAX(),had+1);G.qs=0}
-  const stake=right?'+100 points, +3 Belonging'+(had?' · <b style="color:var(--ok)">Pressure cleared</b>':''):`<b style="color:var(--hot)">Pressure ${G.press}:</b> +${G.press} row${G.press>1?'s':''} next round`;save();side();
-  $('qfb').innerHTML=`<p style="margin:4px 0 10px"><b style="color:${right?'var(--ok)':'var(--sun)'}">${right?'Right!':'Not quite.'}</b>${G.read==='short'?'':' '+esc(q.e)}</p><p style="margin:0 0 10px;font-size:15px">${stake}</p><button class="go" data-a="next">Next round →</button>`;$('qfb').querySelector('.go').focus({preventScroll:true});$('qfb').scrollIntoView({block:'nearest'});if(G.voice)speak($('qfb').querySelector('p').textContent)})}
+  const stake=right?'+100 points, +3 Belonging'+(had?' · <b style="color:var(--ok)">Pressure cleared</b>':''):G.press?`<b style="color:var(--hot)">Pressure ${G.press}:</b> ${pressureEffect(G.press)} next round`:'';save();side();
+  $('qfb').innerHTML=`<p style="margin:4px 0 10px"><b style="color:${right?'var(--ok)':'var(--sun)'}">${right?'Right!':'Not quite.'}</b>${G.read==='short'?'':' '+esc(q.e)}</p>${stake?`<p style="margin:0 0 10px;font-size:15px">${stake}</p>`:''}<button class="go" data-a="next">Next round →</button>`;$('qfb').querySelector('.go').focus({preventScroll:true});$('qfb').scrollIntoView({block:'nearest'});if(G.voice)speak($('qfb').querySelector('p').textContent)})}
 
 function failed(){mode='fail';G.fails++;G.fEver=1;const r1=unlock('rough');const h=G.fails>=2&&unlock('squad');save();side();
- show(`<div class="kick">Orbs crossed the line</div><h2>Rough round.</h2><p>You keep what you collected.</p>
+ show(`<div class="kick">Orbs crossed the line</div><h2>Rough round.</h2><p>You keep what you collected.${B.perks.length?' Your boosts carry into a retry.':''}</p>
  ${gotChips(B.got)}
  ${r1?pageHTML('rough',true):''}${h?pageHTML('squad',true):''}
  <div class="row"><button class="go" data-a="replay">Try again</button><button class="ghost" data-a="chal">Use my tools</button></div>`)}
@@ -634,15 +644,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList
  if(e.key==='x')doSwap();if(e.key==='w')doWild()});
 $('openBook').addEventListener('click',book);
 
-const EXTRAS=[['slow','Deep breath','Rows drop slower next round',{0:5,3:4}],['aim','Focus','Long aim line next round',{1:7}],['wild','Good day','2 rainbow orbs that match anything',{2:5,3:4}]];
-function extrasHTML(){return`<div class="tools">${EXTRAS.map(([k,n,d,c])=>`<button type="button" data-buy="${k}" ${G.boost[k]||!afford(c)?'disabled':''}><span>${n}: <span class="sub">${G.boost[k]?'ready for next round':d}</span></span>${costChips(c)}</button>`).join('')}</div>`}
+const EXTRAS=[['slow','Deep breath','Rows drop slower next round',{0:7,3:5}],['aim','Focus','Long aim line next round',{1:10}],['wild','Good day','2 rainbow orbs that match anything',{2:7,3:5}]];
+const canBuyBoost=(k,c)=>mode==='extras'&&!G.purchasedBoost&&!G.boost[k]&&afford(c);
+function extrasHTML(){return`<div class="tools">${EXTRAS.map(([k,n,d,c])=>{
+ const status=G.purchasedBoost===k?'Purchased for next round':G.boost[k]?'Earned for next round':d;
+ return `<button type="button" data-buy="${k}" ${canBuyBoost(k,c)?'':'disabled'}><span>${n}: <span class="sub">${status}</span></span>${costChips(c)}</button>`;
+ }).join('')}</div>`}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='modal')$('modal').classList.remove('show');return}
  if(b.dataset.who){G.ex=b.dataset.who;document.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));return}
  if(b.dataset.tool!==undefined)return useTool(+b.dataset.tool);
- if(b.dataset.set){const[k,v]=b.dataset.set.split(':');G[k]=k==='voice'?v==='true':v;save();if(k==='voice'&&!G[k])try{speechSynthesis.cancel()}catch(e){}
+ if(b.dataset.set){const[k,v]=b.dataset.set.split(':');G[k]=k==='voice'?v==='true':v;if(k==='diff')G.press=Math.min(PMAX(),G.press);save();if(k==='voice'&&!G[k])try{speechSynthesis.cancel()}catch(e){}
   if($('modal').classList.contains('show')&&$('sheet').dataset.k==='set')settingsSheet();else if(mode==='title')title();else if(k==='read'&&$('ov').classList.contains('show')){}side();return}
- if(b.dataset.buy){const it=EXTRAS.find(x=>x[0]===b.dataset.buy);if(!afford(it[3]))return;Object.entries(cost(it[3])).forEach(([k,v])=>G.inv[k]-=v);G.boost[it[0]]=1;save();side();const f=$('extras');if(f)f.innerHTML=extrasHTML();return}
+ if(b.dataset.buy){const it=EXTRAS.find(x=>x[0]===b.dataset.buy);if(!it||!canBuyBoost(it[0],it[3]))return;
+  Object.entries(cost(it[3])).forEach(([k,v])=>G.inv[k]-=v);G.purchasedBoost=it[0];save();side();$('extras').innerHTML=extrasHTML();$('ov').querySelector('[data-a="replay"]').focus();return}
  const a=b.dataset.a;if(!a)return;
  if(a==='start'){if(G.done)G=Object.assign(fresh(G.ex),{pages:G.pages,squad:G.squad,custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();brief()}
  if(a==='reset'){G=Object.assign(fresh(G.ex),{custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();title()}
@@ -653,7 +668,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  if(a==='saveSquad'){G.squad=[0,1,2].map(i=>($('sq'+i).value||'').trim());if(G.squad.some(Boolean))REC.earn('squad');const nw=G.squad.some(Boolean)&&unlock('squad');save();message();if(nw){const o=$('ov');o.insertAdjacentHTML('afterbegin',pageHTML('squad',true))}}
  if(a==='msg')message();
  if(a==='quiz')quiz();
- if(a==='next'){mode='extras';show(`<div class="kick">Up next: round ${G.stage+1} · ${esc(STAGES[G.stage].n)}</div><h2>Gear up</h2><p>Optional: spend leftovers on a boost.</p><div id="extras">${extrasHTML()}</div><button class="go" data-a="replay">Let's go</button>`)}
+ if(a==='next'){mode='extras';show(`<div class="kick">Up next: round ${G.stage+1} · ${esc(STAGES[G.stage].n)}</div><h2>Gear up</h2><p>Buy one boost for the next round, or save your tools.</p><div id="extras">${extrasHTML()}</div><button class="go" data-a="replay">Let's go</button>`)}
  if(a==='again'){G=Object.assign(fresh(G.ex),{pages:G.pages,squad:G.squad,custom:G.custom,diff:G.diff,read:G.read,voice:G.voice});save();brief()}
  if(a==='book')book();
  if(a==='records')recordsSheet();
@@ -671,10 +686,15 @@ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platfo
 const canSW='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost');
 const canInstall=()=>!isStandalone()&&(!!deferredInstall||canSW||isIOS());
 function syncInstall(){document.querySelectorAll('[data-a="install"]').forEach(b=>b.hidden=!canInstall())}
+// Let the home-screen button open the native prompt on a user click.
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;syncInstall()});
 addEventListener('appinstalled',()=>{deferredInstall=null;syncInstall()});
 async function installSheet(){
- if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;syncInstall();return}
+ if(deferredInstall){
+  const installEvent=deferredInstall;
+  deferredInstall=null;syncInstall();
+  try{await installEvent.prompt();return}catch(e){}
+ }
  $('sheet').dataset.k='inst';$('modal').setAttribute('aria-label','Install Mission READY');
  $('sheet').innerHTML=`<div class="hd"><h3 style="font-size:24px">Put Mission READY on your home screen</h3><button class="link" data-a="close">Close</button></div>
  <p>It gets its own icon, opens full screen, and keeps working without Wi‑Fi.</p>
