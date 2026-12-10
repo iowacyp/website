@@ -19,6 +19,10 @@ npx serve dist     # optional static preview after build
 - Tailwind source: `src/assets/css/tailwind.css`. PostCSS compiles to `dist/assets/css/site.css`.
 - JavaScript: `src/assets/js/main.js` handles the mobile nav focus trap, reduced-motion guard for the hero video, event rendering, and footer year.
 
+## Program reporting
+
+- [Virtual game program reporting](docs/game-program-reporting.md) lists proposed program hours for manager sign-off for Mission READY, Hold Steady, and Build Your Future.
+
 ## Assets
 - Hero video files go in `src/assets/video/hero.mp4` and `src/assets/video/hero.webm`.
 - The hero/poster image lives at `src/assets/img/hero/poster.jpg`. Update this if you change video footage.
