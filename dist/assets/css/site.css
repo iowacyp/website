@@ -1751,10 +1751,6 @@ video {
   --tw-gradient-to: rgb(2 6 23 / 0)  var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), rgb(2 6 23 / 0.45) var(--tw-gradient-via-position), var(--tw-gradient-to);
 }
-.via-slate-950\/85 {
-  --tw-gradient-to: rgb(2 6 23 / 0)  var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), rgb(2 6 23 / 0.85) var(--tw-gradient-via-position), var(--tw-gradient-to);
-}
 .via-slate-950\/90 {
   --tw-gradient-to: rgb(2 6 23 / 0)  var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), rgb(2 6 23 / 0.9) var(--tw-gradient-via-position), var(--tw-gradient-to);
@@ -1764,9 +1760,6 @@ video {
 }
 .to-slate-950\/5 {
   --tw-gradient-to: rgb(2 6 23 / 0.05) var(--tw-gradient-to-position);
-}
-.to-slate-950\/55 {
-  --tw-gradient-to: rgb(2 6 23 / 0.55) var(--tw-gradient-to-position);
 }
 .to-slate-950\/60 {
   --tw-gradient-to: rgb(2 6 23 / 0.6) var(--tw-gradient-to-position);
@@ -4935,6 +4928,11 @@ footer a:hover {
   padding-top: 0.5rem;
 }
 
+.product-page :is(.program-card, .download-card, .guide-card, .resource-directory-card, .resource-finder,.quote-card) {
+  border-radius: 22px;
+  border-color: var(--gf-rule);
+}
+
 .quote-card blockquote {
   font-size: 1.125rem;
   line-height: 1.75rem;
@@ -5524,7 +5522,8 @@ footer a:hover {
   color: var(--gf-ink);
 }
 
-.games-feature :is(h2, h3) {
+.games-feature :is(h1, h2, h3),
+.product-page :is(h1, h2, h3, h4) {
   font-family: var(--gf-serif);
   font-weight: 500;
   letter-spacing: -0.015em;
@@ -5537,7 +5536,8 @@ footer a:hover {
   animation-fill-mode: both;
 }
 
-.games-feature__kicker {
+.games-feature__kicker,
+.product-page .games-feature__kicker {
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
@@ -5748,6 +5748,114 @@ footer a:hover {
 @media (max-width: 860px) {
   .games-feature__chip { font-size: 0.85rem; padding: 10px 13px; max-width: 190px; }
   .games-feature__chip--b { right: 0; }
+}
+
+/* ── Product look for whole pages (main.product-page) ──
+   Pages that opt in get the same serif headings, roomy section intros,
+   soft-blue bands, and rounded cards as the homepage games feature. */
+.product-page {
+  --gf-ink: #221e18;
+  --gf-muted: #5f5a52;
+  --gf-rule: rgb(34 30 24 / 0.12);
+  --gf-ease: cubic-bezier(.2, .7, .1, 1);
+  --gf-serif: "Literata", Georgia, "Times New Roman", serif;
+}
+
+.product-page :is(h1, h2, h3, h4) {
+  color: var(--gf-ink);
+}
+
+.product-title {
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  line-height: 1.08;
+}
+
+.product-intro {
+  max-width: 42rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  line-height: 1.625;
+  color: var(--gf-muted);
+}
+
+.product-band {
+  background-color: #e8edf1;
+}
+
+.product-page :is(.program-card, .download-card, .guide-card, .resource-directory-card, .resource-finder, .content-card) {
+  border-radius: 22px;
+  border-color: var(--gf-rule);
+}
+
+.product-page :is(.program-card, .download-card) {
+  transition: transform .5s var(--gf-ease), box-shadow .5s var(--gf-ease);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product-page :is(.program-card, .download-card):hover {
+    transform: translateY(-6px);
+    box-shadow: 0 26px 50px -26px rgb(34 30 24 / 0.45);
+  }
+}
+
+.product-page .resource-group__title {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+/* Crisis line, set for a light background. */
+.product-crisis {
+  display: flex;
+  max-width: 36rem;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-radius: 1rem;
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(254 202 202 / var(--tw-border-opacity, 1));
+  background-color: rgb(255 255 255 / 0.8);
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  line-height: 1.625;
+  color: var(--gf-ink);
+}
+
+.product-crisis svg {
+  margin-top: 0.125rem;
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
+}
+
+.product-crisis a {
+  border-radius: 0.25rem;
+  font-weight: 700;
+  --tw-text-opacity: 1;
+  color: rgb(153 27 27 / var(--tw-text-opacity, 1));
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.product-crisis a:hover {
+  --tw-text-opacity: 1;
+  color: rgb(69 10 10 / var(--tw-text-opacity, 1));
+}
+
+.product-crisis a:focus-visible {
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: 2px;
+  outline-color: #991b1b;
+}
+
+.product-crisis a[href^="#"] {
+  margin-left: 0.25rem;
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .placeholder\:text-slate-400::-moz-placeholder {

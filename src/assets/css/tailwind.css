@@ -1267,7 +1267,8 @@ footer a {
   color: var(--gf-ink);
 }
 
-.games-feature :is(h2, h3) {
+.games-feature :is(h1, h2, h3),
+.product-page :is(h1, h2, h3, h4) {
   font-family: var(--gf-serif);
   font-weight: 500;
   letter-spacing: -0.015em;
@@ -1280,7 +1281,8 @@ footer a {
   animation-fill-mode: both;
 }
 
-.games-feature__kicker {
+.games-feature__kicker,
+.product-page .games-feature__kicker {
   @apply inline-flex items-center gap-2.5 text-sm font-bold uppercase tracking-[0.16em] text-primary;
 }
 
@@ -1428,4 +1430,72 @@ footer a {
 @media (max-width: 860px) {
   .games-feature__chip { font-size: 0.85rem; padding: 10px 13px; max-width: 190px; }
   .games-feature__chip--b { right: 0; }
+}
+
+/* ── Product look for whole pages (main.product-page) ──
+   Pages that opt in get the same serif headings, roomy section intros,
+   soft-blue bands, and rounded cards as the homepage games feature. */
+.product-page {
+  --gf-ink: #221e18;
+  --gf-muted: #5f5a52;
+  --gf-rule: rgb(34 30 24 / 0.12);
+  --gf-ease: cubic-bezier(.2, .7, .1, 1);
+  --gf-serif: "Literata", Georgia, "Times New Roman", serif;
+}
+
+.product-page :is(h1, h2, h3, h4) {
+  color: var(--gf-ink);
+}
+
+.product-title {
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  line-height: 1.08;
+}
+
+.product-intro {
+  @apply max-w-2xl text-lg leading-relaxed;
+  color: var(--gf-muted);
+}
+
+.product-band {
+  background-color: #e8edf1;
+}
+
+.product-page :is(.program-card, .download-card, .guide-card, .resource-directory-card, .resource-finder, .content-card) {
+  border-radius: 22px;
+  border-color: var(--gf-rule);
+}
+
+.product-page :is(.program-card, .download-card) {
+  transition: transform .5s var(--gf-ease), box-shadow .5s var(--gf-ease);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product-page :is(.program-card, .download-card):hover {
+    transform: translateY(-6px);
+    box-shadow: 0 26px 50px -26px rgb(34 30 24 / 0.45);
+  }
+}
+
+.product-page .resource-group__title {
+  @apply text-xl;
+}
+
+/* Crisis line, set for a light background. */
+.product-crisis {
+  @apply flex max-w-xl items-start gap-3 rounded-2xl border border-red-200 bg-white/80 px-4 py-3 text-sm leading-relaxed;
+  color: var(--gf-ink);
+}
+
+.product-crisis svg {
+  @apply mt-0.5 text-red-700;
+}
+
+.product-crisis a {
+  @apply rounded font-bold text-red-800 underline decoration-2 underline-offset-4;
+  @apply hover:text-red-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-800;
+}
+
+.product-crisis a[href^="#"] {
+  @apply ml-1 inline-block whitespace-nowrap;
 }
