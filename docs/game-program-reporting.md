@@ -1,13 +1,13 @@
-# Proposed program hours for virtual games
+# Approved reporting for virtual games
 
-Program managers, please review the three games using the private leadership review links and approve or revise these proposed program hours for end-of-month reporting.
+At the end of each month, report **1 hour of virtual programming for each game with at least one youth signup that month**. A game counts for the same 1 hour whether 1 or 100 kids sign up. A game with no signups that month contributes 0 hours.
 
-| Game | Proposed program hours per completed playthrough |
+| Game | Hours when the game has signups that month |
 | --- | ---: |
-| Mission READY | 0.25 hours (15 minutes) |
-| Hold Steady | 0.25 hours (15 minutes) |
-| Build Your Future | 0.25 hours (15 minutes) |
+| Mission READY | 1 |
+| Hold Steady | 1 |
+| Build Your Future | 1 |
 
-These are conservative planning estimates for gameplay. Family handouts and discussion are outside the estimate.
+If all three games have signups in the same month, report **3 hours total**.
 
-**Sign-off:** Reply with your approval or the revised hours for each game.
+The signup form asks how many kids will use the app. Record that number as expected youth participation for the game. The CYP Admin end-of-month report and workbook calculate hours from the game signup records for the selected Iowa calendar month. The report uses the latest signup per family and game for expected youth participation and shows when a signup is missing a child count.

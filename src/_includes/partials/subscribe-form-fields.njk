@@ -28,7 +28,12 @@
     <input id="{{ prefix }}email" name="email" type="email" required autocomplete="email" class="w-full rounded-2xl border border-slate-300 px-4 py-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30">
   </div>
 
-  {% if showVirtualContentOption %}
+  {% if gameName %}
+  <div class="space-y-2">
+    <label class="block text-sm font-semibold text-slate-800" for="{{ prefix }}num_participants">How many kids will use this app?</label>
+    <input id="{{ prefix }}num_participants" name="num_participants" type="number" min="1" max="25" step="1" required class="w-full rounded-2xl border border-slate-300 px-4 py-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30">
+  </div>
+  {% elif showVirtualContentOption %}
   <div class="space-y-2">
     <label class="inline-flex items-start gap-3 text-sm text-slate-700">
       <input type="checkbox" name="virtual_content" class="mt-1 h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/50" data-virtual-content-toggle{% if virtualContentChecked %} checked{% endif %}>

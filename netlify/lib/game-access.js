@@ -1,7 +1,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { handler: subscribe } = require('../functions/subscribe-proxy');
+const { handleGameSignup } = require('../functions/subscribe-proxy');
 const leadershipReview = require('./leadership-review.json');
 
 // Families who sign up once should not be asked again for a year.
@@ -77,11 +77,12 @@ function createGameAccess(slug, pages) {
 
       const body = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : event.body;
       const form = new URLSearchParams(body);
-      const response = await subscribe({
+      const response = await handleGameSignup({
         ...event,
         isBase64Encoded: false,
         body: JSON.stringify({
           email: form.get('email'),
+          num_participants: form.get('num_participants'),
           affiliation: form.get('affiliation'),
           service_area: form.get('service_area'),
           consent: form.get('consent'),

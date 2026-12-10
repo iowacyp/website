@@ -21,7 +21,7 @@ npx serve dist     # optional static preview after build
 
 ## Program reporting
 
-- [Virtual game program reporting](docs/game-program-reporting.md) lists proposed program hours for manager sign-off for Mission READY, Hold Steady, and Build Your Future.
+- [Virtual game program reporting](docs/game-program-reporting.md) describes the approved monthly reporting rule for Mission READY, Hold Steady, and Build Your Future.
 
 ## Assets
 - Hero video files go in `src/assets/video/hero.mp4` and `src/assets/video/hero.webm`.
