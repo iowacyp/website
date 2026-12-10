@@ -236,6 +236,9 @@ mainClass: product-page
                   <p class="text-xs text-slate-600">For: {% for a in program.audience %}{{ audienceLabels[a] or a }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
                 {% endif %}
                 <a class="btn mt-auto w-full sm:w-fit text-center" href="{{ program.url }}"{% if program.format == 'game' %} data-game-link="{{ program.id }}" data-game-path="{{ program.url }}game/" data-game-name="{{ program.label }}"{% endif %}>{{ onlineCtaLabels[program.id] or program.cta }}</a>
+                {% if program.format == 'game' %}
+                  <a class="text-link self-start text-sm" href="/assets/files/{{ program.id }}-family-handout.pdf" aria-label="Download the {{ program.label }} family handout (PDF)">Download family handout (PDF)</a>
+                {% endif %}
               </div>
             </article>
           {% endif %}
