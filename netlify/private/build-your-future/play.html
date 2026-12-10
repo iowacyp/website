@@ -142,6 +142,17 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .opt b{display:block;font-weight:800}
 .opt small{color:var(--mute);font-size:14px}
 .result{background:#13261d;border:1px solid #2c6b4a;border-radius:12px;padding:12px 14px;margin:0}
+.work-round{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:10px;padding:10px 14px;background:#2d3a54;border:1px solid #415173;text-align:left}
+.work-round small{color:var(--mute)}
+.dlg.packing{color:var(--ink);margin:auto;width:min(420px,calc(100% - 32px))}
+.packing:not([open]){display:none}
+.packing::backdrop{background:rgba(6,9,14,.88)}
+.packing .kick{color:var(--grow)}
+.pack-box{text-align:center;background:var(--panel2);border:2px dashed #64748b;border-radius:14px;padding:12px;margin:12px 0}
+.pack-box span,.pack-items span{font-size:32px}
+.pack-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pack-items button{background:#2d3a54;border:1px solid #415173;padding:6px;min-height:52px}
+.pack-feedback{min-height:1.5em;margin:8px 0 0}
 .time{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px}
 .acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
 .act2{text-align:left;padding:10px 12px;background:#2d3a54;border:1px solid #415173}
@@ -348,6 +359,17 @@ th{color:var(--mute);font-weight:600}
 <div id="toast" role="status"></div>
 <div id="yearfx" aria-hidden="true"></div>
 <div id="over" class="over" hidden></div>
+<dialog id="packing" class="dlg packing" aria-labelledby="packing-title">
+  <p class="kick" id="pack-progress"></p>
+  <h2 id="packing-title">Pack the orders</h2>
+  <div id="pack-task">
+    <p>Tap what the box needs.</p>
+    <div class="pack-box" id="pack-box"></div>
+    <div class="pack-items" id="pack-items"></div>
+  </div>
+  <p class="pack-feedback" id="pack-feedback" role="status"></p>
+  <form method="dialog"><button class="recbtn" id="pack-close">Cancel</button></form>
+</dialog>
 
 <script>
 {
@@ -415,7 +437,6 @@ const GOALS=[
  {k:'debtfree',n:'Debt-free life',d:'Never carry more than $1,000 on a credit card, and owe nothing at 65.',end:65},
  {k:'happy',n:'Millionaire and happy',d:'A $1M net worth and average happiness of 60 or more.',end:65}];
 const ACTS=[
- {k:'work',n:'Extra shifts',kn:'Extra chores',d:'+10% pay, tiring',kd:'+$120/yr'},
  {k:'hustle',n:'Side hustle',kn:'Sell crafts',d:'+$4K/yr, very tiring',kd:'+$250/yr'},
  {k:'learn',n:'Learn a skill',kn:'Study hard',d:'+3% pay for life',kd:'Better first job'},
  {k:'family',n:'Family and friends',kn:'Time with friends',d:'+happiness, +memory',kd:'+happiness'},
@@ -743,9 +764,10 @@ function draw(){
  if(!c.rep&&c.id!=='crash')S.used.push(c.id);if(c.pre)c.pre();
  S.card={c,t:typeof c.t==='function'?c.t():c.t};S.choice=null;FX.cardNew=true;if(c.id==='crash')setTimeout(()=>bump('main'),50)}
 function choose(i){const o=S.card.c.o[i];if(o.need&&S.age<18&&S.cash<o.need)return;const msg=o.fx();S.choice=msg;log(msg,o.k);render()}
+const workPay=()=>S.age<18?120*stepYrs():Math.round(income()*.1*stepYrs());
 function useAct(k){
  if(S.energy<=0||(S.acts[k]||0)>=2)return;S.energy--;S.acts[k]=(S.acts[k]||0)+1;const n=stepYrs(),kid=S.age<18;let m;
- if(k==='work'){const g=kid?120*n:Math.round(income()*.1*n);S.cash+=g;joy(-3);m=`${kid?'Extra chores':'Extra shifts'}: +${fmt(g)}`}
+ if(k==='work'){const g=workPay();S.cash+=g;joy(-3);m=`${kid?'Extra chores':'Extra shifts'}: +${fmt(g)}`}
  if(k==='hustle'){const g=(kid?250:4000)*n;S.cash+=g;joy(kid?-2:-5);m=`${kid?'Sold crafts online':'Side hustle'}: +${fmt(g)}`}
  if(k==='learn'){joy(-1);if(S.career&&!kid){S.salary*=1.03;S.skill++;m=`Learned a new skill: pay up 3% to ${fmt(S.salary)}`}else{S.skill++;m='Studied hard. It will show up in your first paycheck.'}}
  if(k==='family'){joy(9);S.mem++;m='Time with the people you love'}
@@ -873,6 +895,8 @@ function lifePane(){
  if(S.choice)h+=`<p class="result">${S.choice}</p><button class="go" data-act="go">Next · Age ${S.age+n}</button>`;
  else h+=c.c.o.map((o,i)=>{const lock=o.need&&kid&&S.cash<o.need;return `<button class="opt" data-act="opt" data-i="${i}" ${lock?'disabled':''}><b>${o.l}</b>${o.s||lock?`<small>${lock?`Need ${fmt(o.need)}`:o.s}</small>`:''}</button>`}).join('');
  h+='</div>';
+ h+=`<button class="work-round" data-act="pack" ${S.energy<=0||(S.acts.work||0)>=2?'disabled':''}>
+ <strong>${ic('work','var(--gold)')} ${kid?'Extra chores':'Extra shift'}</strong><small>+${fmt(workPay())} · 1 time point</small></button>`;
  const acts=ACTS.filter(a=>!kid||a.k!=='research');
  h+=`<details class="time" data-disclosure="time"><summary>${ic('clock')} Use time · ${S.energy} left</summary>
  <p class="hint">Optional. Unused time becomes rest.</p>
@@ -969,11 +993,61 @@ function renderPane(){
 function renderLog(){$('#log').innerHTML=S.log.slice(0,80).map(l=>`<li class="${l.k}"><em>${l.a}</em>${ic({good:'sprout',bad:'warn',spend:'bag'}[l.k]||'life')}<span>${l.t}</span></li>`).join('')}
 function render(){renderHUD();renderTree();drawChart();renderPane();renderLog()}
 
+const PACK_ITEMS=[['🍎','Apple'],['📘','Book'],['🧦','Socks']];
+const packing=$('#packing');
+let packOrders=[],packed=0;
+function showPackOrder(){
+ const [icon,name]=PACK_ITEMS[packOrders[packed]];
+ $('#pack-progress').textContent=`Box ${packed+1} of ${packOrders.length}`;
+ $('#pack-box').innerHTML=`<span role="img" aria-label="${name}">${icon}</span>`;
+}
+function openPacking(){
+ packed=0;
+ const first=Math.floor(Math.random()*PACK_ITEMS.length);
+ const direction=Math.random()<.5?1:2;
+ packOrders=PACK_ITEMS.map((_,i)=>(first+i*direction)%PACK_ITEMS.length);
+ $('#pack-task').hidden=false;
+ $('#pack-feedback').textContent='';
+ $('#pack-close').textContent='Cancel';
+ $('#pack-close').className='recbtn';
+ $('#pack-items').innerHTML=PACK_ITEMS.map(([icon,name],i)=>`<button type="button" data-item="${i}" aria-label="${name}"><span aria-hidden="true">${icon}</span></button>`).join('');
+ showPackOrder();
+ packing.showModal();
+ $('#pack-items button').focus();
+}
+$('#pack-items').addEventListener('click',e=>{
+ const item=e.target.closest('[data-item]');
+ if(!item||packed>=packOrders.length)return;
+ if(Number(item.dataset.item)!==packOrders[packed]){
+  $('#pack-feedback').textContent='Try another item.';
+  return;
+ }
+ packed++;
+ if(packed<packOrders.length){
+  showPackOrder();
+  $('#pack-feedback').textContent=`Box packed. Next box needs ${PACK_ITEMS[packOrders[packed]][1].toLowerCase()}.`;
+  return;
+ }
+ const pay=workPay();
+ useAct('work');
+ $('#pack-task').hidden=true;
+ $('#pack-progress').textContent='3 boxes packed';
+ $('#pack-feedback').textContent=`+${fmt(pay)} earned · 1 time point used`;
+ $('#pack-close').textContent='Done';
+ $('#pack-close').className='go';
+ $('#pack-close').focus();
+});
+packing.addEventListener('close',()=>{
+ const next=$('#pane [data-act=pack]:not(:disabled)')||$('#pane [data-act=go]')||$('#pane h2');
+ next?.focus({preventScroll:true});
+});
+
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S){tab=b.dataset.t;renderPane()}});
 $('#pane').addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;let m;
  if(a==='opt'){choose(+b.dataset.i);$('#pane [data-act=go]')?.focus({preventScroll:true});return}
  if(a==='go'){advance();if($('#over').hidden)$('#pane h2').focus();return}
+ if(a==='pack')return openPacking();
  if(a==='time'){
   useAct(b.dataset.k);
   const next=$(`#pane [data-k="${b.dataset.k}"]:not(:disabled)`)||$('#pane [data-disclosure="time"] summary');

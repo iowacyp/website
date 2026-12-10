@@ -1754,6 +1754,10 @@ video {
   --tw-gradient-to: rgb(2 6 23 / 0)  var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), rgb(2 6 23 / 0.45) var(--tw-gradient-via-position), var(--tw-gradient-to);
 }
+.via-slate-950\/85 {
+  --tw-gradient-to: rgb(2 6 23 / 0)  var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), rgb(2 6 23 / 0.85) var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
 .via-slate-950\/90 {
   --tw-gradient-to: rgb(2 6 23 / 0)  var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), rgb(2 6 23 / 0.9) var(--tw-gradient-via-position), var(--tw-gradient-to);
@@ -1763,6 +1767,9 @@ video {
 }
 .to-slate-950\/5 {
   --tw-gradient-to: rgb(2 6 23 / 0.05) var(--tw-gradient-to-position);
+}
+.to-slate-950\/55 {
+  --tw-gradient-to: rgb(2 6 23 / 0.55) var(--tw-gradient-to-position);
 }
 .to-slate-950\/60 {
   --tw-gradient-to: rgb(2 6 23 / 0.6) var(--tw-gradient-to-position);

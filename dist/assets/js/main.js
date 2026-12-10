@@ -1276,51 +1276,25 @@ const initResourceFilters = () => {
 
 initResourceFilters();
 
-// Remembers game signups so returning families can open the game right away.
-// The server's access cookie is HttpOnly, so a HEAD request to the game asks
-// the gate directly: 200 means this browser has access, a redirect means not.
-// A localStorage hint lets pages react instantly and skip the check for
-// people who never signed up on this browser.
+// Ask the signup gate about its HttpOnly cookie, including when the
+// browser has no local history (for example, after using a review link).
 const initGameSignupMemory = () => {
   const signupPage = document.querySelector('[data-game-signup]');
-  const gameLinks = Array.from(document.querySelectorAll('[data-game-link]'));
-  if (!signupPage && !gameLinks.length) return;
+  const gameLinks = document.querySelectorAll('[data-game-link]');
+  const accessChecks = new Map();
 
-  const hintKey = (slug) => `iowacyp-game-signed-up:${slug}`;
-  const storage = (() => {
-    try {
-      return window.localStorage;
-    } catch (_error) {
-      return null;
-    }
-  })();
-  const hasHint = (slug) => Boolean(storage?.getItem(hintKey(slug)));
-  const setHint = (slug, value) => {
-    try {
-      if (value) storage?.setItem(hintKey(slug), '1');
-      else storage?.removeItem(hintKey(slug));
-    } catch (_error) {
-      // Private browsing can block storage; the server check still works.
-    }
-  };
-
-  const checkAccess = async (gamePath) => {
-    try {
-      const response = await fetch(gamePath, {
-        method: 'HEAD',
-        redirect: 'manual',
+  const checkAccess = (slug) => {
+    if (!accessChecks.has(slug)) {
+      const statusUrl = `/.netlify/functions/${encodeURIComponent(slug)}?page=access`;
+      accessChecks.set(slug, fetch(statusUrl, {
         credentials: 'same-origin',
         cache: 'no-store',
-      });
-      return response.ok;
-    } catch (_error) {
-      return null; // Unknown (offline or blocked): leave things as they are.
+      }).then((response) => response.status === 204).catch(() => false));
     }
+    return accessChecks.get(slug);
   };
 
   if (signupPage) {
-    const slug = signupPage.dataset.gameSignup;
-    const gamePath = signupPage.dataset.gamePath;
     const returning = signupPage.querySelector('[data-game-returning]');
     const formArea = signupPage.querySelector('[data-game-signup-form]');
     const form = formArea?.querySelector('form');
@@ -1333,31 +1307,17 @@ const initGameSignupMemory = () => {
       formArea.hidden = show;
     };
 
-    if (hasHint(slug)) showReturning(true);
-
-    checkAccess(gamePath).then((allowed) => {
-      if (allowed === null) return;
-      setHint(slug, allowed);
-      showReturning(allowed);
-    });
+    checkAccess(signupPage.dataset.gameSignup).then(showReturning);
 
     signupAgain?.addEventListener('click', () => {
       showReturning(false);
       choseToSignUp = true;
       form?.querySelector('input[name="email"]')?.focus();
     });
-
-    // The form posts to the gate, which redirects into the game on success.
-    // If it fails, the next check clears this hint.
-    form?.addEventListener('submit', () => setHint(slug, true));
   }
 
   gameLinks.forEach(async (link) => {
-    const slug = link.dataset.gameLink;
-    if (!hasHint(slug)) return;
-    const allowed = await checkAccess(link.dataset.gamePath);
-    if (allowed === null) return;
-    setHint(slug, allowed);
+    const allowed = await checkAccess(link.dataset.gameLink);
     if (!allowed) return;
     link.href = link.dataset.gamePath;
     link.textContent = `Play ${link.dataset.gameName}`;
