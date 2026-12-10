@@ -55,39 +55,66 @@ permalink: /
 
 {# Free games, in display order. Links open the signup page, or the game itself for families already signed up on this browser. #}
 {% set homeGameIds = ['mission-ready', 'hold-steady', 'build-your-future'] %}
-<section class="bg-white py-10 md:py-14" aria-labelledby="home-games-heading">
-  <div class="container space-y-8">
-    <div class="mx-auto max-w-2xl space-y-3 text-center">
-      <p class="inline-flex rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white">New</p>
-      <h2 id="home-games-heading" class="text-2xl font-semibold normal-case tracking-tight text-slate-900 md:text-4xl">Free games for Guard kids</h2>
-      <p class="text-lg text-slate-600">Play in the browser or install on a phone. Each game comes with a family handout.</p>
-      <a class="link-underline" href="/stories/three-free-games/">Read the story</a>
+<section class="games-feature" aria-labelledby="home-games-heading">
+  <div class="container grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
+    <div>
+      <p class="games-feature__kicker" data-reveal><span class="games-feature__new">New</span> Free games</p>
+      <h2 id="home-games-heading" class="games-feature__title" data-reveal style="--d:.08s">Free games for Guard kids</h2>
+      <p class="games-feature__tagline" data-reveal style="--d:.14s">Play in the browser or install on a phone.</p>
+      <p class="games-feature__body" data-reveal style="--d:.2s">Each game comes with a family handout, so the conversation keeps going after the screen goes dark.</p>
+      <div class="games-feature__specs" data-reveal style="--d:.26s">
+        <div><b>3</b><span>games, each built for military kids</span></div>
+        <div><b>$0</b><span>to play, in the browser or installed</span></div>
+        <div><b>1</b><span>family handout with every game</span></div>
+      </div>
+      <div class="mt-8" data-reveal style="--d:.32s">
+        <a class="games-feature__story" href="/stories/three-free-games/">Read the story</a>
+      </div>
     </div>
-    <div class="grid gap-6 md:grid-cols-3">
+    <div class="games-feature__stage" aria-hidden="true" data-speed-root>
+      <div class="games-feature__glow" data-speed="0.1"></div>
+      {% set shotDelays = ['.25s', '.35s', '.45s'] %}
+      {% set shotSpeeds = ['-0.06', '-0.14', '-0.03'] %}
       {% for gameId in homeGameIds %}
+        {% set gi = loop.index0 %}
         {% for game in resources.items %}
           {% if game.id == gameId %}
-            <article class="online-program-card">
-              <div class="online-program-card__media">
-                <img
-                  src="{{ game.image }}"
-                  alt=""
-                  class="h-full w-full object-cover"
-                  {{ imageAttrs(game.image) }}
-                  loading="lazy"
-                  decoding="async"
-                >
-              </div>
-              <div class="flex flex-1 flex-col gap-3 p-5">
-                <h3 class="card-title text-xl normal-case tracking-tight">{{ game.label }}</h3>
-                <p class="text-sm leading-relaxed text-slate-700">{{ game.summary }}</p>
-                <a class="btn mt-auto w-full sm:w-fit text-center" href="{{ game.url }}" data-game-link="{{ game.id }}" data-game-path="{{ game.url }}game/" data-game-name="{{ game.label }}">{{ game.cta }}</a>
-              </div>
-            </article>
+            <div class="games-feature__shot games-feature__shot--{{ gi + 1 }}" data-reveal style="--d:{{ shotDelays[gi] }}" data-speed="{{ shotSpeeds[gi] }}">
+              <img src="{{ game.image }}" alt="" {{ imageAttrs(game.image) }} loading="lazy" decoding="async">
+            </div>
           {% endif %}
         {% endfor %}
       {% endfor %}
+      <div class="games-feature__chip games-feature__chip--a" data-reveal style="--d:.3s" data-speed="-0.22"><i></i>Plays right in the browser</div>
+      <div class="games-feature__chip games-feature__chip--b" data-reveal style="--d:.4s" data-speed="-0.05"><i></i>Installs on a phone</div>
+      <div class="games-feature__chip games-feature__chip--c" data-reveal style="--d:.5s" data-speed="-0.16"><i></i>A family handout with each game</div>
     </div>
+  </div>
+  <div class="container mt-16 grid gap-6 md:grid-cols-3">
+    {% for gameId in homeGameIds %}
+      {% set gi = loop.index0 %}
+      {% for game in resources.items %}
+        {% if game.id == gameId %}
+          <article class="online-program-card games-feature__card" data-reveal style="--d:{{ gi * 0.08 }}s">
+            <div class="online-program-card__media">
+              <img
+                src="{{ game.image }}"
+                alt=""
+                class="h-full w-full object-cover"
+                {{ imageAttrs(game.image) }}
+                loading="lazy"
+                decoding="async"
+              >
+            </div>
+            <div class="flex flex-1 flex-col gap-3 p-6">
+              <h3 class="games-feature__card-title">{{ game.label }}</h3>
+              <p class="games-feature__card-text">{{ game.summary }}</p>
+              <a class="btn mt-auto w-full sm:w-fit text-center" href="{{ game.url }}" data-game-link="{{ game.id }}" data-game-path="{{ game.url }}game/" data-game-name="{{ game.label }}">{{ game.cta }}</a>
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
   </div>
 </section>
 

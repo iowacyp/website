@@ -42,7 +42,12 @@
     })();
   </script>
   {% endif %}
-  <link rel="stylesheet" href="/assets/css/site.css?v=20261203-holiday-home">
+  {% if page.url == '/' or page.url == '/resources/' %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;1,7..72,400&display=swap">
+  {% endif %}
+  <link rel="stylesheet" href="/assets/css/site.css?v=20261210-resources-product">
   <link rel="icon" href="/assets/pwa/icon-192.png" type="image/png">
   <meta property="og:title" content="{{ title or site.shortName }}">
   <meta property="og:description" content="{{ description or site.tagline }}">
@@ -109,6 +114,6 @@
     {{ content | safe }}
   </main>
   {% include "partials/footer.njk" %}
-  <script src="/assets/js/main.js?v=20261203-holiday-hero" defer></script>
+  <script src="/assets/js/main.js?v=20261210-games-feature" defer></script>
 </body>
 </html>

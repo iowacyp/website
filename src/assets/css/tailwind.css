@@ -1251,3 +1251,251 @@ footer a {
   @apply hover:shadow-md hover:shadow-primary/25 hover:bg-white;
   @apply focus-visible:outline-primary;
 }
+
+/* ── Homepage: free games feature ──
+   Product-style section: serif headline, italic tagline, three facts, and
+   tilted game screens that drift gently as the page scrolls. Scoped here so
+   the rest of the site keeps its own type. */
+.games-feature {
+  --gf-ink: #221e18;
+  --gf-muted: #5f5a52;
+  --gf-rule: rgb(34 30 24 / 0.12);
+  --gf-ease: cubic-bezier(.2, .7, .1, 1);
+  --gf-serif: "Literata", Georgia, "Times New Roman", serif;
+  @apply relative py-20 md:py-28;
+  background-color: #e8edf1;
+  color: var(--gf-ink);
+}
+
+.games-feature :is(h1, h2, h3),
+.product-page :is(h1, h2, h3, h4) {
+  font-family: var(--gf-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-transform: none;
+  color: var(--gf-ink);
+}
+
+.games-feature .reveal-visible {
+  animation-delay: var(--d, 0s);
+  animation-fill-mode: both;
+}
+
+.games-feature__kicker,
+.product-page .games-feature__kicker {
+  @apply inline-flex items-center gap-2.5 text-sm font-bold uppercase tracking-[0.16em] text-primary;
+}
+
+.games-feature__new {
+  @apply rounded-full bg-primary px-3 py-1 text-xs tracking-[0.14em] text-white;
+}
+
+.games-feature__title {
+  @apply mt-4;
+  font-size: clamp(2.4rem, 5.6vw, 4.2rem);
+  line-height: 1.06;
+}
+
+.games-feature__tagline {
+  @apply mt-3 italic text-primary;
+  font-family: var(--gf-serif);
+  font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+}
+
+.games-feature__body {
+  @apply mt-5 max-w-xl text-lg leading-relaxed;
+  color: var(--gf-muted);
+}
+
+.games-feature__specs {
+  @apply mt-8 grid grid-cols-3 gap-4 border-t pt-6;
+  border-color: var(--gf-rule);
+}
+
+.games-feature__specs b {
+  @apply block text-primary;
+  font-family: var(--gf-serif);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+  line-height: 1;
+}
+
+.games-feature__specs span {
+  @apply mt-2 block text-sm leading-snug;
+  color: var(--gf-muted);
+}
+
+.games-feature__story {
+  @apply inline-flex items-center justify-center rounded-full border px-7 font-bold text-primary;
+  min-height: 3.25rem;
+  border-color: var(--gf-rule);
+  transition: transform .35s var(--gf-ease), box-shadow .35s var(--gf-ease), background-color .25s;
+}
+
+.games-feature__story:hover {
+  background-color: #fffdf8;
+  box-shadow: 0 14px 28px -18px rgb(34 30 24 / 0.45);
+  transform: translateY(-2px);
+}
+
+.games-feature__story:focus-visible {
+  @apply outline outline-2 outline-offset-2 outline-primary;
+}
+
+.games-feature__stage {
+  @apply relative grid place-items-center;
+  min-height: clamp(380px, 46vw, 560px);
+}
+
+.games-feature__glow {
+  position: absolute;
+  width: 115%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(31 77 122 / 0.22), transparent 70%);
+}
+
+.games-feature__shot {
+  position: absolute;
+  width: min(78%, 420px);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 6px solid #fffdf8;
+  background: #fffdf8;
+  box-shadow: 0 40px 80px -30px rgb(34 30 24 / 0.5), 0 18px 36px -20px rgb(34 30 24 / 0.35);
+}
+
+.games-feature__shot img {
+  @apply h-full w-full object-cover;
+}
+
+.games-feature__shot--1 { rotate: -7deg; margin-left: -28%; margin-top: -14%; z-index: 1; }
+.games-feature__shot--2 { z-index: 3; }
+.games-feature__shot--3 { rotate: 6deg; margin-left: 30%; margin-top: 18%; z-index: 2; }
+
+.games-feature__chip {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 230px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--gf-rule);
+  background: color-mix(in srgb, #fffdf8 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 18px 40px -18px rgb(34 30 24 / 0.4);
+  @apply text-[0.95rem] font-semibold leading-snug;
+}
+
+.games-feature__chip i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  @apply bg-secondary;
+}
+
+.games-feature__chip--a { top: 6%; left: 0; }
+.games-feature__chip--b { top: 48%; right: -2%; }
+.games-feature__chip--c { bottom: 6%; left: 6%; }
+
+.games-feature__card {
+  border-color: var(--gf-rule);
+  border-radius: 22px;
+  transition: transform .5s var(--gf-ease), box-shadow .5s var(--gf-ease), border-color .3s;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .games-feature__card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 26px 50px -26px rgb(34 30 24 / 0.45);
+  }
+}
+
+.games-feature__card-title {
+  @apply text-2xl leading-snug;
+}
+
+.games-feature__card-text {
+  @apply leading-relaxed;
+  color: var(--gf-muted);
+}
+
+.games-feature [data-speed] { will-change: translate; }
+
+@media (max-width: 860px) {
+  .games-feature__chip { font-size: 0.85rem; padding: 10px 13px; max-width: 190px; }
+  .games-feature__chip--b { right: 0; }
+}
+
+/* ── Product look for whole pages (main.product-page) ──
+   Pages that opt in get the same serif headings, roomy section intros,
+   soft-blue bands, and rounded cards as the homepage games feature. */
+.product-page {
+  --gf-ink: #221e18;
+  --gf-muted: #5f5a52;
+  --gf-rule: rgb(34 30 24 / 0.12);
+  --gf-ease: cubic-bezier(.2, .7, .1, 1);
+  --gf-serif: "Literata", Georgia, "Times New Roman", serif;
+}
+
+.product-page :is(h1, h2, h3, h4) {
+  color: var(--gf-ink);
+}
+
+.product-title {
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  line-height: 1.08;
+}
+
+.product-intro {
+  @apply max-w-2xl text-lg leading-relaxed;
+  color: var(--gf-muted);
+}
+
+.product-band {
+  background-color: #e8edf1;
+}
+
+.product-page :is(.program-card, .download-card, .guide-card, .resource-directory-card, .resource-finder, .content-card) {
+  border-radius: 22px;
+  border-color: var(--gf-rule);
+}
+
+.product-page :is(.program-card, .download-card) {
+  transition: transform .5s var(--gf-ease), box-shadow .5s var(--gf-ease);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product-page :is(.program-card, .download-card):hover {
+    transform: translateY(-6px);
+    box-shadow: 0 26px 50px -26px rgb(34 30 24 / 0.45);
+  }
+}
+
+.product-page .resource-group__title {
+  @apply text-xl;
+}
+
+/* Crisis line, set for a light background. */
+.product-crisis {
+  @apply flex max-w-xl items-start gap-3 rounded-2xl border border-red-200 bg-white/80 px-4 py-3 text-sm leading-relaxed;
+  color: var(--gf-ink);
+}
+
+.product-crisis svg {
+  @apply mt-0.5 text-red-700;
+}
+
+.product-crisis a {
+  @apply rounded font-bold text-red-800 underline decoration-2 underline-offset-4;
+  @apply hover:text-red-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-800;
+}
+
+.product-crisis a[href^="#"] {
+  @apply ml-1 inline-block whitespace-nowrap;
+}
