@@ -1299,6 +1299,18 @@ const initGameSignupMemory = () => {
     const formArea = signupPage.querySelector('[data-game-signup-form]');
     const form = formArea?.querySelector('form');
     const signupAgain = signupPage.querySelector('[data-game-signup-again]');
+
+    const ageCounts = Array.from(form?.querySelectorAll('[data-game-age-counts] input') || []);
+    if (ageCounts.length) {
+      form.addEventListener('input', () => ageCounts[0].setCustomValidity(''));
+      form.addEventListener('submit', (event) => {
+        const total = ageCounts.reduce((sum, field) => sum + field.valueAsNumber, 0);
+        if (total >= 1 && total <= 25) return;
+        event.preventDefault();
+        ageCounts[0].setCustomValidity('Enter a total of 1 to 25 kids across the age groups.');
+        ageCounts[0].reportValidity();
+      });
+    }
     let choseToSignUp = false;
 
     const showReturning = (show) => {

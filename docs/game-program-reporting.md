@@ -10,4 +10,4 @@ At the end of each month, report **1 hour of virtual programming for each game w
 
 If all three games have signups in the same month, report **3 hours total**.
 
-The signup form asks how many kids will use the app. Record that number as expected youth participation for the game. The CYP Admin end-of-month report and workbook calculate hours from the game signup records for the selected Iowa calendar month. The report uses the latest signup per family and game for expected youth participation and shows when a signup is missing a child count.
+The signup form asks how many kids will use the app in each age group (0–5, 6–11, and 12–17). The sum is expected youth participation for the game. The monthly report lists those age groups separately and identifies older signups that are missing the breakdown. The CYP Admin end-of-month report and workbook calculate hours from the game signup records for the selected Iowa calendar month. The report uses the latest signup per family and game for expected youth participation and shows when a signup is missing a child count.

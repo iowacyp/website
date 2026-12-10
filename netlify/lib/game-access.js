@@ -82,7 +82,9 @@ function createGameAccess(slug, pages) {
         isBase64Encoded: false,
         body: JSON.stringify({
           email: form.get('email'),
-          num_participants: form.get('num_participants'),
+          age_0_5: form.get('age_0_5'),
+          age_6_11: form.get('age_6_11'),
+          age_12_17: form.get('age_12_17'),
           affiliation: form.get('affiliation'),
           service_area: form.get('service_area'),
           consent: form.get('consent'),

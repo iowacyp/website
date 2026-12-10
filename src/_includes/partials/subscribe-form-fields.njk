@@ -29,10 +29,19 @@
   </div>
 
   {% if gameName %}
-  <div class="space-y-2">
-    <label class="block text-sm font-semibold text-slate-800" for="{{ prefix }}num_participants">How many kids will use this app?</label>
-    <input id="{{ prefix }}num_participants" name="num_participants" type="number" min="1" max="25" step="1" required class="w-full rounded-2xl border border-slate-300 px-4 py-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30">
-  </div>
+  <fieldset class="space-y-2" data-game-age-counts>
+    <legend class="block text-sm font-semibold text-slate-800">How many kids will use this app?</legend>
+    <p id="{{ prefix }}age-count-help" class="text-sm text-slate-700">Enter the number of kids in each age group, up to 25 kids total.</p>
+    <div class="grid grid-cols-3 gap-3">
+      {% for range in ['0-5', '6-11', '12-17'] %}
+      {% set ageField = 'age_' ~ (range | replace('-', '_')) %}
+      <div class="space-y-1">
+        <label class="block text-sm text-slate-800" for="{{ prefix }}{{ ageField }}">Ages {{ range | replace('-', '–') }}</label>
+        <input id="{{ prefix }}{{ ageField }}" name="{{ ageField }}" type="number" min="0" max="25" step="1" value="0" required aria-describedby="{{ prefix }}age-count-help" class="w-full rounded-2xl border border-slate-300 px-3 py-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30">
+      </div>
+      {% endfor %}
+    </div>
+  </fieldset>
   {% elif showVirtualContentOption %}
   <div class="space-y-2">
     <label class="inline-flex items-start gap-3 text-sm text-slate-700">

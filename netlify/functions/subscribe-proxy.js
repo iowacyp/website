@@ -146,10 +146,15 @@ async function handleSignup(event, gameSignup) {
   const affiliation = normalizeText(body.affiliation || body.program || body.branch || body.military_affiliation);
   const serviceArea = normalizeText(body.service_area || body.serviceArea || body.city);
   const virtualContent = body.virtual_content === true || ['true', 'yes', 'on', '1'].includes(normalizeLower(body.virtual_content));
-  const participantInput = normalizeText(body.num_participants ?? body.participant_count);
+  const ageCounts = gameSignup
+    ? ['age_0_5', 'age_6_11', 'age_12_17'].map((field) => {
+        const value = normalizeText(body[field]);
+        return /^[0-9]+$/.test(value) ? Number(value) : NaN;
+      })
+    : [];
   const participantCount = gameSignup
-    ? (/^[0-9]+$/.test(participantInput) ? Number(participantInput) : NaN)
-    : Number.parseInt(participantInput, 10);
+    ? ageCounts.reduce((total, count) => total + count, 0)
+    : Number.parseInt(String(body.num_participants ?? body.participant_count ?? ''), 10);
   const requiresParticipantCount = gameSignup || virtualContent;
   const consent = String(body.consent || '').toLowerCase();
   if (!affiliation || !serviceArea) {
@@ -176,6 +181,9 @@ async function handleSignup(event, gameSignup) {
     affiliation,
     virtual_content: virtualContent,
     num_participants: requiresParticipantCount ? participantCount : null,
+    ...(gameSignup ? {
+      child_youth_ages: `0-5:${ageCounts[0]},6-11:${ageCounts[1]},12-17:${ageCounts[2]}`,
+    } : {}),
     source: normalizeText(body.source) || normalizeText(process.env.PUBLIC_SUBSCRIBE_SOURCE) || DEFAULT_SOURCE,
     tags: normalizeTags(body.tags),
     event_signup: normalizeText(body.event_signup) || null,
