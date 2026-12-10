@@ -1,5 +1,5 @@
 /* Build Your Future offline support. Bump VERSION whenever you upload a new game file. */
-const VERSION = 'build-your-future-v1';
+const VERSION = 'build-your-future-v3';
 const START = './play.html';
 const SHELL = ['./manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png',

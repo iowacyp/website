@@ -55,7 +55,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 8px;padding:6px 10px;background:#141e3d;border-top:1px solid var(--line)}
 .hud button{pointer-events:auto;background:#24305c;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;white-space:nowrap}
 .hud button.wild{border-color:var(--sun);color:var(--sun)}
-.hud button[hidden]{display:none}
+.hud button[hidden],.touch-tip{display:none}
+@media(any-pointer:coarse){.ov:not(.show) ~ .touch-tip{display:block;padding:5px 10px 8px;background:#141e3d;color:var(--mute);text-align:center;font-size:14px}}
 .ov{position:absolute;inset:0;background:radial-gradient(ellipse at 15% 0%,#26355c 0%,transparent 58%),linear-gradient(160deg,#151e38,#0c1227 78%);display:none;touch-action:pan-y;-webkit-overflow-scrolling:touch;flex-direction:column;gap:12px;padding:24px 22px;overflow:auto}
 .ov.show{display:flex}
 .ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
@@ -142,9 +143,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 <main class="band" style="padding-top:0">
 <div class="game">
   <div class="board">
-    <canvas id="cv" width="440" height="620" aria-label="Bubble board. Aim with mouse, finger or arrow keys. Fire with click, release or space."></canvas>
+    <canvas id="cv" width="440" height="620" aria-label="Bubble board. Drag left or right to aim on touch screens, then release to shoot. With a mouse, point and click. Use the arrow keys to aim and Space to shoot."></canvas>
     <div class="hud"><div class="mini" id="mini" aria-label="Toolbox"></div><button id="wild" class="wild" type="button" hidden>Good day ★</button><button id="swap" type="button">Swap</button></div>
     <div class="ov show" id="ov" aria-live="polite"></div>
+    <p class="touch-tip">Drag left or right to aim. Let go to shoot.</p>
   </div>
 
 <style>
@@ -720,11 +722,47 @@ function book(){$('sheet').dataset.k='';$('modal').setAttribute('aria-label','To
 
 /* ---------- input ---------- */
 function setAim(e){const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height;let a=Math.atan2(LY-py,px-LX);if(a<0)a=a<-Math.PI/2?Math.PI-.15:.15;aim=Math.max(.15,Math.min(Math.PI-.15,a))}
-let down=false;
-cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;down=true;cv.setPointerCapture(e.pointerId);setAim(e)});
-cv.addEventListener('pointermove',e=>{if(mode==='play'&&(down||e.pointerType==='mouse'))setAim(e)});
-cv.addEventListener('pointerup',e=>{if(!down)return;down=false;setAim(e);fire()});
-cv.addEventListener('pointercancel',()=>down=false);
+const TOUCH_DRAG_THRESHOLD=10;
+let gesture=null;
+
+function aimByDrag(e){
+ const dx=e.clientX-gesture.startX;
+ if(!gesture.dragged&&Math.abs(dx)<TOUCH_DRAG_THRESHOLD)return;
+ gesture.dragged=true;
+ const turn=dx*Math.PI*2/gesture.width;
+ aim=Math.max(.15,Math.min(Math.PI-.15,gesture.startAim-turn));
+}
+
+cv.addEventListener('pointerdown',e=>{
+ if(mode!=='play'||gesture)return;
+ const drag=e.pointerType!=='mouse';
+ if(drag&&B.shot)return;
+ gesture={id:e.pointerId,board:B,drag,startX:e.clientX,startAim:aim,width:cv.getBoundingClientRect().width,dragged:false};
+ cv.setPointerCapture(e.pointerId);
+ if(!drag)setAim(e);
+});
+cv.addEventListener('pointermove',e=>{
+ if(mode!=='play')return;
+ if(!gesture){
+  if(e.pointerType==='mouse')setAim(e);
+  return;
+ }
+ if(e.pointerId!==gesture.id||gesture.board!==B)return;
+ if(gesture.drag)aimByDrag(e);
+ else setAim(e);
+});
+cv.addEventListener('pointerup',e=>{
+ if(gesture?.id!==e.pointerId)return;
+ if(mode==='play'&&gesture.board===B){
+  if(gesture.drag)aimByDrag(e);
+  else setAim(e);
+  if(!gesture.drag||gesture.dragged)fire();
+ }
+ gesture=null;
+});
+function cancelGesture(e){if(gesture?.id===e.pointerId)gesture=null}
+cv.addEventListener('pointercancel',cancelGesture);
+cv.addEventListener('lostpointercapture',cancelGesture);
 const doSwap=()=>{if(mode==='play'&&B&&!B.shot)[B.cur,B.next]=[B.next,B.cur]};
 const doWild=()=>{if(mode==='play'&&B&&!B.shot&&B.wild>0&&B.cur!==WILD){B.next=B.cur;B.cur=WILD;B.wild--;hud()}};
 $('swap').addEventListener('click',doSwap);$('wild').addEventListener('click',doWild);

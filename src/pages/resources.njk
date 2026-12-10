@@ -28,46 +28,64 @@ mainClass: product-page
 {% set scholarshipResource = resources.items[0] %}
 {% for r in resources.items %}{% if r.id == 'R001' %}{% set scholarshipResource = r %}{% endif %}{% endfor %}
 
-{% set heroShotIds = ['mission-ready', 'hold-steady', 'build-your-future'] %}
-{% set shotDelays = ['.25s', '.35s', '.45s'] %}
-{% set shotSpeeds = ['-0.06', '-0.14', '-0.03'] %}
-<section class="games-feature" aria-labelledby="resource-hub-heading">
-  <div class="container grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
-    <div>
-      <p class="games-feature__kicker" data-reveal>Resource Hub</p>
-      <h1 id="resource-hub-heading" class="games-feature__title" data-reveal style="--d:.08s">Support for Guard families</h1>
-      <p class="games-feature__tagline" data-reveal style="--d:.14s">Find help fast, all in one place.</p>
-      <p class="games-feature__body" data-reveal style="--d:.2s">Look up a trusted resource, or discover a free Iowa CYP activity for your child.</p>
-      <div class="games-feature__specs" data-reveal style="--d:.26s">
-        <div><b>{{ partnerItems | length }}</b><span>resources for Guard families</span></div>
-        <div><b>{{ onlineProgramIds | length }}</b><span>free games and apps from Iowa CYP</span></div>
-        <div><b>988</b><span>to call or text in a crisis</span></div>
-      </div>
-      <div class="mt-8 flex flex-wrap gap-3" data-reveal style="--d:.32s">
+<section class="resource-hero relative isolate overflow-hidden" aria-labelledby="resource-hub-heading" data-reveal>
+  <img
+    src="/assets/img/resources/teaching.jpg"
+    alt=""
+    class="absolute inset-0 -z-20 h-full w-full object-cover object-[center_35%]"
+    {{ imageAttrs('/assets/img/resources/teaching.jpg') }}
+    fetchpriority="high"
+    decoding="async"
+  >
+  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/95 via-slate-950/85 to-slate-950/55" aria-hidden="true"></div>
+  <div class="container py-12 md:py-16">
+    <div class="max-w-2xl space-y-5 text-white">
+      <p class="text-sm font-semibold uppercase tracking-[0.15em] text-secondary">Resource Hub</p>
+      <h1 id="resource-hub-heading" class="text-3xl md:text-4xl font-semibold text-white">Support for Guard families</h1>
+      <p class="text-base md:text-lg leading-relaxed text-white/95">Find help fast, look up a trusted resource, or discover a free Iowa CYP activity for your child.</p>
+      <div class="flex flex-wrap gap-3">
         <a class="hero-cta" href="#top-resources">Find support</a>
-        <a class="games-feature__story" href="#cyp-programs">Explore Iowa CYP programs</a>
+        <a class="hero-cta-secondary" href="#cyp-programs">Explore Iowa CYP programs</a>
       </div>
-      <p class="product-crisis mt-6" data-reveal style="--d:.38s">
+      <p class="resource-hero__crisis">
         <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-7-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7 3.8C19 16.6 12 21 12 21Z"/></svg>
         <span>Need help right now? Call or text <a href="tel:988">988</a>. Veterans and service members press 1.
           <a href="#crisis-safety" data-resource-topic-link="Crisis &amp; safety">Crisis &amp; safety resources<span aria-hidden="true"> &rarr;</span></a></span>
       </p>
     </div>
+  </div>
+</section>
+
+{% set gameShotIds = ['mission-ready', 'hold-steady', 'build-your-future'] %}
+{% set shotDelays = ['.25s', '.35s', '.45s'] %}
+{% set shotSpeeds = ['-0.06', '-0.14', '-0.03'] %}
+<section class="games-feature" aria-labelledby="resource-games-heading">
+  <div class="container grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
+    <div>
+      <p class="games-feature__kicker" data-reveal>Free games</p>
+      <h2 id="resource-games-heading" class="games-feature__title" data-reveal style="--d:.08s">Free games for Guard kids</h2>
+      <p class="games-feature__tagline" data-reveal style="--d:.14s">Play in the browser or install on a phone.</p>
+      <p class="games-feature__body" data-reveal style="--d:.2s">Each game includes a family handout to keep the conversation going.</p>
+      <div class="mt-8 flex flex-wrap gap-3" data-reveal style="--d:.26s">
+        <a class="hero-cta" href="#cyp-programs">Explore the games</a>
+        <a class="games-feature__story" href="/stories/three-free-games/">Read the story</a>
+      </div>
+    </div>
     <div class="games-feature__stage" aria-hidden="true" data-speed-root>
       <div class="games-feature__glow" data-speed="0.1"></div>
-      {% for shotId in heroShotIds %}
+      {% for shotId in gameShotIds %}
         {% set gi = loop.index0 %}
         {% for r in virtualItems %}
           {% if r.id == shotId %}
             <div class="games-feature__shot games-feature__shot--{{ gi + 1 }}" data-reveal style="--d:{{ shotDelays[gi] }}" data-speed="{{ shotSpeeds[gi] }}">
-              <img src="{{ r.image }}" alt="" {{ imageAttrs(r.image) }} decoding="async"{% if gi == 1 %} fetchpriority="high"{% endif %}>
+              <img src="{{ r.image }}" alt="" {{ imageAttrs(r.image) }} decoding="async" loading="lazy">
             </div>
           {% endif %}
         {% endfor %}
       {% endfor %}
-      <div class="games-feature__chip games-feature__chip--a" data-reveal style="--d:.3s" data-speed="-0.22"><i></i>Search by topic or need</div>
-      <div class="games-feature__chip games-feature__chip--b" data-reveal style="--d:.4s" data-speed="-0.05"><i></i>Free games and apps for kids</div>
-      <div class="games-feature__chip games-feature__chip--c" data-reveal style="--d:.5s" data-speed="-0.16"><i></i>Help for kids, teens, and parents</div>
+      <div class="games-feature__chip games-feature__chip--a" data-reveal style="--d:.3s" data-speed="-0.22"><i></i>Plays right in the browser</div>
+      <div class="games-feature__chip games-feature__chip--b" data-reveal style="--d:.4s" data-speed="-0.05"><i></i>Installs on a phone</div>
+      <div class="games-feature__chip games-feature__chip--c" data-reveal style="--d:.5s" data-speed="-0.16"><i></i>A family handout with each game</div>
     </div>
   </div>
 </section>

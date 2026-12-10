@@ -100,14 +100,14 @@ function createGameAccess(slug, pages) {
     if (event.httpMethod !== 'GET' && event.httpMethod !== 'HEAD') {
       return { statusCode: 405, headers: { ...noCache, allow: 'GET, HEAD, POST' }, body: '' };
     }
-    if (event.httpMethod === 'GET' && secret && hasLeadershipLink(slug, event.queryStringParameters?.review)) {
-      const headers = { 'referrer-policy': 'no-referrer' };
-      if (!hasAccess(event.headers, cookieName, secret)) {
-        const remainingSeconds = Math.ceil((Date.parse(leadershipReview.expiresAt) - Date.now()) / 1000);
-        headers['set-cookie'] = accessCookie(cookieName, secret, Math.min(86400, remainingSeconds));
-      }
-      return redirect(pages.play ? `${gamePath}${pages.play}` : gamePath, headers);
+    if (event.queryStringParameters?.page === 'access') {
+      return {
+        statusCode: hasAccess(event.headers, cookieName, secret) ? 204 : 401,
+        headers: noCache,
+        body: '',
+      };
     }
+
     // Rewrite rules may not pass their own query string along, so read the
     // page from the requested address too.
     const requested = [event.path, event.rawUrl && new URL(event.rawUrl).pathname].filter(Boolean).join(' ');
@@ -119,6 +119,16 @@ function createGameAccess(slug, pages) {
       else if (appMatch) page = 'app';
       else if (/\/game\/play\.html(\s|$)/.test(requested) && pages.play) page = 'play';
       else if (/\/game\/handout\.pdf(\s|$)/.test(requested) && pages.handout) page = 'handout';
+    }
+
+    if (event.httpMethod === 'GET' && secret && hasLeadershipLink(slug, event.queryStringParameters?.review)
+      && !(page === 'play' && hasAccess(event.headers, cookieName, secret))) {
+      const headers = { 'referrer-policy': 'no-referrer' };
+      if (!hasAccess(event.headers, cookieName, secret)) {
+        const remainingSeconds = Math.ceil((Date.parse(leadershipReview.expiresAt) - Date.now()) / 1000);
+        headers['set-cookie'] = accessCookie(cookieName, secret, Math.min(86400, remainingSeconds));
+      }
+      return redirect(pages.play ? `${gamePath}${pages.play}` : gamePath, headers);
     }
 
     // The install manifest is public. Given a family's access token, its start
