@@ -465,6 +465,40 @@ const scrollReveal = (() => {
 
 scrollReveal.init();
 
+// Gentle parallax: layers marked data-speed drift relative to the middle of the
+// screen, measured from their nearest data-speed-root. Uses the separate
+// `translate` property so it never fights a reveal animation or a hover lift.
+(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layers = [...document.querySelectorAll('[data-speed]')];
+  if (!layers.length) return;
+
+  const update = () => {
+    const mid = window.innerHeight / 2;
+    const scale = window.innerWidth < 860 ? 0.35 : 1; // gentler on phones, where everything stacks
+    for (const el of layers) {
+      const rect = (el.closest('[data-speed-root]') || el.closest('section') || el).getBoundingClientRect();
+      if (rect.bottom < -200 || rect.top > window.innerHeight + 200) continue;
+      const raw = (rect.top + rect.height / 2 - mid) * parseFloat(el.dataset.speed) * scale;
+      const offset = Math.max(-120, Math.min(120, raw)); // keep the drift quiet
+      el.style.translate = `0 ${offset.toFixed(1)}px`;
+    }
+  };
+
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      update();
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+})();
+
 // Render Upcoming Events from JSON (if present)
 const formatEventDate = (value) => {
   if (!value) return '';
