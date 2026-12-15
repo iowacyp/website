@@ -18,8 +18,8 @@
 --head:"Cinzel","Palatino Linotype",Palatino,Georgia,serif;
 --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;overflow:hidden;background:#0a0c11;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
-canvas#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0c11;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+canvas#cv{position:fixed;inset:0;width:100%;height:100dvh;display:block;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;border:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hidden{display:none!important}
@@ -188,6 +188,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .note:last-child{margin-bottom:0}
 .keys{font-size:12.500px;color:var(--dim);line-height:1.7}
 </style>
+<link rel="stylesheet" href="../orientation.css">
+<script src="../orientation.js" defer></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -947,11 +949,11 @@ const cv = $('#cv'), ctx = cv.getContext('2d');
 let G = {mode:'title', paused:true, time:0, M:null, enemies:[], pb:[], eb:[], picks:[], objs:[], parts:[], texts:[], tels:[], fx:[], zones:[], haz:[], later:[], cam:{x:0,y:0}, shake:0};
 let dpr = 1, VW = 0, VH = 0;
 function resize(){
-  dpr = Math.min(window.devicePixelRatio || 1, 2); VW = innerWidth; VH = innerHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2); VW = cv.clientWidth; VH = cv.clientHeight;
   cv.width = Math.round(VW*dpr); cv.height = Math.round(VH*dpr);
   G.scale = clamp(Math.min(VW, VH) / 430, .7, 1.6); G.k = dpr * G.scale;
 }
-addEventListener('resize', resize);
+new ResizeObserver(resize).observe(cv);
 const zoneOf = f => Math.floor((f-1)/5) % ZONES.length;
 const hpScale = f => (1 + .24*(f-1)) * Math.pow(1.03, f-1);
 const dmgScale = f => (1 + .13*(f-1)) * Math.pow(1.015, f-1);

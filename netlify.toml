@@ -137,6 +137,11 @@
   status = 200
 
 [[redirects]]
+  from = "/arcade/game/bridge-works/"
+  to = "/.netlify/functions/arcade?page=bridge-works"
+  status = 200
+
+[[redirects]]
   from = "/arcade/play"
   to = "/.netlify/functions/arcade-play"
   status = 200

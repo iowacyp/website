@@ -1,6 +1,6 @@
 # CYP Arcade
 
-One signup page, one installable app, and every CYP game inside it. All games share one question bank, one Courage Coin wallet, and per-child profiles. Each child's monthly play is sent to cyp-admin for program reporting.
+One signup page, one installable app, and every CYP game inside it. All games share one Courage Coin wallet and per-child profiles, and every game except Bridge Works uses the shared question bank. Each child's monthly play is sent to cyp-admin for program reporting.
 
 - Signup page: `/arcade/` (`src/pages/arcade.njk`)
 - Arcade screen and games: `/arcade/game/` (behind the signup)
@@ -28,7 +28,7 @@ CYP Arcade is the entry point from Home, Resources, and the site navigation. The
 5. Add the page to `PAGES` in `arcade-access.js`, the page-name pattern in `pageFor()` and the trailing-slash check, a `[[redirects]]` rule in `netlify.toml`, the game key to `GAMES` in `arcade-play.js`, and a tile to `GAMES` in `netlify/private/arcade/index.html`.
 6. Bump `VERSION` in `src/arcade-app/sw.js`.
 
-Game keys in use: `holdSteady`, `missionReady`, `worryStorm`, `braveQuest`, `outerReach`.
+Game keys in use: `holdSteady`, `missionReady`, `worryStorm`, `braveQuest`, `outerReach`, `bridgeWorks`.
 
 **Arcade names.** Inside the arcade the games use names chosen to appeal to kids and teens. File names, web addresses, game keys, and saved progress keep the original names, so nothing breaks and no progress is lost.
 
@@ -39,8 +39,20 @@ Game keys in use: `holdSteady`, `missionReady`, `worryStorm`, `braveQuest`, `out
 | Storm Breaker | Worry Storm | `worry-storm` | `worryStorm` |
 | Loot Legends | Brave Quest | `brave-quest` | `braveQuest` |
 | Outer Reach | (same) | `outer-reach` | `outerReach` |
+| Bridge Works | (same) | `bridge-works` | `bridgeWorks` |
+
+On phones, the games open with a landscape prompt and offer a portrait option. Pop Squad opens directly in portrait for its tall board. The arcade launcher follows the device orientation.
 
 **Outer Reach** (`outer-reach.html`): open-world space RPG. Brave Questions appear as signal decoding at ports, lantern codes in the story, and some encounter choices. A play is recorded when a child starts flying, not when the title screen opens. Bonus Courage Coins: 25 per lantern (9 in all), 10 per outpost, 10 per 10 star systems found.
+
+**Bridge Works** (`bridge-works.html`): STEM bridge-building game. **No question bank, by design:** the page doesn't load `questions.js`, and nothing is gated behind a question. Kids learn by designing, testing, reading the report, and rebuilding.
+
+- A play is recorded the first time a child opens a challenge or free build in a visit, not when the title screen opens.
+- The physics is a real simulation of pinned pieces under pull and push, including buckling. Materials and vehicles are `MATS` and `VEH`; challenges are `LEVELS`. Strengths, weights and prices are tuned for play, not taken from building codes.
+- `BASE` holds the price of a proven working design for each challenge. Budgets and Lean targets come from it, so re-prove a challenge before changing its span, vehicle, or materials.
+- Age groups (`EASE`): younger players get bigger budgets and stronger materials, and ages 5–7 start with the road laid.
+- Courage Coins: 15 for passing a challenge, 5 each for the Lean and Safe medals, 10 per achievement. XP, ranks and notebook pages are separate from coins.
+- Engagement data is saved per child under `games.bridgeWorks`: challenges passed and medals (`done`), `tests`, `improved`, achievements. Only the monthly play record is sent to cyp-admin.
 
 **Art style.** Storm Breaker and Loot Legends are drawn for all ages: dark, lit scenes and no emoji. Both use the shared icon set in `src/arcade-app/icons.js` (`CYPIcons.html('sword')` in pages, `CYPIcons.draw(ctx, 'sword', x, y, size)` on canvas). Loot Legends' lettering is Cinzel (`src/arcade-app/fonts/`, open license). Its dungeon is darker for older players and brighter for ages 5–7; see `drawLight()` in `brave-quest.html`.
 

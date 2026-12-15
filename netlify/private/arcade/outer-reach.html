@@ -28,19 +28,21 @@ button:hover:not(:disabled){border-color:var(--mint)}button:disabled{opacity:.5;
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="../orientation.css">
+<script src="../orientation.js" defer></script>
 </head>
 <body class="title">
 <canvas id="cv" aria-label="Outer Reach space view"></canvas>
 
 <style>
-#title{position:fixed;inset:0;z-index:5;overflow:auto;display:flex;align-items:center;padding:calc(20px + var(--st)) calc(6vw + var(--sr)) calc(24px + var(--sb)) calc(6vw + var(--sl))}
+#title{position:fixed;inset:0;z-index:5;overflow:auto;display:flex;align-items:safe center;padding:calc(20px + var(--st)) calc(6vw + var(--sr)) calc(24px + var(--sb)) calc(6vw + var(--sl))}
 #tArt{position:fixed;inset:0;width:100%;height:100%;background:#08090b}
 #title>div{position:relative;max-width:470px;display:grid;gap:18px;justify-items:start}
 #title h1{font-size:clamp(52px,9vw,104px);line-height:.88;font-weight:300;color:#eef2f3;letter-spacing:-.01em}
 #tBody{display:grid;gap:16px;justify-items:start}.tag{font-size:20px;line-height:1.35}
 .ages{display:flex;gap:8px;flex-wrap:wrap}.ages button{background:#0b0d10c0}.ages button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--mint);color:#0b1013;border-color:var(--mint)}
 .tl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.tl button{background:#0b0d10c0}.tl a{color:var(--mint)}
-@media(max-aspect-ratio:1/1){#title{align-items:flex-end}}
+@media(max-aspect-ratio:1/1){#title{align-items:safe flex-end}}
 </style>
 <section id="title"><canvas id="tArt" aria-hidden="true"></canvas><div><h1>Outer Reach</h1><div id="tBody"></div></div></section>
 

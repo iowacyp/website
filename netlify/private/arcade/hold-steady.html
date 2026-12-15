@@ -28,6 +28,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="../orientation.css">
+<script src="../orientation.js" defer></script>
 </head>
 <body>
 <style>
@@ -270,7 +272,7 @@ footer{padding:0 12px;font-size:11px}
 /* ---------- phone landscape: stats left, board center, skills right ---------- */
 @media (max-height:520px) and (orientation:landscape){
 body{overflow:hidden;background:var(--bg)}
-#app{max-width:none;height:100dvh;margin:0;padding:6px max(6px,env(safe-area-inset-right)) 6px max(6px,env(safe-area-inset-left));display:grid;grid-template-columns:84px minmax(0,1fr) 168px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stats board rail" "ctrls board rail";gap:6px}
+#app{max-width:none;height:100dvh;margin:0;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));display:grid;grid-template-columns:84px minmax(0,1fr) 168px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stats board rail" "ctrls board rail";gap:6px}
 .top{display:contents}
 .brand{display:none}
 .stats{grid-area:stats;flex-direction:column;flex-wrap:nowrap;gap:4px}
@@ -279,7 +281,7 @@ body{overflow:hidden;background:var(--bg)}
 .stat svg{width:14px;height:14px}
 .ctrls{grid-area:ctrls;display:grid;grid-template-columns:1fr 1fr;gap:4px;align-content:end}
 .ib{height:34px;min-width:0;padding:0 2px;font-size:11px;border-radius:9px}
-.board{grid-area:board;align-self:center;justify-self:center;width:min(100%,calc((100dvh - 12px)*1.6));border-radius:10px}
+.board{grid-area:board;align-self:center;justify-self:center;width:min(100%,calc((100dvh - max(6px,env(safe-area-inset-top)) - max(6px,env(safe-area-inset-bottom)))*1.6));border-radius:10px}
 .bar{grid-area:rail;display:flex;flex-direction:column;gap:6px;margin:0;min-height:0}
 .towers{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:auto;flex:1;align-content:start}
 .tb{min-height:0;padding:5px 2px 4px;gap:1px;border-radius:10px}
@@ -291,7 +293,7 @@ body{overflow:hidden;background:var(--bg)}
 .pop.side.dr{right:0;left:auto!important;border-width:0 0 0 1px;padding-right:max(10px,env(safe-area-inset-right))}
 .pop.side.dl{left:0!important;right:auto;border-width:0 1px 0 0;padding-left:max(10px,env(safe-area-inset-left))}
 .pop.side .pb{grid-template-columns:1fr}.pop.side .pu{min-height:0}
-.quiz{position:fixed;z-index:9;padding:8px}
+.quiz{position:fixed;z-index:9;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 .qc{max-height:100%;padding:10px 16px}.qc h3{font-size:16px;margin:4px 0 8px}.qc .qk{flex-direction:row}
 .qo{gap:5px}.qo button{min-height:36px;padding:5px 10px;font-size:14px}.qf{margin-top:6px;font-size:13px}.qr{margin-top:6px}.qr button{min-height:38px}
 #toasts{top:6px!important;bottom:auto!important;width:min(90%,440px)}.toast{font-size:12px;padding:4px 10px}

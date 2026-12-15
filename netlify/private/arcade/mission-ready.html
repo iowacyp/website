@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pop Squad</title>
 <meta name="theme-color" content="#0f1730">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,7 +26,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyp
 h1,h2,h3{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.band{padding:clamp(16px,3vw,40px) max(4vw,14px)}
+.band{padding:clamp(16px,3vw,40px) max(4vw,14px,env(safe-area-inset-right)) clamp(16px,3vw,40px) max(4vw,14px,env(safe-area-inset-left))}
+header.band{padding-top:calc(clamp(10px,3vw,40px) + env(safe-area-inset-top))}
+body{padding-bottom:env(safe-area-inset-bottom)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -44,7 +46,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 <style>
 .game{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:840px){.game{grid-template-columns:minmax(0,1fr)}}
-.board{position:relative;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:#0b1126;max-width:min(460px,calc((100svh - 70px) * .66));width:100%;margin:0 auto}
+.board{position:relative;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:#0b1126;max-width:min(460px,calc((100svh - 108px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .71));width:100%;margin:0 auto}
 .board canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mini{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-right:auto;font-size:13px;font-variant-numeric:tabular-nums}
 .mini .pl{position:relative;display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 2px;border-radius:999px;background:#0d1430;overflow:hidden;font-weight:700}
@@ -52,7 +54,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .mini .pl>*{position:relative}
 @media(max-width:600px){.top h1{font-size:30px}.top p{display:none}.band{padding-top:10px}}
 .hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 8px;padding:6px 10px;background:#141e3d;border-top:1px solid var(--line)}
-.hud button{pointer-events:auto;background:#24305c;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;white-space:nowrap}
+.hud button{pointer-events:auto;background:#24305c;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:44px;font-size:14px;white-space:nowrap}
 .hud button.wild{border-color:var(--sun);color:var(--sun)}
 .hud button[hidden],.touch-tip{display:none}
 @media(any-pointer:coarse){.ov:not(.show) ~ .touch-tip{display:block;padding:5px 10px 8px;background:#141e3d;color:var(--mute);text-align:center;font-size:14px}}

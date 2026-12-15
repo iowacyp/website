@@ -268,6 +268,7 @@ body .cypp-note{color:var(--sub)}
     { key: 'worryStorm', href: 'worry-storm/', icon: 'worry-storm/icon-192.png?v=2', name: 'Storm Breaker', ages: 'Ages 5–17', c: '#ffd319', text: 'Worries are coming from everywhere! Dodge, power up, and see how long you can last.', isNew: true },
     { key: 'braveQuest', href: 'brave-quest/', icon: 'brave-quest/icon-192.png?v=2', name: 'Loot Legends', ages: 'Ages 5–17', c: '#ff8a1f', text: 'Pick your hero, fight through torchlit dungeons, and claim legendary loot.', isNew: true },
     { key: 'outerReach', href: 'outer-reach/', icon: 'outer-reach/icon-192.png', name: 'Outer Reach', ages: 'Ages 10–17', c: '#9b5cff', text: 'Fly your own ship across 120 star systems. Trade, explore, build a fleet, and crack a very old mystery.', isNew: true },
+    { key: 'bridgeWorks', href: 'bridge-works/', icon: 'bridge-works/icon-192.png', name: 'Bridge Works', ages: 'Ages 8–17', c: '#ff6b3d', text: 'Design a bridge, send a truck across, and see if it holds. When it breaks, build it better.', isNew: true },
     { key: 'holdSteady', href: 'hold-steady/', icon: 'hold-steady/icons/icon-192.png', name: 'Hold the Line', ages: 'Ages 6–18', c: '#2de2e6', text: 'Build your defenses and stop wave after wave before they break through. How many maps can you beat?' },
     { key: 'missionReady', href: 'mission-ready/', icon: 'mission-ready/icons/icon-192.png', name: 'Pop Squad', ages: 'Ages 5–14', c: '#ff3cac', text: 'Aim, match, and pop! Clear the board and help your family make it all the way to homecoming.' }
   ];
@@ -308,7 +309,8 @@ body .cypp-note{color:var(--sub)}
 
   const SCORE_LABELS = {
     worryStorm: ['star earned', 'stars earned'],
-    outerReach: ['system discovered', 'systems discovered']
+    outerReach: ['system discovered', 'systems discovered'],
+    bridgeWorks: ['medal earned', 'medals earned']
   };
   const scoreDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   function scoreCard(game, rows) {

@@ -1,0 +1,27 @@
+.cyp-rotate {
+  box-sizing: border-box;
+  width: min(360px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 24px;
+  overflow: auto;
+  touch-action: pan-y;
+  border: 1px solid #678392;
+  border-radius: 16px;
+  color: #f4f8fb;
+  background: #16242e;
+  font: 16px/1.45 system-ui, sans-serif;
+  text-align: center;
+}
+.cyp-rotate::backdrop { background: #080f17ed; }
+.cyp-rotate h2 { margin: 0 0 8px; font: 750 24px/1.15 system-ui, sans-serif; }
+.cyp-rotate p { margin: 0 0 16px; }
+.cyp-rotate button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #8ab4c5;
+  border-radius: 8px;
+  background: #274350;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
