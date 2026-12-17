@@ -76,6 +76,25 @@ Outer Reach layout: wide screens put the port, tabs and art beside the content; 
 - Outer Reach events: distance flown triggers them, so there is no fixed place or time. Weights for mid-system and rim are in `EVENTS`, spacing is `nextRoam()`, and half of all systems hide a signal on the rim (`seedRim()`). Encounter text for them is in `ENC` under `drift` and `deep`.
 - Hold the Line: stressors dart, stall, and rush, and wave order shuffles after wave 3. Big stressors "rattle" a skill; tapping it in time braces it. Tuning: `RATTLE` and `setPace()` in `hold-steady.html`.
 
+**Loot Legends: risk and reward.** All tuning is in `brave-quest.html`.
+
+- A trip is `hero.run`. Its gold and everything in the bag are at risk until the hero gets home, by the stairs or a Way-Home Scroll. Banked gold (`hero.gold`), worn gear, levels, talents and the stash are always safe.
+- At the stairs the player picks: go deeper (gold and rare-find bonuses grow each floor, and the next floor's `OMENS` entry is shown first) or go home.
+- A fall leaves the pack on that floor (`hero.lost`), puts out the waypoints and restarts at Floor 1. Falling again while carrying loot replaces the old pack. Ages 5-7 keep their waypoints, never lose a pack for good, and get free scrolls (`STAKES`).
+- Quitting mid-floor is safe: the game reopens on the same floor with the same health. Opened chests and beaten bosses stay that way.
+- Loot: `GOODS` are treasures to sell, gear is rarer (`DROPS`), and Legendaries (`UNIQUES`, `POWERS`) each change how the hero plays. The first boss win always drops a Legendary.
+- Gold buys from the display case (`CASE_PRICE`), bag slots (`BAG_UP`) and potion slots (`BELT_UP`). Saving for an item locks its price.
+- Basic attack strength is `BASIC` and `BASIC_CLS`. Skills use full power.
+- Gear art: `drawHero()` and `itemCanvas()` share the same drawings, so the hero wears what the bag shows. Looks run from 0 (rags) to 5 (Legendary).
+
+**Loot Legends: skills.** Also all in `brave-quest.html`.
+
+- Skill tree: `TREE`, five paths per hero, eight nodes each, all the same shape. The two middle nodes are a fork: learning one closes the other. Every node keeps its coping skill or strength. Starting over costs gold (free for ages 5-7).
+- Abilities: `TACTICS` holds ten tactical abilities (Slow Time, Decoy, Ice Wall and so on). A hero learns one at each level in `PICK_LVLS`, choosing from three. The first choice always includes Slow Time. Heroes carry three skills at a time (`hero.slots`) and swap outside of fights.
+- Leveling: `xpNeed()`, max level 30. Older heroes are converted once in `upgradeSave()`: same experience on the new curve, all points returned.
+- Buddy: caged on Floor 7 and below (`DOG_FLOOR`; Floor 6 for ages 5-7) until freed. That opens the Buddy path.
+- Controls: `BIND` lists the actions. Changes are saved on the device under `keys`.
+
 ## Questions
 
 `src/arcade-app/questions.js` holds every question: `{ id, topic, ages, prompt, correct, wrong, teach, src }`. Never reuse or renumber an id, because missed-question tracking keys on it. 53 questions tagged `src: "new"` still need a content review. The review page at `/arcade/game/questions.html` filters by age, topic, and "new only".
