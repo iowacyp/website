@@ -142,6 +142,16 @@
   status = 200
 
 [[redirects]]
+  from = "/arcade/game/light-fingers/"
+  to = "/.netlify/functions/arcade?page=light-fingers"
+  status = 200
+
+[[redirects]]
+  from = "/arcade/game/clearstone/"
+  to = "/.netlify/functions/arcade?page=clearstone"
+  status = 200
+
+[[redirects]]
   from = "/arcade/play"
   to = "/.netlify/functions/arcade-play"
   status = 200

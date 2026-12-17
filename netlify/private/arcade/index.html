@@ -269,6 +269,8 @@ body .cypp-note{color:var(--sub)}
     { key: 'braveQuest', href: 'brave-quest/', icon: 'brave-quest/icon-192.png?v=2', name: 'Loot Legends', ages: 'Ages 5–17', c: '#ff8a1f', text: 'Pick your hero, fight through torchlit dungeons, and claim legendary loot.', isNew: true },
     { key: 'outerReach', href: 'outer-reach/', icon: 'outer-reach/icon-192.png', name: 'Outer Reach', ages: 'Ages 10–17', c: '#9b5cff', text: 'Fly your own ship across 120 star systems. Trade, explore, build a fleet, and crack a very old mystery.', isNew: true },
     { key: 'bridgeWorks', href: 'bridge-works/', icon: 'bridge-works/icon-192.png', name: 'Bridge Works', ages: 'Ages 8–17', c: '#ff6b3d', text: 'Design a bridge, send a truck across, and see if it holds. When it breaks, build it better.', isNew: true },
+    { key: 'lightFingers', href: 'light-fingers/', icon: 'light-fingers/icon-192.png', name: 'Light Fingers', ages: 'Ages 8–17', c: '#ff4d5e', text: 'A gem is missing! Read the clues, work out where everyone was, and catch the thief.', isNew: true },
+    { key: 'clearstone', href: 'clearstone/', icon: 'clearstone/icon-192.png', name: 'Clearstone', ages: 'Ages 7–17', c: '#4fd18b', text: 'Spin the cube, dive inside, and drop stones into place. Clear it all to free the hidden crystal.', isNew: true },
     { key: 'holdSteady', href: 'hold-steady/', icon: 'hold-steady/icons/icon-192.png', name: 'Hold the Line', ages: 'Ages 6–18', c: '#2de2e6', text: 'Build your defenses and stop wave after wave before they break through. How many maps can you beat?' },
     { key: 'missionReady', href: 'mission-ready/', icon: 'mission-ready/icons/icon-192.png', name: 'Pop Squad', ages: 'Ages 5–14', c: '#ff3cac', text: 'Aim, match, and pop! Clear the board and help your family make it all the way to homecoming.' }
   ];
@@ -310,7 +312,9 @@ body .cypp-note{color:var(--sub)}
   const SCORE_LABELS = {
     worryStorm: ['star earned', 'stars earned'],
     outerReach: ['system discovered', 'systems discovered'],
-    bridgeWorks: ['medal earned', 'medals earned']
+    bridgeWorks: ['medal earned', 'medals earned'],
+    lightFingers: ['case solved', 'cases solved'],
+    clearstone: ['puzzle cleared', 'puzzles cleared']
   };
   const scoreDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   function scoreCard(game, rows) {
