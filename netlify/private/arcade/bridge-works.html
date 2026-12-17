@@ -82,6 +82,13 @@ button:hover:not(:disabled),a.btn:hover{background:#375967}button:disabled{opaci
 #chart{width:100%;height:132px;display:block}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:sticky;bottom:calc(-18px - var(--sb));background:var(--ink);padding:10px 0 calc(16px + var(--sb))}.acts .go{flex:1 1 150px;font-size:18px;min-height:52px}
 .gain{display:flex;gap:8px 16px;flex-wrap:wrap;font-weight:700;color:var(--sign);margin-bottom:12px}
+.ladder{display:grid;gap:4px;margin:12px 0}.ladder button{display:grid;grid-template-columns:1fr auto;gap:0 12px;text-align:left;justify-items:start;min-height:48px;background:var(--ink2);padding:8px 12px}.ladder button:hover{background:var(--ink3)}.ladder small{font-weight:500;color:var(--sub);font-size:14px}.ladder button{align-items:center}.ladder b{font:700 21px/1 var(--hd);grid-column:2;grid-row:1;justify-self:end}.ladder em{font-style:normal;font-weight:700;font-size:14px;grid-column:2;justify-self:end}.ladder .h em{color:var(--good)}.ladder .x em{color:var(--bad)}
+.big{font:700 64px/1 var(--hd);color:var(--sign);margin:4px 0 2px}
+/* records */
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:14px;margin-top:14px}.rc{background:var(--ink2);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}.rc svg.th{display:block;width:100%;height:auto;aspect-ratio:240/116}
+.rc .in{padding:12px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;align-content:start;flex:1}.rc h3+small,.rc p small{color:var(--sub);font-size:15px}.rc .v{font:700 44px/1 var(--hd);color:var(--sign);margin-top:8px}.rc ol{margin:8px 0 0;padding:0;list-style:none}.rc li{display:flex;gap:10px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--ink3);font-size:15px}.rc li b{font:700 18px var(--hd);white-space:nowrap}.rc button{margin-top:10px;justify-self:start}
+.rc.none .in{color:var(--sub)}.rc.none h3{color:var(--txt)}
+.tbl{width:100%;border-collapse:collapse;margin-top:10px}.tbl th,.tbl td{text-align:left;padding:9px 10px 9px 0;border-top:1px solid var(--ink3);vertical-align:top}.tbl th{color:var(--sub);font-weight:500;border:0}.tbl td:first-child{font-weight:700}.tbl small{display:block;color:var(--sub);font-size:14px}
 /* notebook */
 .nb{display:grid;grid-template-columns:280px 1fr;gap:22px;align-items:start}.nl{display:grid;gap:4px}.nl button{justify-content:flex-start;text-align:left;background:transparent;min-height:46px}.nl button[aria-current=true]{background:#fff;color:var(--ink)}.nl button:disabled{font-weight:500}
 .note{max-width:680px}.note canvas{width:100%;aspect-ratio:2/1;background:#1a3f57;border-radius:8px;display:block;margin:12px 0 8px;touch-action:pan-y}.note p{margin-bottom:10px;font-size:17px;max-width:62ch}
@@ -93,7 +100,8 @@ select{font:inherit;min-height:44px;border-radius:6px;background:var(--ink3);col
 @media (max-width:760px){#rep{top:auto;width:100%;max-height:62%;border-radius:14px 14px 0 0;padding-top:16px}#rep h2{font-size:32px}.nb{grid-template-columns:1fr}.nl{display:flex;overflow-x:auto;margin:0 -16px;padding:4px 16px}.nl button{flex:none;background:var(--ink2)}.cards{grid-template-columns:1fr 1fr;gap:8px}.card .tx{flex-direction:column;align-items:flex-start}.card h3{font-size:18px}
 #bot{flex-wrap:wrap}#pal{flex:1 1 100%}#testB{flex:1}#insp{bottom:calc(146px + var(--sb))}#botR{flex:1;display:flex;gap:8px}#top h2{font-size:19px}}
 @media (min-width:761px){#botR{display:contents}}
-@media (max-height:480px){#top{padding-top:calc(4px + var(--st));padding-bottom:4px}#side{top:calc(58px + var(--st));flex-direction:row-reverse;flex-wrap:wrap;max-width:150px}#bot{flex-wrap:nowrap;padding-top:4px}#pal{flex:1}#botR{display:contents}#testB{flex:none}.mat{min-height:48px}#rep{top:0;width:min(400px,60%);max-height:none;border-radius:0}#title h1{font-size:60px}#title p{display:none}#insp{bottom:calc(66px + var(--sb))}#brief{top:calc(58px + var(--st));max-height:calc(100% - 130px);overflow:auto}}
+@media (max-height:480px){#top{padding-top:calc(4px + var(--st));padding-bottom:4px}#side{top:calc(58px + var(--st));flex-direction:row-reverse;flex-wrap:wrap;max-width:150px}.big{font-size:44px}#rep .acts{flex-wrap:nowrap;overflow-x:auto;padding:6px 0 calc(8px + var(--sb));margin-top:10px}#rep .acts button{flex:none;min-height:44px;font-size:16px}#bot{flex-wrap:nowrap;padding-top:4px}#pal{flex:1}#botR{display:contents}#testB{flex:none}.mat{min-height:48px}#rep{top:0;width:min(400px,60%);max-height:none;border-radius:0}#title h1{font-size:60px}#title p{display:none}#insp{bottom:calc(66px + var(--sb))}#brief{top:calc(58px + var(--st));max-height:calc(100% - 130px);overflow:auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-height:480px) and (orientation:landscape){
 #title{padding-top:calc(12px + var(--st));padding-bottom:calc(12px + var(--sb));overflow:auto}
 #title h1{font-size:clamp(54px,12dvh,82px)}
@@ -101,7 +109,6 @@ select{font:inherit;min-height:44px;border-radius:6px;background:var(--ink3);col
 #title .tb{padding-top:16px;gap:6px}
 #title .tb .go{min-height:44px}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="../orientation.css">
 <script src="../orientation.js" defer></script>
@@ -112,13 +119,13 @@ select{font:inherit;min-height:44px;border-radius:6px;background:var(--ink3);col
 <section id="title" class="scr">
   <h1>Bridge<br>Works</h1>
   <p>Design it. Test it. Watch it break. Build it better.</p>
-  <div class="tb"><button class="go" id="bPlay" type="button">Start building</button><button id="bFree" type="button">Free build</button><button id="bNote" type="button">Notebook</button><button id="bRec" type="button">My record</button><a class="btn" href="../">Back to the Arcade</a></div>
+  <div class="tb"><button class="go" id="bPlay" type="button">Start building</button><button id="bFree" type="button">Free build</button><button id="bBoard" type="button">Records</button><button id="bNote" type="button">Notebook</button><button id="bRec" type="button">My progress</button><a class="btn" href="../">Back to the Arcade</a></div>
 </section>
 <section id="page" class="scr page" hidden><div class="wrap" id="pg"></div></section>
 <div id="play" hidden>
   <div id="top"><button class="sq flat" id="bBack" type="button" aria-label="Back to challenges"><svg class="ic"><path d="M14 5l-7 6 7 6"/></svg></button><div id="lvInfo"><h2 id="lvN"></h2></div>
     <div id="money"></div><button class="sq flat" id="bUndo" type="button" aria-label="Undo"><svg class="ic"><path d="M8 5L4 9l4 4M4 9h9a5 5 0 010 10h-3"/></svg></button><button class="sq flat" id="bRedo" type="button" aria-label="Redo"><svg class="ic"><path d="M14 5l4 4-4 4M18 9H9a5 5 0 000 10h3"/></svg></button></div>
-  <div id="side"><button class="sq" id="bBrief" type="button" aria-label="Show the challenge"><svg class="ic"><path d="M11 10v7M11 5.5v.5"/><circle cx="11" cy="11" r="9"/></svg></button><button class="sq" id="bMir" type="button" aria-pressed="false" aria-label="Mirror: build both sides at once" title="Mirror"><svg class="ic"><path d="M11 3v16M8 6L3 16h5zM14 6l5 10h-5z"/></svg></button><button class="sq" id="bHeat" type="button" aria-pressed="false" aria-label="Show stress from the last test" title="Last test"><svg class="ic"><path d="M3 18l4-6 4 3 4-9 4 5"/></svg></button><button class="sq" id="bSnd" type="button" aria-label="Sound"></button><button class="sq" id="bClr" type="button" aria-label="Clear the design"><svg class="ic"><path d="M4 6h14M9 6V4h4v2M6 6l1 13h8l1-13"/></svg></button></div>
+  <div id="side"><button class="sq" id="bBrief" type="button" aria-label="Show the challenge"><svg class="ic"><path d="M11 10v7M11 5.5v.5"/><circle cx="11" cy="11" r="9"/></svg></button><button class="sq" id="bMir" type="button" aria-pressed="false" aria-label="Mirror: build both sides at once" title="Mirror"><svg class="ic"><path d="M11 3v16M8 6L3 16h5zM14 6l5 10h-5z"/></svg></button><button class="sq" id="bHeat" type="button" aria-pressed="false" aria-label="Show stress from the last test" title="Last test"><svg class="ic"><path d="M3 18l4-6 4 3 4-9 4 5"/></svg></button><button class="sq" id="bLoad" type="button" aria-label="Load test: see how much this bridge can hold" title="Load test"><svg class="ic"><path d="M8 7a3 3 0 116 0M6 7h10l3 12H3zM11 10v5M8.500 13l2.500 2.500 2.500-2.500"/></svg></button><button class="sq" id="bSnd" type="button" aria-label="Sound"></button><button class="sq" id="bClr" type="button" aria-label="Clear the design"><svg class="ic"><path d="M4 6h14M9 6V4h4v2M6 6l1 13h8l1-13"/></svg></button></div>
   <div id="brief" role="dialog" aria-label="Challenge"></div><div id="insp" hidden></div>
   <div id="bot"><div id="pal" role="toolbar" aria-label="Materials"></div><div id="botR"><button class="mat tool" id="tMove" type="button" aria-pressed="false"><svg class="ic"><path d="M11 3v16M3 11h16M8 6l3-3 3 3M8 16l3 3 3-3M6 8l-3 3 3 3M16 8l3 3-3 3"/></svg>Move</button><button class="mat tool" id="tErase" type="button" aria-pressed="false"><svg class="ic"><path d="M4 14l8-9 6 5-7 8H7z M10 8l6 5"/></svg>Erase</button><button class="go" id="testB" type="button">Test</button></div></div>
   <div id="run" hidden><button id="bStop" type="button">Stop</button><button id="bSpd" type="button">Speed 1×</button><div id="peak"></div><span class="sp"></span><div class="lg"><span><i style="background:var(--pull)"></i>Pulled</span><span><i style="background:var(--push)"></i>Pushed</span></div></div>
@@ -150,9 +157,25 @@ const VEH = {
   ambo:   { n: 'Ambulance',         ax: [[0, 2200], [3.6, 3600]], r: .45, v: 3.8 },
   bus:    { n: 'School bus',        ax: [[0, 3800], [5.6, 7600]], r: .5, v: 3.4 },
   cargo:  { n: 'Guard cargo truck', ax: [[0, 4200], [3.4, 5200], [4.8, 5200]], r: .56, v: 3.4 },
-  rig:    { n: 'Tractor-trailer with a bulldozer', ax: [[0, 4600], [3.6, 6400], [4.9, 6400], [10.2, 6200], [11.5, 6200]], r: .52, v: 3 }
+  combine:{ n: 'Combine harvester', ax: [[0, 11500], [3.9, 5500]], r: .8, v: 3, h: 4.6 },
+  fire:   { n: 'Ladder fire truck', ax: [[0, 7000], [5.2, 8500], [6.6, 8500]], r: .54, v: 3.6, h: 4 },
+  rig:    { n: 'Tractor-trailer with a bulldozer', ax: [[0, 4600], [3.6, 6400], [4.9, 6400], [10.2, 6200], [11.5, 6200]], r: .52, v: 3 },
+  // The load test. These are here to find out what a bridge can really take.
+  grain:  { n: 'Loaded grain truck', ax: [[0, 5400], [4, 7600], [5.3, 7600], [12, 7700], [13.3, 7700]], r: .52, v: 3, h: 4.2 },
+  crane:  { n: 'Mobile crane', ax: [[0, 12000], [1.8, 12000], [4.6, 12000], [6.3, 12000], [8, 12000]], r: .62, v: 3, h: 4.6 },
+  turbine:{ n: 'Wind turbine tower', ax: [[0, 6000], [3.8, 9000], [5.1, 9000], [13, 11200], [14.4, 11200], [15.8, 11200], [17.2, 11200], [18.6, 11200]], r: .5, v: 3, h: 5.6 },
+  house:  { n: 'Farmhouse on a house mover', ax: [[0, 8000], [4, 11500], [5.3, 11500], [12, 13800], [13.4, 13800], [14.8, 13800], [16.2, 13800], [17.6, 13800]], r: .5, v: 3, h: 9 },
+  loco:   { n: 'Locomotive on a heavy hauler', ax: [[0, 10000], [4, 15000], [5.4, 15000], [10, 15000], [11.4, 15000], [12.8, 15000], [14.2, 15000], [17, 15000], [18.4, 15000], [19.8, 15000], [21.2, 15000]], r: .5, v: 3, h: 6 },
+  haul:   { n: 'Mining haul truck', ax: [[0, 80000], [5.9, 160000]], r: 1.55, v: 3, h: 7.4 },
+  rocket: { n: 'Space rocket on its transporter', ax: Array.from({ length: 16 }, (_, i) => [i * 1.6, 31250]), r: .55, v: 3, h: 7.6 }
 };
 const vehMass = k => VEH[k].ax.reduce((s, a) => s + a[1], 0);
+
+// The most weight that can be on the bridge at the same moment, for vehicles in a row.
+function onBridge(list, span) {
+  const ax = []; let o = 0; list.forEach(k => { VEH[k].ax.forEach(a => ax.push([o + a[0], a[1]])); o += VEH[k].ax[VEH[k].ax.length - 1][0] + 5.5; });
+  return Math.max(...ax.map(a => ax.reduce((s, b) => s + (b[0] >= a[0] && b[0] - a[0] <= span ? b[1] : 0), 0)));
+}
 
 function makeWorld(lv, design, opt = {}) {
   const N = [], B = [], at = new Map(), str = opt.strength || 1;
@@ -196,13 +219,14 @@ function contact(W, w, r) {
   return best;
 }
 function breakBar(W, b, why) {
-  b.dead = true; b.why = why; b.tb = W.t; const p = W.N[b.a], q = W.N[b.b], mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
+  const late = W.done === 'fell'; b.dead = true; if (!late) b.why = why; b.tb = W.t; const p = W.N[b.a], q = W.N[b.b], mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
   const front = W.V.length ? W.V[0].w[0].x : 0;
-  W.breaks.push({ id: b.id, m: b.m, why, L: b.L0, t: W.t, x: (p.x0 + q.x0) / 2, y: (p.y0 + q.y0) / 2, vx: front, u: b.pk });
-  W.snaps.push({ x: mx, y: my, m: b.m });
+  W.breaks.push({ id: b.id, m: b.m, why, L: b.L0, t: W.t, x: (p.x0 + q.x0) / 2, y: (p.y0 + q.y0) / 2, vx: front, u: b.pk, mx, my, late });
+  W.snaps.push({ x: mx, y: my, m: b.m, L: b.L0, an: Math.atan2(q.y - p.y, q.x - p.x), late });
+  const kick = why === 'cut' ? .8 : b.m === 'cable' ? 7 : 2.4, ux = (q.x - p.x) / (b.L || 1), uy = (q.y - p.y) / (b.L || 1), sg = why === 'pull' ? 1 : .35, side = (b.id % 2 ? 1 : -1) * kick * .6;
   [b.a, b.b].forEach((e, i) => { // the two broken halves hang on and fall
     const n = W.N[e], kg = Math.max(12, MATS[b.m].kg * b.L0 / 4), id = W.N.length;
-    W.N.push({ x: mx, y: my, x0: mx, y0: my, vx: (p.vx + q.vx) / 2 + (i ? 1 : -1) * .8, vy: (p.vy + q.vy) / 2, m: kg, wt: kg, fx: 0, fy: 0, fix: false });
+    W.N.push({ x: mx, y: my, x0: mx, y0: my, vx: (p.vx + q.vx) / 2 + (i ? 1 : -1) * ux * kick * sg - uy * side, vy: (p.vy + q.vy) / 2 + (i ? 1 : -1) * uy * kick * sg + ux * side, m: kg, wt: kg, fx: 0, fy: 0, fix: false });
     const L = Math.max(.2, Math.hypot(mx - n.x, my - n.y)), k = 2e5;
     W.B.push({ id: -1, half: true, a: e, b: id, m: b.m, L0: L, k, c: .2 * Math.sqrt(k * kg), T: 1e9, C: b.m === 'cable' ? 0 : 1e9, f: 0, pT: 0, pC: 0, pk: 0, dead: false, L });
   });
@@ -224,7 +248,7 @@ function step(W) {
     if (b.half) continue;
     b.f += (f - b.f) * soft;
     const u = b.f >= 0 ? b.f / b.T : b.C ? -b.f / b.C : 0; b.u = u;
-    if (t > .3) { if (b.f > b.pT) b.pT = b.f; if (-b.f > b.pC) b.pC = -b.f; if (u > b.pk) b.pk = u; if (u > mU) { mU = u; mB = b.id; } }
+    if (t > .3 && W.done !== 'fell') { if (b.f > b.pT) b.pT = b.f; if (-b.f > b.pC) b.pC = -b.f; if (u > b.pk) b.pk = u; if (u > mU) { mU = u; mB = b.id; } }
     if (u >= 1) (W._br || (W._br = [])).push(b);
   }
   if (mU > W.maxU) { W.maxU = mU; W.maxBar = mB; W.maxAt = W.V.length ? W.V[0].w[0].x : 0; } W.nowU = mU;
@@ -236,7 +260,7 @@ function step(W) {
       a.fx = 0; a.fy = -a.m * G9; a.on = false;
       const c = contact(W, a, V.D.r);
       if (c) {
-        const kn = a.m * G9 / .045, cn = .5 * 2 * Math.sqrt(kn * a.m); let sx = 0, sy = 0, p, q, s;
+        const kn = a.m * G9 / .045, cn = Math.min(1.2e5, Math.sqrt(kn * a.m)); let sx = 0, sy = 0, p, q, s;
         if (c.bar) { p = N[c.bar.a]; q = N[c.bar.b]; s = c.flip ? 1 - c.t : c.t; sx = p.vx * (1 - s) + q.vx * s; sy = p.vy * (1 - s) + q.vy * s; }
         const rx = a.vx - sx, ry = a.vy - sy, vn = rx * c.nx + ry * c.ny; let Fn = kn * c.pen - cn * vn; Fn = Fn < 0 ? 0 : Math.min(Fn, a.m * G9 * 4);
         const tx = c.ny, ty = -c.nx, vt = rx * tx + ry * ty, tgt = go ? V.D.v : 0, lim = .85 * Fn;
@@ -250,13 +274,17 @@ function step(W) {
       const p = w[i - 1], q = w[i], dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1e-6, L0 = V.D.ax[i][0] - V.D.ax[i - 1][0], ux = dx / L, uy = dy / L, k = 2.5e6;
       const F = k * (L - L0) + 3e4 * ((q.vx - p.vx) * ux + (q.vy - p.vy) * uy); p.fx += F * ux; p.fy += F * uy; q.fx -= F * ux; q.fy -= F * uy;
     }
-    for (const a of w) { if (a.y < floor) { a.fx -= a.vx * a.m * 3; a.fy += -a.vy * a.m * 4 + a.m * G9 * .75; } a.vx += a.fx / a.m * DT; a.vy += a.fy / a.m * DT; a.x += a.vx * DT; a.y += a.vy * DT; if (a.y < floor - 2.2) { a.y = floor - 2.2; a.vy = 0; } }
+    if (W.breaks.length && w.length > 3) { // once things fall, long loads stay stiff instead of folding like a chain
+      const from = w.length > 5 && V.D.ax[3][0] - V.D.ax[2][0] > 3 ? 3 : 0, p = w[from], q = w[w.length - 1], L0 = V.D.ax[w.length - 1][0] - V.D.ax[from][0], dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1e-6, ux = dx / L, uy = dy / L;
+      const F = 4e6 * (L - L0) + 1.2e5 * ((q.vx - p.vx) * ux + (q.vy - p.vy) * uy); p.fx += F * ux; p.fy += F * uy; q.fx -= F * ux; q.fy -= F * uy;
+    }
+    for (const a of w) { if (a.y < floor) { a.fx -= a.vx * a.m * 3; a.fy += -a.vy * a.m * 4 + a.m * G9 * .75; } a.vx += a.fx / a.m * DT; a.vy += a.fy / a.m * DT; a.x += a.vx * DT; a.y += a.vy * DT; if (a.y < floor - .9) { a.y = floor - .9; a.vy = 0; a.vx *= .97; } }
   }
   for (const n of N) {
     if (n.fix) { n.vx = n.vy = 0; continue; }
     if (n.y < floor) { n.fx -= n.vx * n.m * 4; n.fy += -n.vy * n.m * 4 + n.m * G9 * .7; }
     const d = 1 - .35 * DT; n.vx = (n.vx + n.fx / n.m * DT) * d; n.vy = (n.vy + n.fy / n.m * DT) * d; n.x += n.vx * DT; n.y += n.vy * DT;
-    if (n.y < floor - 2.6) { n.y = floor - 2.6; n.vy = 0; n.vx *= .9; }
+    if (n.y < floor - 1) { n.y = floor - 1; n.vy = 0; n.vx *= .9; }
   }
   if (lv.cut && W.cut === -1 && W.V.length && !W.done) { // the surprise: the hardest-working diagonal is removed mid-crossing
     const v = W.V[0].w; if ((v[0].x + v[v.length - 1].x) / 2 > lv.span * .4) {
@@ -269,6 +297,7 @@ function step(W) {
     for (const V of W.V) { for (const a of V.w) if (a.y < Math.min(0, W.dh) - 2.4) W.done = 'fell'; if (V.w[V.w.length - 1].x < lv.span + .6) all = false; }
     if (all && !W.done) W.done = 'cross'; else if (!W.done && t > W.limit) W.done = 'stuck';
     if (W.done) W.tDone = t;
+    if (W.done === 'fell') for (const b of B) if (!b.half) { b.T *= .4; b.C *= .4; } // the wreck keeps tearing apart; these late breaks are never counted in the report
   }
   W._n = (W._n || 0) + 1;
   if (W._n % 75 === 0) { if (W.V.length && !W.done) W.hist.push([W.V[0].w[0].x, mU]); let s = 0; for (const n of N) if (n.key && n.y0 - n.y > s) s = n.y0 - n.y; if (!W.done && s > W.sag) W.sag = s; }
@@ -287,7 +316,7 @@ const REG = [
 ];
 const LEVELS = [
   { id: 'a1', r: 0, n: 'First Crossing', span: 6, g: 1, up: 4, down: -3, water: -4, anchors: bank(6, 0, [[0, -2], [6, -2]]), mats: ['road', 'timber'], veh: ['cart'],
-    brief: 'Get a farm tractor across the creek. Lay a road, then give it something to lean on.', hint: 'Look at where the road sags in the test. What could hold up that spot?', note: 'forces' },
+    brief: 'Get a farm tractor across the creek. Lay a road, then give it something to lean on. Every test vehicle is remote controlled, so nobody’s inside.', hint: 'Look at where the road sags in the test. What could hold up that spot?', note: 'forces' },
   { id: 'a2', r: 0, n: 'The Wobbly Square', span: 6, g: 1, up: 4, down: -3, water: -4, anchors: bank(6), mats: ['road', 'timber'], veh: ['cart'],
     brief: 'No cliff supports this time. The bridge has to hold its own shape between the two banks.', hint: 'Squares can lean over without any piece getting longer or shorter. Which shape can’t?', note: 'triangles' },
   { id: 'a3', r: 0, n: 'Heavier Haul', span: 8, g: 1, up: 4, down: -3, water: -4, anchors: bank(8), mats: ['road', 'timber'], veh: ['pickup'],
@@ -336,7 +365,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2;
 const A = window.CYPArcade || null, KEY = 'bridgeWorks', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const money = n => '$' + Math.round(n).toLocaleString('en-US'), kN = n => (n / 1000).toFixed(n < 1e4 ? 1 : 0) + ' kN', pct = u => Math.round(u * 100) + '%';
-const blank = () => ({ v: 1, xp: 0, done: {}, designs: {}, notes: [], ach: [], tests: 0, improved: 0, free: { span: 16, veh: 'cargo', wind: 0, masts: 1 } });
+const blank = () => ({ v: 1, xp: 0, done: {}, designs: {}, notes: [], ach: [], tests: 0, improved: 0, rec: {}, top: 0, free: { span: 16, veh: 'cargo', wind: 0, masts: 1 } });
 let S = blank(), playMarked = false;
 function load() { let g = null; try { g = A ? A.get().games[KEY] : null; } catch (e) { } S = Object.assign(blank(), g || {}); }
 function save() { if (A) A.saveGame(KEY, S); }
@@ -360,6 +389,9 @@ const ACH = [
   ['sym', 'Mirror Image', 'Pass a span of 12 m or more with a perfectly symmetrical design.'],
   ['storm', 'Stormproof', 'Pass both wind challenges.'],
   ['backup', 'Plan B', 'Pass Backup Plan.'],
+  ['lift', 'Heavy Lifter', 'Hold 30 t on one bridge at once.'],
+  ['titan', 'Titan', 'Hold 100 t on one bridge at once.'],
+  ['board', 'In the Record Book', 'Get on the records board in six categories.'],
   ['all', 'Every Gap Closed', 'Pass all 20 challenges.']
 ];
 /* ===== SOUND ===== */
@@ -372,11 +404,12 @@ const Snd = (() => {
     place: m => tone(m === 'steel' ? 620 : m === 'cable' ? 880 : 300, .12, .09), del: () => tone(260, .14, .08, 'triangle', 130), no: () => tone(150, .16, .08, 'square', 110),
     snap: m => { noise(.22, m === 'steel' || m === 'cable' ? .25 : .35, m === 'steel' ? 5200 : 2400); if (m === 'steel' || m === 'cable') tone(1400, .4, .06, 'sine', 500); }, splash: () => noise(.9, .3, 900),
     win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .4, .09, 'triangle', 0, i * .11)), med: i => tone(700 + i * 180, .3, .07, 'sine', 0, .1 * i),
+    crash(big) { noise(big ? 1.7 : .8, big ? .55 : .35, big ? 420 : 700); tone(big ? 92 : 120, big ? 1.5 : .7, big ? .3 : .16, 'sine', 30); if (big) { noise(.35, .4, 3800); tone(210, 1.1, .05, 'sawtooth', 70, .1); } },
     engine(v) { const c = ctx(); if (!c) return; if (!eng) { eng = c.createOscillator(); const f = c.createBiquadFilter(); eg = c.createGain(); eng.type = 'sawtooth'; eng.frequency.value = 46; f.type = 'lowpass'; f.frequency.value = 170; eg.gain.value = 0; eng.connect(f).connect(eg).connect(c.destination); eng.start(); } eg.gain.setTargetAtTime(on() ? v * .09 : 0, c.currentTime, .15); eng.frequency.setTargetAtTime(40 + v * 16, c.currentTime, .2); }
   };
 })();
 /* ===== STATE ===== */
-let mode = 'title', lv = null, design = [], undo = [], redo = [], mat = 'road', tool = 'draw', mirror = false, heat = false, sel = -1, last = null, W = null, run = null, speed = 1, drag = null, cam = { x: 0, y: 0, s: 30 }, fitS = 30, VW = 0, VH = 0, DPR = 1, T = 0, hoverPt = null, kb = null, coach = 0, ghost = null, parts = [], shake = 0, rep = null, fails = 0;
+let mode = 'title', lv = null, design = [], undo = [], redo = [], mat = 'road', tool = 'draw', mirror = false, heat = false, sel = -1, last = null, W = null, run = null, speed = 1, drag = null, cam = { x: 0, y: 0, s: 30 }, fitS = 30, VW = 0, VH = 0, DPR = 1, T = 0, hoverPt = null, kb = null, coach = 0, ghost = null, parts = [], waves = [], shake = 0, flow = 1, rep = null, fails = 0;
 const cv = $('cv'), cx = cv.getContext('2d');
 const say = t => { $('live').textContent = t; };
 let toastT; function toast(t, ms = 2600) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, ms); }
@@ -389,7 +422,7 @@ function insets() {
 }
 function fit(snap = true) {
   const i = insets(), w = VW - i.l - i.r, h = VH - i.t - i.b, xs = lv.anchors.map(a => a[0]), x0 = Math.min(0, ...xs) - Math.max(1.6, lv.span * .1), x1 = Math.max(lv.span, ...xs) + Math.max(1.6, lv.span * .1);
-  const y0 = Math.max(lv.water - .8, lv.down - 2), y1 = lv.up + .8; const s = Math.min(w / (x1 - x0), h / (y1 - y0)), t = { s, x: (x0 + x1) / 2 - (i.l - i.r) / 2 / s, y: (y0 + y1) / 2 + (i.t - i.b) / 2 / s };
+  const y0 = Math.max(lv.water - .8, lv.down - 2), y1 = Math.max(lv.up + .8, run && run.load ? (VEH[run.load.k].h || 3) + (lv.dh || 0) + 1 : 0); const s = Math.min(w / (x1 - x0), h / (y1 - y0)), t = { s, x: (x0 + x1) / 2 - (i.l - i.r) / 2 / s, y: (y0 + y1) / 2 + (i.t - i.b) / 2 / s };
   fitS = s; camT = t; if (snap) Object.assign(cam, t);
 }
 let camT = null;
@@ -464,15 +497,15 @@ $('brief').addEventListener('click', e => { const b = e.target.closest('[data-b]
 /* ===== SCREENS ===== */
 const openCount = () => LEVELS.filter(l => S.done[l.id]).length + 3;
 function show(m) {
-  mode = m; $('title').hidden = m !== 'title'; $('page').hidden = !['map', 'notes', 'rec', 'free'].includes(m); $('play').hidden = m !== 'build' && m !== 'run'; if (m !== 'run') Snd.engine(0);
+  mode = m; $('title').hidden = m !== 'title'; $('page').hidden = !['map', 'notes', 'rec', 'board', 'free'].includes(m); $('play').hidden = m !== 'build' && m !== 'run'; if (m !== 'run') Snd.engine(0);
   if (m === 'title') titleScene(); if (!$('page').hidden) $('page').scrollTop = 0; $('toast').hidden = true;
 }
-function thumb(l) {
+function thumb(l, dsg) {
   const w = 240, h = 116, R = REG[l.r], xs = l.anchors.map(a => a[0]), x0 = Math.min(0, ...xs) - 3, x1 = Math.max(l.span, ...xs) + 3, s = Math.min(w / (x1 - x0), h / 13), ox = w / 2 - (x0 + x1) / 2 * s, oy = 62 + (l.up > 7 ? 8 : 0), X = x => (ox + x * s).toFixed(1), Y = y => (oy - y * s).toFixed(1);
   let o = '<rect width="240" height="116" fill="' + R.sky[0] + '"/><rect y="40" width="240" height="76" fill="' + R.sky[1] + '" opacity=".55"/><path d="M0 70Q60 34 120 60T240 50V116H0Z" fill="' + R.hill[1] + '"/><rect x="0" y="' + Y(l.water) + '" width="240" height="90" fill="' + R.water + '"/>';
   o += '<path d="M0 116V' + Y(0) + 'H' + X(0) + 'L' + X(.3) + ' 116ZM240 116V' + Y(l.dh || 0) + 'H' + X(l.span) + 'L' + X(l.span - .3) + ' 116Z" fill="' + R.ground + '"/>';
   (l.piers || []).forEach(p => o += '<path d="M' + X(p[0] - .7) + ' 116V' + Y(p[1]) + 'H' + X(p[0] + .7) + 'V116Z" fill="#8d8a80"/>'); (l.masts || []).forEach(p => o += '<path d="M' + X(p[0]) + ' ' + Y(p[1]) + 'V' + Y(p[2]) + '" stroke="#49555e" stroke-width="4"/>');
-  if (S.done[l.id]) (S.designs[l.id] || []).forEach(b => o += '<path d="M' + X(b[1]) + ' ' + Y(b[2]) + 'L' + X(b[3]) + ' ' + Y(b[4]) + '" stroke="' + (MATS[b[0]].rd ? '#1a2328' : '#fff') + '" stroke-width="' + (MATS[b[0]].rd ? 3.5 : b[0] === 'cable' ? 1 : 1.8) + '" stroke-linecap="round"/>');
+  (dsg || (S.done[l.id] ? S.designs[l.id] : 0) || []).forEach(b => o += '<path d="M' + X(b[1]) + ' ' + Y(b[2]) + 'L' + X(b[3]) + ' ' + Y(b[4]) + '" stroke="' + (MATS[b[0]].rd ? '#1a2328' : '#fff') + '" stroke-width="' + (MATS[b[0]].rd ? 3.5 : b[0] === 'cable' ? 1 : 1.8) + '" stroke-linecap="round"/>');
   return '<svg class="th" viewBox="0 0 240 116" aria-hidden="true">' + o + '</svg>';
 }
 const meds = m => '<span class="meds" aria-hidden="true">' + [0, 1, 2].map(i => '<i class="med' + (m && m[i] ? ' on' : '') + '"></i>').join('') + '</span>', MED = ['Crossed', 'Lean', 'Safe'];
@@ -482,18 +515,20 @@ function map() {
   show('map'); const open = openCount();
   $('pg').innerHTML = bar('Challenges') + rankBox() + '<p class="key">Three medals each: <span><b>Crossed</b> the gap</span><span><b>Lean</b> on cost</span><span><b>Safe</b>, with 25% strength to spare</span></p>' + REG.map((R, r) => '<section class="reg"><header><h2>' + R.n + '</h2><span>' + R.t + '</span></header><div class="cards">' + LEVELS.map((l, i) => [l, i]).filter(x => x[0].r === r).map(([l, i]) => { const d = S.done[l.id], lock = i >= open && !d; return '<button type="button" class="card" data-l="' + i + '"' + (lock ? ' disabled' : '') + ' aria-label="' + esc(l.n) + ', ' + l.span + ' meters' + (lock ? ', locked' : d ? ', medals: ' + MED.filter((_, k) => d.m[k]).join(', ') : '') + '">' + thumb(l) + '<div class="tx"><h3>' + esc(l.n) + '</h3>' + (lock ? '<span>Locked</span>' : meds(d && d.m)) + '</div></button>'; }).join('') + '</div></section>').join('');
 }
-$('page').addEventListener('click', e => { const g = e.target.closest('[data-go]'), l = e.target.closest('[data-l]'), n = e.target.closest('[data-n]'); if (g) show(g.dataset.go); else if (l && !l.disabled) openLevel(LEVELS[+l.dataset.l]); else if (n && !n.disabled) notebook(n.dataset.n); else if (e.target.closest('#fGo')) startFree(); });
+$('page').addEventListener('click', e => { const g = e.target.closest('[data-go]'), l = e.target.closest('[data-l]'), n = e.target.closest('[data-n]'); if (g) show(g.dataset.go); else if (l && !l.disabled) openLevel(LEVELS[+l.dataset.l]); else if (n && !n.disabled) notebook(n.dataset.n); else if (e.target.closest('#fGo')) startFree(); else if (e.target.closest('[data-rec]')) openRecord(e.target.closest('[data-rec]').dataset.rec); });
 function record() {
   show('rec'); const d = Object.values(S.done), m = k => d.filter(x => x.m[k]).length;
-  $('pg').innerHTML = bar('My engineering record') + rankBox() + '<dl class="stats" style="margin-top:14px"><div><dt>Challenges passed</dt><dd>' + d.length + ' of ' + LEVELS.length + '</dd></div><div><dt>Lean and Safe medals</dt><dd>' + (m(1) + m(2)) + '</dd></div><div><dt>Designs tested</dt><dd>' + S.tests + '</dd></div><div><dt>Designs improved</dt><dd>' + S.improved + '</dd></div></dl><h2 style="margin-top:24px">Achievements</h2><ul class="ach">' + ACH.map(a => { const on = S.ach.includes(a[0]); return '<li class="' + (on ? 'on' : '') + '"><i class="med' + (on ? ' on' : '') + '"></i><div><b>' + a[1] + (on ? ' (earned)' : '') + '</b><small>' + a[2] + '</small></div></li>'; }).join('') + '</ul>';
+  $('pg').innerHTML = bar('My progress') + rankBox() + '<dl class="stats" style="margin-top:14px"><div><dt>Challenges passed</dt><dd>' + d.length + ' of ' + LEVELS.length + '</dd></div><div><dt>Lean and Safe medals</dt><dd>' + (m(1) + m(2)) + '</dd></div><div><dt>Designs tested</dt><dd>' + S.tests + '</dd></div><div><dt>Designs improved</dt><dd>' + S.improved + '</dd></div></dl><h2 style="margin-top:24px">Achievements</h2><ul class="ach">' + ACH.map(a => { const on = S.ach.includes(a[0]); return '<li class="' + (on ? 'on' : '') + '"><i class="med' + (on ? ' on' : '') + '"></i><div><b>' + a[1] + (on ? ' (earned)' : '') + '</b><small>' + a[2] + '</small></div></li>'; }).join('') + '</ul>';
 }
 function freeSetup() {
   show('free'); const f = S.free, o = (v, t, c) => '<option value="' + v + '"' + (String(c) === String(v) ? ' selected' : '') + '>' + t + '</option>';
-  $('pg').innerHTML = bar('Free build') + '<p style="margin-bottom:16px;max-width:52ch">Every material, no budget. Choose your gap and see what you can make stand.</p><div class="form"><label>Width of the gap<select id="fS">' + [8, 12, 16, 20, 24, 32].map(n => o(n, n + ' m', f.span)).join('') + '</select></label><label>Vehicle<select id="fV">' + Object.keys(VEH).map(k => o(k, VEH[k].n, f.veh)).join('') + '</select></label><label>Weather<select id="fW">' + o(0, 'Calm', f.wind) + o(300, 'Breezy', f.wind) + o(520, 'Stormy', f.wind) + '</select></label><label>Supports<select id="fM">' + o(0, 'Banks only', f.masts) + o(1, 'Banks, low footings and tall posts', f.masts) + o(2, 'Banks and a pier in the middle', f.masts) + '</select></label><button class="go" type="button" id="fGo">Build</button></div>';
+  $('pg').innerHTML = bar('Free build') + '<p style="margin-bottom:16px;max-width:52ch">Every material, no budget. Choose your gap and see what you can make stand.</p><div class="form"><label>Width of the gap<select id="fS">' + [8, 12, 16, 20, 24, 32, 40].map(n => o(n, n + ' m', f.span)).join('') + '</select></label><label>Vehicle<select id="fV">' + Object.keys(VEH).map(k => o(k, VEH[k].n, f.veh)).join('') + '</select></label><label>Weather<select id="fW">' + o(0, 'Calm', f.wind) + o(300, 'Breezy', f.wind) + o(520, 'Stormy', f.wind) + '</select></label><label>Supports<select id="fM">' + o(0, 'Banks only', f.masts) + o(1, 'Banks, low footings and tall posts', f.masts) + o(2, 'Banks and a pier in the middle', f.masts) + '</select></label><button class="go" type="button" id="fGo">Build</button></div>';
 }
 function startFree() {
-  const f = S.free = { span: +$('fS').value, veh: $('fV').value, wind: +$('fW').value, masts: +$('fM').value }, s = f.span, g = s > 20 ? 2 : 1, H = g === 2 ? 8 : 6, mid = Math.round(s / 2 / g) * g;
-  openLevel({ id: 'free' + s + 'm' + f.masts, free: 1, r: f.wind ? 4 : s > 20 ? 3 : 2, n: 'Free build, ' + s + ' m', span: s, g, up: H + g, down: -4, water: -5, anchors: bank(s, 0, f.masts === 1 ? [[0, H], [s, H], [0, -4], [s, -4]] : f.masts === 2 ? [[mid, -2]] : []), masts: f.masts === 1 ? [[0, 0, H], [s, 0, H]] : [], piers: f.masts === 2 ? [[mid, -2]] : [], mats: Object.keys(MATS), veh: [f.veh], wind: f.wind, brief: 'No budget and no medals. Try something bold, then read the report to see how it really did.', hint: 'Copy a bridge you’ve crossed in real life and see if it works here.' });
+  const f = S.free = { span: +$('fS').value, veh: $('fV').value, wind: +$('fW').value, masts: +$('fM').value }; openLevel(freeLevel(f)); }
+function freeLevel(f) {
+  const s = f.span, g = s > 20 ? 2 : 1, H = s > 32 ? 12 : g === 2 ? 8 : 6, mid = Math.round(s / 2 / g) * g;
+  return { id: 'free' + s + 'm' + f.masts, free: 1, cfg: { ...f }, r: f.wind ? 4 : s > 20 ? 3 : 2, n: 'Free build, ' + s + ' m', span: s, g, up: H + g, down: -4, water: -5, anchors: bank(s, 0, f.masts === 1 ? [[0, H], [s, H], [0, -4], [s, -4]] : f.masts === 2 ? [[mid, -2]] : []), masts: f.masts === 1 ? [[0, 0, H], [s, 0, H]] : [], piers: f.masts === 2 ? [[mid, -2]] : [], mats: Object.keys(MATS), veh: [f.veh], wind: f.wind, brief: 'No budget and no medals. Try something bold, then read the report to see how it really did.', hint: 'Copy a bridge you’ve crossed in real life and see if it works here.' };
 }
 function openLevel(l) {
   lv = l; design = (S.designs[l.id] || []).filter(b => MATS[b[0]]).map(b => ({ m: b[0], x1: b[1], y1: b[2], x2: b[3], y2: b[4] })); undo = []; redo = []; last = null; heat = false; sel = -1; fails = (S.done[l.id] && S.done[l.id].f) || (S.fails && S.fails[l.id]) || 0; tool = 'draw'; mat = 'road'; mirror = false; kb = null;
@@ -507,22 +542,22 @@ function test() {
   if (!design.length) return; const c = designCost(design), B = budgetOf(lv);
   if (c > B) { toast('That’s ' + money(c - B) + ' over budget. Trim something first.'); Snd.no(); return; }
   if (!roadReaches()) toast('Heads up: the road doesn’t reach the other side yet.');
-  const key = JSON.stringify(design); W = makeWorld(lv, design, { strength: EASE[age()].s }); run = { key, acc: 0, snaps: 0, cost: c, wet: false }; mode = 'run'; if (coach) coach = 3; heat = false; sel = -1; parts = [];
+  const key = JSON.stringify(design); W = makeWorld(lv, design, { strength: EASE[age()].s }); run = { key, acc: 0, snaps: 0, cost: c, wet: false }; mode = 'run'; waves = []; spd(); if (coach) coach = 3; heat = false; sel = -1; parts = [];
   $('bot').hidden = $('side').hidden = $('brief').hidden = $('insp').hidden = $('rep').hidden = true; $('bUndo').hidden = $('bRedo').hidden = true; $('run').hidden = false; fit(false); say('Testing');
 }
 function finish() {
-  const w = W, ok = w.done === 'cross', n = design.length, bars = w.B.filter(b => !b.half), tot = designCost(design), mass = design.reduce((s, b) => s + MATS[b.m].kg * Math.hypot(b.x2 - b.x1, b.y2 - b.y1), 0), load = lv.veh.reduce((s, v) => s + vehMass(v), 0);
+  const w = W, ok = w.done === 'cross', n = design.length, bars = w.B.filter(b => !b.half), tot = designCost(design), mass = design.reduce((s, b) => s + MATS[b.m].kg * Math.hypot(b.x2 - b.x1, b.y2 - b.y1), 0), load = onBridge(lv.veh, lv.span);
   const use = bars.reduce((s, b) => s + Math.min(1, b.pk) * MATS[b.m].cost * b.L0, 0) / tot, prev = last; S.tests++;
-  const R = { key: run.key, ok, cost: tot, u: Math.min(1, w.maxU), use, ratio: load / mass, breaks: w.breaks.slice(), peak: bars.map(b => ({ pk: b.pk, pT: b.pT, pC: b.pC, why: b.why })), hist: w.hist, done: w.done, sag: w.sag, maxBar: w.maxBar, maxAt: w.maxAt, prev: prev && { cost: prev.cost, u: prev.u, ok: prev.ok }, gain: [], xp: 0, coins: 0, meds: [false, false, false], cut: w.cut };
+  const R = { key: run.key, ok, cost: tot, u: Math.min(1, w.maxU), use, ratio: load / mass, breaks: w.breaks.filter(b => !b.late), peak: bars.map(b => ({ pk: b.pk, pT: b.pT, pC: b.pC, why: b.why })), hist: w.hist, done: w.done, sag: w.sag, maxBar: w.maxBar, maxAt: w.maxAt, prev: prev && { cost: prev.cost, u: prev.u, ok: prev.ok }, gain: [], xp: 0, coins: 0, meds: [false, false, false], cut: w.cut };
   const before = rankOf(S.xp), addNote = k => { if (k && !S.notes.includes(k)) { S.notes.push(k); R.gain.push('Notebook: ' + NOTES.find(x => x.id === k).n); } };
   if (!lv.free) {
     const own = R.breaks.filter(b => b.why !== 'cut').length;
     if (ok) {
       const D = S.done[lv.id] || { m: [false, false, false], cost: 0, f: fails }, m = [true, tot <= leanOf(lv), R.u <= .75 && !own]; R.meds = m; const first = !S.done[lv.id];
-      if (first) { R.xp += 100; R.coins += 15; if (fails) R.xp += 25; }
+      if (first) { R.xp += 100; R.coins += 15; if (fails) { R.xp += 25; R.back = fails; } }
       [1, 2].forEach(k => { if (m[k] && !D.m[k]) { R.xp += 50; R.coins += 5; } });
       if (D.cost && tot <= D.cost * .95) { R.xp += 20; S.improved++; R.gain.push('Improved: ' + money(D.cost - tot) + ' cheaper than your best'); }
-      R.big = D.cost && tot <= (D.worst || D.cost) * .8; D.worst = Math.max(D.worst || 0, tot); D.cost = D.cost ? Math.min(D.cost, tot) : tot; D.m = D.m.map((v, k) => v || m[k]); S.done[lv.id] = D; if (S.fails) delete S.fails[lv.id];
+      R.big = D.cost && tot <= (D.worst || D.cost) * .8; D.worst = Math.max(D.worst || 0, tot); D.hold = Math.max(D.hold || 0, load); D.cost = D.cost ? Math.min(D.cost, tot) : tot; D.m = D.m.map((v, k) => v || m[k]); S.done[lv.id] = D; if (S.fails) delete S.fails[lv.id];
       const sym = !lv.dh && lv.span >= 12 && design.every(b => design.some(q => q.m === b.m && same(q, mir(b.x1), b.y1, mir(b.x2), b.y2)));
       const got = { first: 1, tri: lv.id === 'a2' && !own, iter: fails >= 3, trim: R.big, feather: R.ratio >= 5, share: use >= .45, calm: R.u <= .5, push: lv.id === 'c2' && design.filter(b => b.m === 'concrete').length >= 4, hang: lv.r === 3 && bars.some(b => b.m === 'cable' && b.pT > 1e4), sym, storm: S.done.e1 && S.done.e2, backup: lv.id === 'e3', all: LEVELS.every(l => S.done[l.id]) };
       ACH.forEach(a => { if (got[a[0]] && !S.ach.includes(a[0])) { S.ach.push(a[0]); R.coins += 10; R.gain.push('Achievement: ' + a[1]); } });
@@ -531,6 +566,7 @@ function finish() {
     addNote(lv.note);
   }
   if (R.breaks.some(b => b.why === 'push' && MATS[b.m].C > pushCap(b.m, b.L) + 1)) addNote('buckling'); if (R.breaks.length) addNote('forces'); if (R.ok) addNote('safety');
+  R.holds = {}; if (ok) { lv.veh.forEach(k => R.holds[k] = 1); R.held = load; setRecords(R, load, lv.veh.length > 1 ? lv.veh.length + ' vehicles at once' : VEH[lv.veh[0]].n, true); }
   S.xp += R.xp; if (rankOf(S.xp) > before) R.gain.unshift('New rank: ' + RANKS[rankOf(S.xp)][1]);
   last = R; save();
   if (A) { if (R.coins) A.addCoins(R.coins, KEY); if (ok && !lv.free) { const d = Object.values(S.done); A.recordResult(KEY, d.reduce((s, x) => s + x.m.filter(Boolean).length, 0), lv.n + ' for ' + money(tot)); } }
@@ -574,14 +610,14 @@ function report(R) {
   rep = R; const a = analyse(R), bad = R.breaks.filter(b => b.why !== 'cut'), kinds = {}; bad.forEach(b => kinds[b.m] = (kinds[b.m] || 0) + 1); const next = LEVELS[LEVELS.indexOf(lv) + 1], hasNext = R.ok && !lv.free && next;
   $('rep').innerHTML = '<h2>' + (R.ok ? 'Bridge passed' : 'Bridge failed') + '</h2><p class="lead">' + a.lead + '</p>' + (R.xp || R.coins || R.gain.length ? '<div class="gain">' + (R.xp ? '<span>+' + R.xp + ' XP</span>' : '') + (R.coins ? '<span>+' + R.coins + ' Courage Coins</span>' : '') + R.gain.map(g => '<span>' + esc(g) + '</span>').join('') + '</div>' : '') +
     (R.ok && !lv.free ? '<ul class="medrow">' + [['Crossed', 'made it to the other side'], ['Lean', 'cost ' + money(leanOf(lv)) + ' or less'], ['Safe', 'nothing broken, peak stress 75% or less']].map((m, i) => '<li class="' + (R.meds[i] ? 'on' : '') + '"><i class="med' + (R.meds[i] ? ' on' : '') + '"></i><span><b>' + m[0] + '</b>: ' + m[1] + (R.meds[i] ? '' : ' (not yet)') + '</span></li>').join('') + '</ul>' : '') +
-    '<dl class="stats"><div><dt>Construction cost</dt><dd>' + money(R.cost) + '</dd><small>' + (lv.free ? design.length + ' pieces' : 'budget ' + money(budgetOf(lv))) + '</small></div><div><dt>Maximum stress</dt><dd class="' + (R.u >= 1 ? 'bd' : R.u <= .75 ? 'gd' : '') + '">' + pct(R.u) + '</dd><small>of one piece’s limit</small></div><div><dt>Failed pieces</dt><dd class="' + (bad.length ? 'bd' : 'gd') + '">' + (bad.length || 'None') + '</dd><small>' + (bad.length ? Object.entries(kinds).map(([k, n]) => n + ' ' + mname(k)).join(', ') : 'all ' + design.length + ' held') + '</small></div><div><dt>Vehicle crossing</dt><dd class="' + (R.ok ? 'gd' : 'bd') + '">' + (R.ok ? 'Made it' : R.done === 'stuck' ? 'Stuck' : 'Fell in') + '</dd><small>' + (lv.veh.length > 1 ? lv.veh.length + ' vehicles' : VEH[lv.veh[0]].n) + '</small></div><div style="grid-column:1/-1"><dt>Material efficiency</dt><dd>' + pct(R.use) + ' of its strength used</dd><small>' + (R.ok ? 'on average. It carried ' : 'on average. It was asked to carry ') + R.ratio.toFixed(1) + ' times its own weight.</small></div></dl>' +
+    '<dl class="stats"><div><dt>Construction cost</dt><dd>' + money(R.cost) + '</dd><small>' + (lv.free ? design.length + ' pieces' : 'budget ' + money(budgetOf(lv))) + '</small></div><div><dt>Maximum stress</dt><dd class="' + (R.u >= 1 ? 'bd' : R.u <= .75 ? 'gd' : '') + '">' + pct(R.u) + '</dd><small>of one piece’s limit</small></div><div><dt>Failed pieces</dt><dd class="' + (bad.length ? 'bd' : 'gd') + '">' + (bad.length || 'None') + '</dd><small>' + (bad.length ? Object.entries(kinds).map(([k, n]) => n + ' ' + mname(k)).join(', ') : 'all ' + design.length + ' held') + '</small></div><div><dt>Vehicle crossing</dt><dd class="' + (R.ok ? 'gd' : 'bd') + '">' + (R.ok ? 'Made it' : R.done === 'stuck' ? 'Stuck' : 'Fell in') + '</dd><small>' + (lv.veh.length > 1 ? lv.veh.length + ' vehicles' : VEH[lv.veh[0]].n) + '</small></div><div style="grid-column:1/-1"><dt>Material efficiency</dt><dd>' + pct(R.use) + ' of its strength used</dd><small>' + (R.ok ? 'on average. It held ' : 'on average. It was asked to hold ') + R.ratio.toFixed(1) + ' times its own weight.</small></div></dl>' +
     '<h3>What happened</h3>' + a.why.map(t => '<p style="margin-bottom:8px">' + t + '</p>').join('') + (a.cmp ? '<p style="color:var(--sub)">' + a.cmp + '</p>' : '') + (R.hist.length > 3 ? '<h3>Highest stress during the crossing</h3><canvas id="chart" role="img" aria-label="Line chart of the highest stress in any piece as the vehicle crossed"></canvas>' : '') + '<h3>Where to look next</h3><ul class="tips">' + a.tips.slice(0, 4).map(t => '<li>' + t + '</li>').join('') + '</ul>' +
-    '<div class="acts">' + (hasNext ? '<button class="go" type="button" data-r="next">Next challenge</button><button type="button" data-r="fix">Improve it</button>' : '<button class="go" type="button" data-r="fix">' + (R.ok ? 'Improve it' : 'Fix the design') + '</button>') + '<button type="button" data-r="slow">Watch in slow motion</button>' + (hasNext ? '' : '<button type="button" data-r="map">Challenges</button>') + '</div>';
+    '<div class="acts">' + (hasNext ? '<button class="go" type="button" data-r="next">Next challenge</button><button type="button" data-r="load">Load test</button><button type="button" data-r="fix">Improve it</button>' : '<button class="go" type="button" data-r="fix">' + (R.ok ? 'Improve it' : 'Fix the design') + '</button>' + (R.ok ? '<button type="button" data-r="load">Load test</button>' : '')) + '<button type="button" data-r="slow">Watch in slow motion</button>' + (hasNext ? '' : '<button type="button" data-r="map">Challenges</button>') + '</div>';
   $('rep').hidden = false; $('rep').scrollTop = 0; $('run').hidden = true; fit(false); chart(R); say((R.ok ? 'Bridge passed. ' : 'Bridge failed. ') + a.lead); if (R.ok) { Snd.win(); } Snd.engine(0);
   const g = $('rep').querySelector('.go'); g && g.focus({ preventScroll: true });
 }
-$('rep').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const k = b.dataset.r; if (k === 'next') openLevel(LEVELS[LEVELS.indexOf(lv) + 1]); else if (k === 'map') map(); else if (k === 'slow') { speed = .25; spd(); replay(); } else { toBuild(); heat = true; hud(); toast('Colors show the last test. Tap a piece for its numbers.', 3600); if (coach) coach = 0; } });
-function replay() { const R = rep; W = makeWorld(lv, design, { strength: EASE[age()].s }); run = { key: R.key, acc: 0, snaps: 0, replay: true }; mode = 'run'; $('rep').hidden = true; $('run').hidden = false; parts = []; fit(false); }
+$('rep').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const k = b.dataset.r; if (k === 'next') openLevel(LEVELS[LEVELS.indexOf(lv) + 1]); else if (k === 'map') map(); else if (k === 'load') loadMenu(); else if (k === 'all') loadAll(); else if (k === 'send') startLoad(b.dataset.k, 1, false); else if (k === 'board') board(); else if (k === 'back') report(last); else if (k === 'slow') { speed = .25; spd(); replay(); } else { toBuild(); heat = true; hud(); toast('Colors show the last test. Tap a piece for its numbers.', 3600); if (coach) coach = 0; } });
+function replay() { const R = rep, q = R.load; W = makeWorld(q ? { ...lv, veh: [q.k], cut: 0 } : lv, design, { strength: EASE[age()].s, load: q ? q.mult : 1 }); run = { key: R.key, acc: 0, snaps: 0, replay: true, load: q }; mode = 'run'; waves = []; $('rep').hidden = true; $('run').hidden = false; parts = []; fit(false); }
 function chart(R) {
   const c = $('chart'); if (!c) return; const w = c.clientWidth, h = c.clientHeight, g = c.getContext('2d'); c.width = w * DPR; c.height = h * DPR; g.scale(DPR, DPR); const l = 40, b = h - 24, X = x => l + clamp(x / (lv.span + 4), 0, 1) * (w - l - 6), Y = u => b - Math.min(1.1, u) / 1.1 * (b - 6);
   g.font = '13px Barlow, sans-serif'; g.textBaseline = 'middle'; [0, .5, 1].forEach(u => { g.strokeStyle = u === 1 ? '#ff6b57' : '#33505c'; g.setLineDash(u === 1 ? [5, 4] : []); g.beginPath(); g.moveTo(l, Y(u)); g.lineTo(w - 6, Y(u)); g.stroke(); g.fillStyle = '#b3c5ca'; g.textAlign = 'right'; g.fillText(pct(u), l - 6, Y(u)); }); g.setLineDash([]);
@@ -591,12 +627,12 @@ function chart(R) {
 }
 /* ===== BUTTONS AND KEYS ===== */
 const spd = () => { $('bSpd').textContent = 'Speed ' + (speed === .25 ? '¼' : speed === .5 ? '½' : speed) + '×'; };
-$('bPlay').onclick = () => { if (!Object.keys(S.done).length) openLevel(LEVELS[0]); else map(); }; $('bFree').onclick = freeSetup; $('bNote').onclick = () => notebook(); $('bRec').onclick = record;
-$('bBack').onclick = () => { if (mode === 'run' && $('rep').hidden) toBuild(); else if (lv.free) freeSetup(); else map(); };
+$('bPlay').onclick = () => { if (!Object.keys(S.done).length) openLevel(LEVELS[0]); else map(); }; $('bFree').onclick = freeSetup; $('bNote').onclick = () => notebook(); $('bRec').onclick = record; $('bBoard').onclick = board; $('bLoad').onclick = () => { if (tested() && last.ok) loadMenu(); else toast('Pass a normal test with this design first. Then see how much it can hold.', 3600); };
+$('bBack').onclick = () => { if ((mode === 'run' && $('rep').hidden) || (mode === 'build' && !$('rep').hidden)) toBuild(); else if (lv.free) freeSetup(); else map(); };
 const doUndo = () => { if (undo.length) { redo.push(JSON.stringify(design)); design = JSON.parse(undo.pop()); changed(); } }, doRedo = () => { if (redo.length) { undo.push(JSON.stringify(design)); design = JSON.parse(redo.pop()); changed(); } };
 $('bUndo').onclick = doUndo; $('bRedo').onclick = doRedo; $('testB').onclick = test; $('bStop').onclick = () => { if (run && run.replay) { mode = 'run'; W = null; report2(); } else toBuild(); };
 function report2() { toBuild(); heat = true; hud(); }
-$('bSpd').onclick = () => { speed = { 1: 2, 2: .25, .25: .5, .5: 1 }[speed]; spd(); };
+$('bSpd').onclick = () => { if (run && run.cine && !run.cine.over) { skipCine(); return; } speed = { 1: 2, 2: .25, .25: .5, .5: 1 }[speed]; spd(); };
 $('bBrief').onclick = () => $('brief').hidden ? brief() : $('brief').hidden = true;
 $('bMir').onclick = () => { mirror = !mirror; hud(); toast(mirror ? 'Mirror on: whatever you build on one side appears on the other.' : 'Mirror off.'); };
 $('bHeat').onclick = () => { heat = !heat && tested(); hud(); }; $('bSnd').onclick = () => { if (A) A.setSound(!A.sound()); hud(); };
@@ -623,7 +659,7 @@ function target(from, x, y, max) { // the closest allowed grid point that the ma
   return Math.hypot(X - from[0], Y - from[1]) < g * .45 ? null : best;
 }
 cv.addEventListener('pointerdown', e => {
-  if (mode !== 'build' && !(mode === 'run')) return; try { cv.setPointerCapture(e.pointerId); } catch (_) { } ptrs.set(e.pointerId, [e.clientX, e.clientY]); kb = null;
+  if (mode !== 'build' && !(mode === 'run')) return; if (run && run.cine && !run.cine.over && mode === 'run') { skipCine(); return; } try { cv.setPointerCapture(e.pointerId); } catch (_) { } ptrs.set(e.pointerId, [e.clientX, e.clientY]); kb = null;
   if (ptrs.size === 2) { drag = null; const p = [...ptrs.values()]; pinch = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), s: cam.s, x: wx((p[0][0] + p[1][0]) / 2), y: wy((p[0][1] + p[1][1]) / 2) }; return; }
   if (ptrs.size > 2) return; const x = e.clientX, y = e.clientY, j = mode === 'build' && tool !== 'erase' && nearJoint(x, y);
   if (j) drag = { k: tool === 'move' ? 'move' : 'draw', from: j, x, y, sx: x, sy: y, to: null }; else drag = { k: 'pan', x, y, sx: x, sy: y, cx: cam.x, cy: cam.y };
@@ -643,6 +679,82 @@ const up = e => {
 };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('wheel', e => { if (mode !== 'build' && mode !== 'run') return; e.preventDefault(); const X = wx(e.clientX), Y = wy(e.clientY); cam.s = clamp(cam.s * Math.exp(-e.deltaY * .0015), fitS * .8, fitS * 4); cam.x += X - wx(e.clientX); cam.y += Y - wy(e.clientY); camT = null; }, { passive: false });
+/* ===== LOAD TEST: after a design passes, keep sending heavier things until something gives ===== */
+const tons = kg => { const t = kg / 1000; return (t < 99.95 ? t.toFixed(1).replace(/\.0$/, '') : Math.round(t)) + ' t'; };
+const low = n => n.startsWith('Guard') ? n : n[0].toLowerCase() + n.slice(1);
+const clearGap = l => { const x = [0, l.span, ...(l.piers || []).map(p => p[0])].sort((a, b) => a - b); return Math.max(...x.slice(1).map((v, i) => v - x[i])); };
+const ladder = () => Object.keys(VEH).map(k => ({ k, t: vehMass(k), on: onBridge([k], lv.span) })).sort((a, b) => a.on - b.on || a.t - b.t);
+const designMass = () => design.reduce((s, b) => s + MATS[b.m].kg * Math.hypot(b.x2 - b.x1, b.y2 - b.y1), 0);
+function loadMenu() {
+  rep = last; $('brief').hidden = $('insp').hidden = true; const L = ladder(), next = L.find(v => v.on > last.held && !last.holds[v.k]);
+  $('rep').innerHTML = '<h2>Load test</h2><p class="lead">This bridge has held ' + tons(last.held) + ' at once. How much more can it take?</p>' + (next ? '<div class="acts" style="position:static;margin:0;padding:0"><button class="go" type="button" data-r="all">Send heavier and heavier</button></div>' : '') +
+    '<h3>Or pick what to send</h3><div class="ladder">' + L.filter(v => v.on >= last.held * .4).map(v => { const h = last.holds[v.k]; return '<button type="button" data-r="send" data-k="' + v.k + '" class="' + (h === 1 ? 'h' : h === 0 ? 'x' : '') + '"><span>' + VEH[v.k].n + '</span><b>' + tons(v.t) + '</b>' + (v.on < v.t * .99 ? '<small>Too long to fit. Puts ' + tons(v.on) + ' on this bridge at once</small>' : '') + '<em>' + (h === 1 ? 'Held' : h === 0 ? 'Too much' : '') + '</em></button>'; }).join('') + '</div><div class="acts"><button type="button" data-r="fix">Back to building</button><button type="button" data-r="board">Records</button></div>';
+  $('rep').hidden = false; $('rep').scrollTop = 0; $('run').hidden = true; fit(false);
+}
+function loadAll() { const v = ladder().find(v => v.on > last.held && !last.holds[v.k]); if (v) { if (speed < 2) { speed = 2; spd(); } startLoad(v.k, 1, true); } }
+function startLoad(k, mult, auto) {
+  W = makeWorld({ ...lv, veh: [k], cut: 0 }, design, { strength: EASE[age()].s, load: mult }); run = { key: last.key, acc: 0, snaps: 0, load: { k, mult, auto } }; mode = 'run'; waves = []; spd(); parts = []; heat = false; sel = -1;
+  $('bot').hidden = $('side').hidden = $('brief').hidden = $('insp').hidden = $('rep').hidden = true; $('bUndo').hidden = $('bRedo').hidden = true; $('run').hidden = false; fit(false); say('Sending the ' + VEH[k].n);
+}
+function loadDone() {
+  const q = run.load, w = W, held = w.done === 'cross' && !w.breaks.length, on = onBridge([q.k], lv.span) * q.mult, bars = w.B.filter(b => !b.half); if (q.mult === 1) last.holds[q.k] = held ? 1 : 0;
+  const found = q.search; const R = { load: q, key: last.key, ok: held, crossed: w.done === 'cross', on, gain: run.gain || [], xp: 0, coins: 0, cost: last.cost, u: Math.min(1, w.maxU), breaks: w.breaks.filter(b => !b.late), peak: bars.map(b => ({ pk: b.pk, pT: b.pT, pC: b.pC, why: b.why })), hist: w.hist, done: w.done, maxBar: w.maxBar, cut: -1 };
+  last.peak = R.peak; last.breaks = R.breaks;
+  if (held) {
+    if (on > S.top) { S.top = on; R.xp += 10; } last.held = Math.max(last.held, on); last.by = VEH[q.k].n; if (S.done[lv.id]) S.done[lv.id].hold = Math.max(S.done[lv.id].hold || 0, on); setRecords(R, on, VEH[q.k].n + (q.mult > 1 ? ' with extra cargo' : ''), false); const before = rankOf(S.xp); S.xp += R.xp; if (rankOf(S.xp) > before) R.gain.push('New rank: ' + RANKS[rankOf(S.xp)][1]); if (A && R.coins) A.addCoins(R.coins, KEY);
+  }
+  q.xp = (q.xp || 0) + R.xp; q.coins = (q.coins || 0) + R.coins; save();
+  if (held && q.auto && !found) {
+    const nx = ladder().find(v => v.on > on), top = !nx && q.mult < 8; if (nx || top) { const g = R.gain, x = q.xp, c = q.coins; toast('Held ' + tons(on) + '. Next: ' + (nx ? VEH[nx.k].n : VEH[q.k].n + ', even heavier') + '.', 2600); Snd.med(1); startLoad(nx ? nx.k : q.k, nx ? 1 : q.mult + .5, true); run.gain = g; run.load.xp = x; run.load.coins = c; return; }
+  }
+  // Once something is too heavy, go back to the last thing that held and add cargo to close in on the real limit.
+  if (q.auto && !held || found) {
+    const s = found || { n: 0, lo: last.held }; if (held) s.lo = on; else { s.hi = on; s.fail = R; } const base = ladder().filter(v => v.on <= last.held + 1).pop();
+    if (base && s.n < 4 && s.hi / s.lo > 1.04) { const t = (s.lo + s.hi) / 2, g = R.gain, x = q.xp, c = q.coins; s.n++; toast(s.n === 1 ? 'Too much! Back to the ' + low(VEH[base.k].n) + ', now with extra cargo.' : held ? 'Held ' + tons(on) + '. Adding a little more.' : tons(on) + ' was too much. Taking some off.', 3200); startLoad(base.k, t / base.on, true); Object.assign(run.load, { search: s, xp: x, coins: c }); run.gain = g; return; }
+    s.fail.gain = R.gain; s.fail.xp = q.xp; s.fail.coins = q.coins; last.peak = s.fail.peak; last.breaks = s.fail.breaks; loadReport(s.fail); return;
+  }
+  R.xp = q.xp; R.coins = q.coins; loadReport(R);
+}
+function loadReport(R) {
+  rep = R; $('toast').hidden = true; const a = R.ok ? null : analyse(R), veh = low(VEH[R.load.k].n) + (R.load.mult > 1 ? ', loaded up to ' + tons(vehMass(R.load.k) * R.load.mult) + ',' : ''), g = [...new Set(R.gain)];
+  $('rep').innerHTML = '<h2>' + (R.ok ? 'It held!' : 'Found the limit') + '</h2><p class="lead">' + (R.ok ? 'The ' + veh + ' made it across with nothing broken.' : R.crossed ? 'The ' + veh + ' got across, but the bridge broke on the way.' : 'The ' + veh + ' was too much.') + '</p><p style="color:var(--sub)">Most this design has held at once</p><p class="big">' + tons(last.held) + '</p><p style="margin-bottom:14px">That’s ' + (last.held / designMass()).toFixed(1) + ' times the bridge’s own weight.</p>' +
+    (R.xp || R.coins || g.length ? '<div class="gain">' + (R.xp ? '<span>+' + R.xp + ' XP</span>' : '') + (R.coins ? '<span>+' + R.coins + ' Courage Coins</span>' : '') + g.map(t => '<span>' + esc(t) + '</span>').join('') + '</div>' : '') +
+    '<dl class="stats"><div><dt>Last load</dt><dd>' + tons(R.on) + '</dd><small>on the bridge at once</small></div><div><dt>Maximum stress</dt><dd class="' + (R.u >= 1 ? 'bd' : 'gd') + '">' + pct(R.u) + '</dd><small>of one piece’s limit</small></div></dl>' +
+    (a ? '<h3>What gave out</h3>' + a.why.map(t => '<p style="margin-bottom:8px">' + t + '</p>').join('') : '') + (R.hist.length > 3 ? '<h3>Highest stress during the crossing</h3><canvas id="chart" role="img" aria-label="Line chart of the highest stress in any piece as the vehicle crossed"></canvas>' : '') + (a ? '<h3>To hold even more</h3><ul class="tips">' + a.tips.slice(0, 3).map(t => '<li>' + t + '</li>').join('') + '</ul>' : '') +
+    '<div class="acts"><button class="go" type="button" data-r="fix">Make it stronger</button><button type="button" data-r="load">' + (R.ok ? 'Send something else' : 'Load test') + '</button><button type="button" data-r="board">Records</button><button type="button" data-r="slow">Watch in slow motion</button></div>';
+  $('rep').hidden = false; $('rep').scrollTop = 0; $('run').hidden = true; fit(false); chart(R); say($('rep').querySelector('.lead').textContent); Snd.engine(0); if (R.ok) Snd.win(); const b = $('rep').querySelector('.go'); b && b.focus({ preventScroll: true });
+}
+/* ===== RECORDS BOARD: every child on this device, one board. Nothing here is sent anywhere. ===== */
+const CATS = [
+  { id: 's', n: 'Heaviest load, short gap', s: 'Gaps up to 10 m', f: tons }, { id: 'm', n: 'Heaviest load, medium gap', s: 'Gaps of 11 to 20 m', f: tons }, { id: 'l', n: 'Heaviest load, long gap', s: 'Gaps over 20 m', f: tons },
+  { id: 'gap', n: 'Widest gap', s: 'Nothing holding it up in between', f: v => v + ' m' }, { id: 'ratio', n: 'Strongest for its weight', s: 'Load held compared with the bridge’s own weight', f: v => v.toFixed(1) + '×' }, { id: 'money', n: 'Best value', s: 'Load held for every dollar spent', f: v => v.toFixed(1) + ' kg' },
+  { id: 'wood', n: 'Timber only', s: 'Heaviest load using just timber and plain road', f: tons }, { id: 'few', n: 'Fewest pieces', s: 'Across a gap of 12 m or more', low: 1, f: v => v + ' pieces' }, { id: 'back', n: 'Biggest comeback', s: 'Most failed tests before passing a challenge', f: v => v + (v === 1 ? ' failed test' : ' failed tests') }
+];
+const better = (c, a, b) => c.low ? a < b : a > b;
+function everyone() {
+  if (!A) return [{ name: 'You', me: true, g: S }]; const s = A.get();
+  return s.players.map(p => { const me = p.id === s.activeId; return { name: p.name, me, g: me ? S : ((s.profiles[p.id] || {}).games || {})[KEY] || {} }; });
+}
+const ranked = c => everyone().flatMap(p => ((p.g.rec || {})[c.id] || []).map((e, i) => ({ ...e, who: p.name, me: p.me, i }))).sort((a, b) => a.v === b.v ? a.at - b.at : better(c, a.v, b.v) ? -1 : 1);
+function setRecords(R, load, veh, pass) {
+  const gap = clearGap(lv), cost = designCost(design), vals = { [gap <= 10 ? 's' : gap <= 20 ? 'm' : 'l']: load, ratio: load / designMass(), money: load / cost, gap }; let fresh = 0;
+  if (gap >= 12) vals.few = design.length; if (design.every(b => b.m === 'timber' || b.m === 'road')) vals.wood = load; if (pass && R.back) vals.back = R.back; S.rec = S.rec || {};
+  CATS.forEach(c => {
+    const v = vals[c.id]; if (v == null) return; const all = ranked(c)[0], list = S.rec[c.id] || [], old = list.find(e => e.id === lv.id); if (old && !better(c, v, old.v)) return; if (all && better(c, v, all.v)) { const t = 'New record: ' + c.n.toLowerCase() + ', '; R.gain = R.gain.filter(g => !g.startsWith(t)); R.gain.push(t + c.f(v)); } else if (!all) fresh++;
+    const e = { v, id: lv.id, n: lv.n, w: veh, a: age(), at: Date.now(), d: design.map(b => [b.m, b.x1, b.y1, b.x2, b.y2]) }; if (lv.cfg) e.c = lv.cfg; S.rec[c.id] = [e, ...list.filter(x => x.id !== lv.id)].sort((a, b) => a.v === b.v ? a.at - b.at : better(c, a.v, b.v) ? -1 : 1).slice(0, 3);
+  });
+  if (fresh) R.gain.push('First on the records board in ' + fresh + (fresh > 1 ? ' categories' : ' category'));
+  [['lift', load >= 3e4], ['titan', load >= 1e5], ['board', Object.keys(S.rec).length >= 6]].forEach(([k, ok]) => { if (ok && !S.ach.includes(k)) { S.ach.push(k); R.coins += 10; R.gain.push('Achievement: ' + ACH.find(a => a[0] === k)[1]); } });
+}
+const recLevel = e => e.c ? freeLevel(e.c) : LEVELS.find(l => l.id === e.id), AGE = { little: '5–7', middle: '8–11', teen: '12+' };
+function board() {
+  show('board'); const ppl = everyone(), many = ppl.length > 1, who = e => esc(e.who) + (many ? ' (ages ' + AGE[e.a] + ')' : ''), src = e => esc(e.n) + (['gap', 'few', 'back'].includes(e.cat) ? '' : ', ' + esc(low(e.w)));
+  const rows = LEVELS.map(l => { const g = ppl.map(p => ({ p, d: (p.g.done || {})[l.id] })).filter(x => x.d), c = g.slice().sort((a, b) => a.d.cost - b.d.cost)[0], h = g.filter(x => x.d.hold).sort((a, b) => b.d.hold - a.d.hold)[0]; return c && '<tr><td>' + esc(l.n) + '</td><td>' + money(c.d.cost) + (many ? '<small>' + esc(c.p.name) + '</small>' : '') + '</td><td>' + (h ? tons(h.d.hold) + (many ? '<small>' + esc(h.p.name) + '</small>' : '') : '–') + '</td></tr>'; }).filter(Boolean).join('');
+  $('pg').innerHTML = bar('Records') + '<p style="max-width:60ch">The best bridges built on this device' + (many ? ', by everyone who plays here. Younger players get stronger materials, so ages are shown.' : '.') + ' Pass a test, then run a load test to push your numbers up.</p><div class="recs">' + CATS.map(c => {
+    const r = ranked(c).map(e => ({ ...e, cat: c.id })), t = r[0]; if (!t) return '<section class="rc none"><div class="in"><h3>' + c.n + '</h3><small>' + c.s + '</small><p style="margin-top:8px">No record yet.</p></div></section>';
+    return '<section class="rc">' + thumb(recLevel(t), t.d) + '<div class="in"><h3>' + c.n + '</h3><small>' + c.s + '</small><p class="v">' + c.f(t.v) + '</p><p>' + (many ? '<b>' + who(t) + '</b><br>' : '') + src(t) + '</p>' + (r.length > 1 ? '<ol>' + r.slice(1, 4).map(e => '<li><span>' + (many ? who(e) + ', ' : '') + src(e) + '</span><b>' + c.f(e.v) + '</b></li>').join('') + '</ol>' : '') + (t.me ? '<button type="button" data-rec="' + c.id + '">Open this bridge</button>' : '') + '</div></section>'; }).join('') + '</div><h2 style="margin-top:28px">Best by challenge</h2>' + (rows ? '<table class="tbl"><thead><tr><th>Challenge</th><th>Cheapest bridge</th><th>Most weight held</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p>Pass a challenge to start this list.</p>');
+}
+function openRecord(id) { const e = (S.rec[id] || [])[0]; if (!e) return; openLevel(recLevel(e)); snapshot(); design = e.d.map(b => ({ m: b[0], x1: b[1], y1: b[2], x2: b[3], y2: b[4] })); changed(); $('brief').hidden = true; toast('Here’s your record bridge. Undo brings back what you had.', 3600); }
 /* ===== DRAWING ===== */
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const p = hex(a), q = hex(b); return '#' + p.map((v, i) => Math.round(lerp(v, q[i], clamp(t, 0, 1))).toString(16).padStart(2, '0')).join(''); };
 const PULL = '#58b4ff', PUSH = '#ff9340', stressCol = (base, u, pull) => mix(base, pull ? PULL : PUSH, Math.min(1, Math.pow(Math.max(0, u), .7) * 1.15));
@@ -674,7 +786,7 @@ function ground(R) {
   }; side(0, -1, 0); side(lv.span, 1, dh);
 }
 function water(R, front) {
-  const y = sy(lv.water), x0 = sx(-.3), x1 = sx(lv.span + .3); if (y > VH) return; cx.save(); cx.beginPath(); cx.rect(x0, y - 8, x1 - x0, VH); cx.clip(); const amp = Math.max(1.5, cam.s * .06) * (lv.wind ? 2 : 1), wave = (x, p) => y + Math.sin(x * .03 + T * 1.3 + p) * amp + Math.sin(x * .071 - T * 1.9) * amp * .5;
+  const y = sy(lv.water), x0 = sx(-.3), x1 = sx(lv.span + .3); if (y > VH) return; cx.save(); cx.beginPath(); cx.rect(x0, y - 8 - (waves.length ? cam.s * 2 : 0), x1 - x0, VH); cx.clip(); const amp = Math.max(1.5, cam.s * .06) * (lv.wind ? 2 : 1), wv = waves.length ? x => { const X = wx(x); let a = 0; for (const w of waves) { const d = Math.abs(X - w.x) - w.t * 4.2; a += w.a * Math.exp(-d * d * 1.3) * Math.exp(-w.t * .9); } return a * cam.s; } : () => 0, wave = (x, p) => y - wv(x) + Math.sin(x * .03 + T * 1.3 + p) * amp + Math.sin(x * .071 - T * 1.9) * amp * .5;
   cx.beginPath(); cx.moveTo(x0, VH); for (let x = x0; x <= x1 + 6; x += 6) cx.lineTo(x, wave(x, front ? 0 : 2)); cx.lineTo(x1, VH); const g = cx.createLinearGradient(0, y, 0, y + cam.s * 4); g.addColorStop(0, mix(R.water, '#ffffff', front ? .12 : .02)); g.addColorStop(1, mix(R.water, '#000000', .5)); cx.globalAlpha = front ? .72 : 1; cx.fillStyle = g; cx.fill(); cx.globalAlpha = .4;
   if (front) { cx.strokeStyle = '#eaf6f6'; cx.lineWidth = 1.5; cx.beginPath(); for (let x = x0; x <= x1; x += 6) cx.lineTo(x, wave(x, 0)); cx.stroke(); cx.globalAlpha = .13; for (let k = 0; k < 12; k++) { const X = x0 + ((rnd(k) * (x1 - x0) + T * (12 + k)) % Math.max(1, x1 - x0)), Y = y + 10 + rnd(k + 4) * cam.s * 2.2; cx.fillStyle = '#fff'; cx.fillRect(X, Y, 18 + rnd(k + 8) * 40, 1.6); } } cx.restore();
 }
@@ -693,19 +805,29 @@ function piece(m, ax, ay, bx, by, col, back, o = {}) {
 }
 function plate(x, y, big) { const r = Math.max(2.6, cam.s * (big ? .17 : .13)); cx.fillStyle = '#1d272d'; cx.beginPath(); cx.arc(x, y, r + 1, 0, TAU); cx.fill(); cx.fillStyle = big ? '#f9bd1c' : '#c6cfd3'; cx.beginPath(); cx.arc(x, y, r, 0, TAU); cx.fill(); cx.fillStyle = '#1d272d'; cx.beginPath(); cx.arc(x, y, r * .35, 0, TAU); cx.fill(); }
 /* vehicles are drawn in meters, front axle at x = 0, wheels touching y = 0, facing right */
-function wheels(V, idx) { idx.forEach(i => { const a = V.w[i], r = V.D.r, s = cam.s; cx.save(); cx.translate(sx(a.x), sy(a.y)); cx.fillStyle = '#15191b'; cx.beginPath(); cx.arc(0, 0, r * s, 0, TAU); cx.fill(); cx.rotate(a.rot); cx.fillStyle = V.k === 'cart' ? '#e8c22f' : '#a9b1b5'; cx.beginPath(); cx.arc(0, 0, r * s * .52, 0, TAU); cx.fill(); cx.fillStyle = '#3c4347'; for (let k = 0; k < 5; k++) { cx.rotate(TAU / 5); cx.fillRect(-r * s * .06, r * s * .2, r * s * .12, r * s * .22); } cx.restore(); }); }
+function wheels(V, idx) { idx.forEach(i => { const a = V.w[i], r = V.D.r, s = cam.s; cx.save(); cx.translate(sx(a.x), sy(a.y)); cx.fillStyle = '#15191b'; cx.beginPath(); cx.arc(0, 0, r * s, 0, TAU); cx.fill(); cx.rotate(a.rot); cx.fillStyle = V.k === 'haul' ? '#e0a526' : '#a9b1b5'; cx.beginPath(); cx.arc(0, 0, r * s * .52, 0, TAU); cx.fill(); cx.fillStyle = '#3c4347'; for (let k = 0; k < 5; k++) { cx.rotate(TAU / 5); cx.fillRect(-r * s * .06, r * s * .2, r * s * .12, r * s * .22); } cx.restore(); }); }
 function body(V, i, j, fn) { const a = V.w[i], b = V.w[j], an = Math.atan2(a.y - b.y, a.x - b.x); cx.save(); cx.translate(sx(a.x), sy(a.y)); cx.rotate(-an); cx.scale(cam.s, -cam.s); cx.translate(0, -V.D.r); fn(); cx.restore(); }
 const poly = (c, p) => { cx.fillStyle = c; cx.beginPath(); p.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); cx.fill(); }, box = (c, x, y, w, h) => { cx.fillStyle = c; cx.fillRect(x, y, w, h); };
 const BODY = {
-  cart() { box('#2c3134', -2.3, .5, 2.5, .25); poly('#3f7a3a', [[-1.15, .7], [.55, .7], [.6, 1.25], [-1.15, 1.4]]); box('#2a5427', .5, .75, .12, .5); box('#1f2a22', -.1, 1.3, .1, .7); box('#33383b', -2.45, 2.35, 1.7, .1); box('#33383b', -2.35, .9, .08, 1.5); box('#33383b', -1.05, 1.3, .08, 1.1); poly('#23292c', [[-2, 1], [-1.5, 1], [-1.5, 1.12], [-1.9, 1.15], [-2, 1.6], [-2.1, 1.6]]); poly('#356a31', [[-2.9, 1], [-1.35, 1], [-1.6, 1.22], [-2.6, 1.22]]); },
+  cart() { box('#2c3134', -2.3, .5, 2.5, .25); poly('#2f6f93', [[-1.15, .7], [.55, .7], [.6, 1.25], [-1.15, 1.4]]); box('#1f4e69', .5, .75, .12, .5); box('#1f2a22', -.1, 1.3, .1, .7); box('#33383b', -2.45, 2.35, 1.7, .1); box('#33383b', -2.35, .9, .08, 1.5); box('#33383b', -1.05, 1.3, .08, 1.1); poly('#23292c', [[-2, 1], [-1.5, 1], [-1.5, 1.12], [-1.9, 1.15], [-2, 1.6], [-2.1, 1.6]]); poly('#285f80', [[-2.9, 1], [-1.35, 1], [-1.6, 1.22], [-2.6, 1.22]]); },
   pickup() { poly('#8e3b32', [[.75, .4], [.8, .95], [.65, 1.1], [-.65, 1.18], [-1.25, 1.8], [-2.35, 1.8], [-2.5, 1.15], [-4.1, 1.15], [-4.1, .45]]); poly('#bfe0ea', [[-.75, 1.18], [-1.28, 1.7], [-1.72, 1.7], [-1.72, 1.18]]); poly('#bfe0ea', [[-1.82, 1.18], [-1.82, 1.7], [-2.28, 1.7], [-2.4, 1.18]]); box('#6c2b24', -4.1, .72, 4.86, .06); box('#b58a55', -3.95, 1.15, 1.2, .42); box('#8e6a3c', -3.95, 1.34, 1.2, .04); box('#ffe9a6', .66, .82, .14, .16); },
   ambo() { poly('#eef1f0', [[.85, .45], [.9, 1.05], [.7, 1.25], [.1, 1.35], [-.5, 2.05], [-1.25, 2.1], [-1.25, .45]]); box('#f6f8f7', -5, .5, 3.85, 2.2); box('#e0592b', -5, 1.1, 5.85, .22); box('#26527c', -5, 1.36, 3.85, .08); poly('#9fc7d6', [[-.02, 1.38], [-.55, 1.95], [-1.05, 1.95], [-1.05, 1.38]]); box('#9fc7d6', -2.6, 1.75, .9, .5); box(Math.sin(T * 9) > 0 ? '#ff4538' : '#8f2a22', -1.9, 2.7, .5, .16); box(Math.sin(T * 9) < 0 ? '#ff4538' : '#8f2a22', -4.6, 2.7, .5, .16); box('#ffe9a6', .74, .85, .15, .18); },
   bus() { poly('#f2b01e', [[1.1, .5], [1.15, 1.15], [.95, 1.35], [.15, 1.42], [-.05, 2.75], [-7.6, 2.75], [-7.7, .5]]); for (let i = 0; i < 8; i++) box('#33464f', -1.15 - i * .86, 1.65, .66, .72); poly('#33464f', [[.02, 1.5], [-.14, 2.4], [-.3, 2.4], [-.3, 1.5]]); box('#1b1b1b', -7.68, 1.28, 8.7, .07); box('#1b1b1b', -7.68, 1.02, 8.75, .07); box('#b93226', -7.3, 2.75, .25, .1); box('#b93226', -.5, 2.75, .25, .1); box('#ffe9a6', 1.02, .85, .13, .2); },
   cargo() { box('#2f3427', -6.1, .6, 6.9, .28); poly('#5d6842', [[.85, .6], [.9, 1.35], [.1, 1.5], [.02, 2.45], [-1.35, 2.45], [-1.35, .6]]); poly('#2b3a3d', [[-.05, 1.55], [-.1, 2.3], [-.65, 2.3], [-.65, 1.55]]); box('#4c5637', -6.1, .88, 4.6, .75); poly('#78815a', [[-6.1, 1.6], [-6.05, 2.75], [-5.8, 2.95], [-1.8, 2.95], [-1.55, 2.75], [-1.5, 1.6]]); cx.strokeStyle = '#5c6545'; cx.lineWidth = .05; for (let i = 1; i < 5; i++) { cx.beginPath(); cx.moveTo(-6.1 + i * .92, 1.62); cx.lineTo(-6.1 + i * .92, 2.93); cx.stroke(); } poly('#f3f3ea', [[-.55, 1.02], [-.49, 1.17], [-.33, 1.17], [-.46, 1.26], [-.41, 1.41], [-.55, 1.32], [-.69, 1.41], [-.64, 1.26], [-.77, 1.17], [-.61, 1.17]].map(p => [p[0] - .3, 2.3 - p[1]])); box('#ffe9a6', .76, 1, .12, .18); },
+  combine() { poly('#8c9499', [[2.9, .25], [3.1, .5], [2.2, 1.35], [1.5, 1.35], [1.6, .3]]); cx.strokeStyle = '#4d565b'; cx.lineWidth = .07; for (let i = 0; i < 4; i++) { cx.beginPath(); cx.moveTo(2.55, 1); cx.lineTo(2.55 + Math.cos(T * 3 + i * Math.PI / 2) * .75, 1 + Math.sin(T * 3 + i * Math.PI / 2) * .75); cx.stroke(); } poly('#a8551f', [[1.6, .7], [1.6, 1.1], [.4, 2], [.2, 1.5]]); poly('#c4672a', [[.5, 1.2], [.4, 3.1], [-1.2, 3.6], [-4.6, 3.4], [-5.1, 2.4], [-4.9, 1.2]]); box('#8f4718', -5, 1.7, 5.4, .1); poly('#33464f', [[.75, 1.9], [.7, 3.7], [-.75, 3.7], [-.8, 2]]); box('#e9e6de', -.95, 3.7, 1.8, .18); poly('#9aa3a7', [[-1.4, 3.6], [-1.1, 4.3], [-3.9, 4.3], [-3.6, 3.5]]); box('#b7c0c4', -4.7, 3.55, 2.9, .22); },
+  fire() { poly('#c22b22', [[1.2, .5], [1.25, 2.9], [1, 3], [-1.4, 3], [-1.4, .5]]); poly('#33464f', [[1.1, 1.65], [1.12, 2.7], [.1, 2.7], [.1, 1.65]]); box('#33464f', -1.2, 1.65, 1.05, 1.05); box('#c22b22', -8.6, .6, 7.1, 1.9); box('#f0eee6', -8.6, 1.35, 9.8, .14); for (let i = 0; i < 4; i++) box('#8f1d16', -7.9 + i * 1.5, 1.6, 1.25, .75); box('#c9ced1', -8.9, 2.75, 8.6, .16); box('#c9ced1', -8.9, 3.2, 8.6, .12); for (let i = 0; i < 12; i++) box('#c9ced1', -8.7 + i * .72, 2.75, .08, .5); box('#7d868b', -7.6, 2.5, .9, .35); box(Math.sin(T * 8) > 0 ? '#5aa8ff' : '#234a78', -.6, 3, .7, .18); box('#ffe9a6', 1.05, .9, .16, .22); },
+  grainB() { poly('#b9472f', [[7.4, 1.3], [7.6, 3.6], [-2.2, 3.6], [-2, 1.3], [.4, .85], [5, .85]]); box('#93351f', -2.2, 3.45, 9.8, .18); for (let i = 0; i < 10; i++) box('#a33d27', -1.5 + i * .92, 1.35, .09, 2.1); poly('#e3b64a', [[-2, 3.6], [0, 4], [2.6, 3.85], [5.2, 4.02], [7.4, 3.6]]); },
+  crane() { box('#e3b021', -10, .75, 11.6, .95); box('#b78912', -10, .75, 11.6, .16); poly('#e3b021', [[1.6, .75], [1.7, 1.8], [1.4, 2.7], [-.4, 2.7], [-.4, .75]]); poly('#33464f', [[1.4, 1.75], [1.2, 2.5], [.1, 2.5], [.1, 1.75]]); box('#59636a', -7.4, 1.7, 3, .5); poly('#e3b021', [[-4.6, 2.2], [-4.6, 3.5], [-6, 3.5], [-8.6, 3], [-8.6, 2.2]]); poly('#4a5359', [[-8.6, 2.1], [-8.6, 3.2], [-9.8, 3.2], [-9.8, 2.1]]); poly('#f0c23a', [[-8, 3.4], [2.4, 3], [2.4, 3.65], [-8, 4.3]]); cx.strokeStyle = '#b78912'; cx.lineWidth = .06; for (let i = 0; i < 3; i++) { cx.beginPath(); cx.moveTo(-5 + i * 2.4, 3.3 - i * .09); cx.lineTo(-5 + i * 2.4, 4.1 - i * .15); cx.stroke(); } box('#33393d', 2.05, 2.1, .12, .9); box('#ffe9a6', 1.5, 1, .16, .22); },
+  turbineB() { box('#3a4045', -6.6, .8, 16, .4); box('#59636a', 7.6, 1.2, .4, .6); box('#59636a', -5.6, 1.2, .4, .6); const g = cx.createLinearGradient(0, 1.6, 0, 5.4); g.addColorStop(0, '#9aa7ae'); g.addColorStop(.6, '#f6f8f8'); g.addColorStop(1, '#d7dee1'); cx.fillStyle = g; cx.beginPath(); cx.moveTo(8.6, 1.95); cx.lineTo(8.6, 4.95); cx.lineTo(-7.4, 5.3); cx.lineTo(-7.4, 1.6); cx.fill(); [3.4, -2].forEach(x => box('#a9b4b9', x, 1.75, .12, 3.4)); cx.fillStyle = '#7b878d'; cx.beginPath(); cx.ellipse(-7.4, 3.45, .35, 1.85, 0, 0, TAU); cx.fill(); cx.fillStyle = '#39424a'; cx.beginPath(); cx.ellipse(-7.4, 3.45, .24, 1.6, 0, 0, TAU); cx.fill(); box('#3a4045', -8, .9, 1.6, .14); box('#e0592b', -8, 1, .12, .7); },
+  houseB() { box('#8a5f2f', -6.8, .85, 15.6, .5); box('#3a4045', -6.4, .6, 14.6, .28); box('#ece7da', -5.4, 1.35, 11.4, 3.3); for (let i = 1; i < 9; i++) box('#d5cebd', -5.4, 1.35 + i * .36, 11.4, .05); poly('#6b4436', [[-6, 4.6], [-3.6, 7.2], [4.2, 7.2], [6.6, 4.6]]); poly('#ece7da', [[-1.2, 5.1], [.3, 6.8], [1.8, 5.1]]); box('#9a4b3a', 2.8, 6.6, .8, 1.8); [-4.6, -2.4, 2.6, 4.4].forEach(x => { box('#fff', x - .1, 2.5, 1.2, 1.5); box('#5b7f90', x, 2.6, 1, 1.3); box('#fff', x + .46, 2.6, .08, 1.3); }); box('#fff', -.3, 5.4, .95, .9); box('#5b7f90', -.22, 5.48, .8, .74); box('#8f2f28', -.25, 1.35, 1, 2.2); box('#d8d1c0', -1, 1.2, 2.5, .18); box('#c9bfa8', 6, 1.35, 2.4, .2); box('#ece7da', 8.1, 1.5, .16, 2.2); poly('#6b4436', [[5.9, 4.1], [8.7, 3.6], [8.7, 3.85], [5.9, 4.5]]); },
+  locoB() { box('#3a4045', -12.6, .75, 18.6, .45); box('#24292c', -11.6, 1.2, 4.4, .5); box('#24292c', .6, 1.2, 4.4, .5); cx.fillStyle = '#14181a'; [-11, -9.5, -8, 1.2, 2.7, 4.2].forEach(x => { cx.beginPath(); cx.arc(x, 1.65, .46, 0, TAU); cx.fill(); }); box('#59636a', -6.6, 1.25, 6.5, .6); box('#2a3a4a', -12.3, 1.95, 18, .35); poly('#b8452c', [[5.6, 2.3], [5.6, 3.6], [4, 3.7], [4, 2.3]]); poly('#b8452c', [[4, 2.3], [4, 5.2], [1.6, 5.2], [1.6, 2.3]]); box('#b8452c', -12.1, 2.3, 13.7, 2.4); box('#e9e3d0', -12.1, 3.3, 17.7, .3); box('#33464f', 2.9, 4, .9, .8); box('#33464f', 1.8, 4, .9, .8); for (let i = 0; i < 7; i++) box('#8f3320', -11.5 + i * 1.1, 3.8, .8, .65); [-9.5, -6.5].forEach(x => { cx.fillStyle = '#59636a'; cx.beginPath(); cx.ellipse(x, 4.75, 1, .3, 0, 0, TAU); cx.fill(); }); box('#ffe9a6', 5.5, 3.2, .16, .3); },
+  haul() { poly('#d99a1c', [[2.3, 1.6], [2.3, 3.2], [1.2, 3.5], [-1.4, 3.5], [-1.4, 1.9], [-7.6, 1.9], [-7.6, 1.5], [1, 1.2]]); box('#4d565b', 2.1, 1.5, .25, 1.6); for (let i = 0; i < 5; i++) box('#33393d', 2.14, 1.7 + i * .28, .2, .1); poly('#d99a1c', [[1.3, 3.5], [1.3, 5.2], [-.5, 5.2], [-.5, 3.5]]); poly('#33464f', [[1.2, 4], [1.2, 5], [-.2, 5], [-.2, 4]]); poly('#e8ad2c', [[2.9, 5.6], [2.9, 5.9], [-1, 5.9], [-8.6, 6.4], [-8.9, 5.9], [-6.6, 2.4], [-1.4, 2.6], [-.6, 5.5]]); for (let i = 0; i < 4; i++) poly('#c28816', [[-2.3 - i * 1.5, 2.62 - i * .03], [-2.05 - i * 1.5, 2.62 - i * .03], [-1.7 - i * 1.75, 5.95 + i * .1], [-2 - i * 1.75, 5.97 + i * .1]]); poly('#6e6257', [[-.9, 5.9], [-2.2, 6.9], [-4.4, 7.3], [-6.8, 7.1], [-8.5, 6.4]]); box('#59636a', 1.6, 1.2, .1, 2.2); },
+  rocketB() { box('#4a545b', -25.4, .95, 27, .9); box('#f0c23a', -25.4, 1.65, 27, .14); box('#6b767d', .2, 1.8, 1.3, 1.3); box('#33464f', .5, 2.2, .9, .6); [-5, -12, -19].forEach(x => poly('#59636a', [[x - .9, 1.8], [x + .9, 1.8], [x + .6, 3], [x - .6, 3]])); const g = cx.createLinearGradient(0, 2.6, 0, 6.6); g.addColorStop(0, '#a7b3b9'); g.addColorStop(.55, '#ffffff'); g.addColorStop(1, '#dbe2e5'); cx.fillStyle = g; cx.beginPath(); cx.moveTo(-22, 2.7); cx.lineTo(-4.5, 2.7); cx.quadraticCurveTo(-1.4, 3, .4, 4.6); cx.quadraticCurveTo(-1.4, 6.2, -4.5, 6.5); cx.lineTo(-22, 6.5); cx.fill(); box('#26323a', -8.2, 2.7, .7, 3.8); box('#e0592b', -15.6, 2.7, .5, 3.8); box('#26323a', -20.6, 2.7, .35, 3.8); poly('#e0592b', [[-18.8, 6.4], [-22.6, 7.9], [-22.8, 6.4]]); poly('#c24a20', [[-18.8, 2.8], [-22.6, 2], [-22.8, 2.8]]); [3.2, 4.6, 6].forEach(y => poly('#59636a', [[-22, y - .35], [-22, y + .35], [-23.6, y + .58], [-23.6, y - .58]])); cx.fillStyle = '#33464f'; cx.beginPath(); cx.arc(-4.4, 4.8, .42, 0, TAU); cx.fill(); },
   rigA() { box('#24292c', -5.3, .55, 6, .25); poly('#2d5f86', [[.9, .5], [.95, 1.25], [.8, 1.45], [-.35, 1.6], [-.6, 2.7], [-2.5, 2.85], [-2.5, .55]]); poly('#a9ccd8', [[-.48, 1.65], [-.7, 2.5], [-1.3, 2.5], [-1.3, 1.65]]); box('#c9ced1', -2.75, .8, .16, 2.4); box('#ffe9a6', .82, .9, .12, .2); },
   rigB() { poly('#3a4045', [[6.9, 1.1], [6.9, 1.3], [-1.1, 1.3], [-1.2, .75], [4.6, .75], [5, 1.1]]); /* bulldozer */ box('#23272a', .6, 1.3, 3.6, .75); cx.fillStyle = '#3d4347'; for (let i = 0; i < 5; i++) { cx.beginPath(); cx.arc(.95 + i * .72, 1.66, .24, 0, TAU); cx.fill(); } poly('#e9a91d', [[.8, 2.05], [4, 2.05], [4, 2.6], [2.5, 2.7], [2.5, 3.5], [1.1, 3.5], [1, 2.7], [.8, 2.6]]); poly('#33464f', [[1.3, 2.75], [2.35, 2.75], [2.35, 3.35], [1.3, 3.35]]); poly('#c88d12', [[4.45, 1.35], [4.75, 1.4], [4.6, 2], [4.75, 2.6], [4.5, 2.65], [4.35, 2]]); }
 };
-function vehicle(V) { if (V.k === 'rig') { body(V, 3, 4, BODY.rigB); body(V, 0, 1, BODY.rigA); } else body(V, 0, V.w.length - 1, BODY[V.k]); wheels(V, V.w.map((_, i) => i)); }
+const HAULS = { rig: 'rigB', grain: 'grainB', turbine: 'turbineB', house: 'houseB', loco: 'locoB' };
+function vehicle(V) { const n = V.w.length - 1; if (HAULS[V.k]) { body(V, 3, n, BODY[HAULS[V.k]]); body(V, 0, 1, BODY.rigA); } else if (V.k === 'rocket') body(V, 0, n, BODY.rocketB); else body(V, 0, n, BODY[V.k]); wheels(V, V.w.map((_, i) => i)); }
 function drawWorld(w, stress) {
   const ox = cam.s * .3, oy = -cam.s * .22, one = back => w.B.forEach(b => { if (b.dead) return; if (back && b.m === 'cable' && cam.s < 12) return; const p = w.N[b.a], q = w.N[b.b], M = MATS[b.m], u = b.half ? 0 : Math.min(1, b.u || 0); let col = stress && !b.half ? stressCol(M.c, u, b.f > 0) : M.c; if (stress && u > .88 && !calm && Math.sin(T * 12) > 0) col = '#ffffff'; piece(b.m, sx(p.x) + (back ? ox : 0), sy(p.y) + (back ? oy : 0), sx(q.x) + (back ? ox : 0), sy(q.y) + (back ? oy : 0), back ? M.c : col, back, { slack: b.m === 'cable' && b.L < b.L0 * .999 }); });
   one(true); w.V.forEach(vehicle); one(false); w.N.forEach(n => { if (n.key) plate(sx(n.x), sy(n.y), n.fix); });
@@ -732,8 +854,52 @@ function label(t, x, y) { cx.font = '700 16px Barlow, sans-serif'; const w = cx.
 function weather(dt) {
   if (!lv.wind) return; const g = W ? W.windF || .3 : .5, k = calm ? 0 : 1; cx.strokeStyle = 'rgba(220,235,240,.28)'; cx.lineWidth = 1.2; cx.beginPath(); for (let i = 0; i < 90; i++) { const sp = 500 + rnd(i) * 400, x = (rnd(i + 5) * VW * 1.3 + T * sp * k * (.6 + g)) % (VW * 1.3) - VW * .15, y = (rnd(i + 9) * VH + T * 620 * k) % VH; cx.moveTo(x, y); cx.lineTo(x - 16 * (.5 + g), y - 15); } cx.stroke();
 }
-function burst(x, y, m, n = 9) { for (let i = 0; i < n; i++) parts.push({ x, y, vx: (Math.random() - .5) * 6, vy: Math.random() * 5, l: .8 + Math.random() * .6, c: MATS[m] ? mix(MATS[m].c, '#ffffff', .2) : m, r: .05 + Math.random() * .08, g: 9, w: !MATS[m] }); }
-function particles(dt) { parts = parts.filter(p => (p.l -= dt) > 0); parts.forEach(p => { p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; cx.globalAlpha = Math.min(1, p.l * 2); cx.fillStyle = p.c; const r = Math.max(1.5, p.r * cam.s); if (p.w) { cx.beginPath(); cx.arc(sx(p.x), sy(p.y), r, 0, TAU); cx.fill(); } else cx.fillRect(sx(p.x) - r, sy(p.y) - r, r * 2, r * 2); }); cx.globalAlpha = 1; }
+/* ===== FAILURE: slow down, push in on the piece that gave out, then pull back and watch it come apart ===== */
+const R1 = (a = 1) => (Math.random() - .5) * 2 * a;
+function shatter(s) {
+  const n = s.late ? 5 : 15, c = MATS[s.m].c, wood = s.m === 'timber', hot = s.m === 'steel' || s.m === 'cable' || s.m === 'deck2';
+  for (let i = 0; i < n; i++) { const o = (Math.random() - .5) * s.L * .5; parts.push({ k: 'chip', x: s.x + Math.cos(s.an) * o, y: s.y + Math.sin(s.an) * o, vx: R1(5.5), vy: 1 + Math.random() * 6, g: 9.8, l: 4.5, c: mix(c, Math.random() < .5 ? '#ffffff' : '#000000', .22), w: wood ? .16 + Math.random() * .42 : .08 + Math.random() * .2, h: wood ? .04 + Math.random() * .05 : .07 + Math.random() * .12, a: Math.random() * 6, va: R1(12) }); }
+  if (hot) for (let i = 0; i < (s.late ? 4 : 22); i++) parts.push({ k: 'spark', x: s.x, y: s.y, vx: R1(10), vy: R1(7) + 3, g: 9.8, l: .35 + Math.random() * .5, c: i % 3 ? '#ffd267' : '#fff3cf' });
+  for (let i = 0; i < (s.late ? 2 : s.m === 'concrete' ? 14 : 7); i++) parts.push({ k: 'dust', x: s.x + R1(.5), y: s.y + R1(.4), vx: R1(1.3), vy: R1(.7) + .3, g: 0, l: 1.5 + Math.random(), L: 2.5, r: .25 + Math.random() * .35, c: s.m === 'concrete' ? '#cfc8ba' : '#d8cdbd' });
+  if (parts.length > 520) parts.splice(0, parts.length - 520);
+}
+function splash(x, size, v) {
+  const y = lv.water, n = Math.round(12 + size * 20), up = 3 + Math.min(9, v) * .75 + size * 1.2; waves.push({ x, t: 0, a: Math.min(1.1, size * .42) }); if (waves.length > 14) waves.shift();
+  for (let i = 0; i < n; i++) { const e = R1(); parts.push({ k: 'drop', x: x + e * size * .8, y, vx: e * (2 + size * 1.6), vy: up * (1 - Math.abs(e) * .55) * (.45 + Math.random() * .6), g: 9.8, l: 2.6, r: .05 + Math.random() * .09 * (1 + size * .3), c: Math.random() < .6 ? '#e9f6f7' : '#b9dbe0' }); }
+  for (let i = 0; i < size * 5; i++) parts.push({ k: 'dust', x: x + R1(size), y: y + .3, vx: R1(1.6), vy: 1 + Math.random() * 2, g: 1.5, l: 1 + Math.random() * .6, L: 1.6, r: .35 + size * .15, c: '#e4f1f2' });
+}
+const PUFF = {};
+function puff(col) { if (PUFF[col]) return PUFF[col]; const c = PUFF[col] = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = hex(col).join(','), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(' + q + ',.85)'); r.addColorStop(.45, 'rgba(' + q + ',.45)'); r.addColorStop(1, 'rgba(' + q + ',0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c; }
+function dust() { parts.forEach(p => { if (p.k !== 'dust') return; const a = 1 - p.l / p.L; cx.globalAlpha = .6 * clamp(p.l / p.L, 0, 1); const r = p.r * 1.7 * (1 + a * 2.2) * cam.s; cx.drawImage(puff(p.c), sx(p.x) - r, sy(p.y) - r, r * 2, r * 2); }); cx.globalAlpha = 1; }
+function particles(dt) {
+  waves = waves.filter(w => (w.t += dt) < 5);
+  parts = parts.filter(p => (p.l -= dt) > 0 && !(p.k === 'drop' && p.vy < 0 && (p.y < lv.water || (p.y < 0 && (p.x < .1 || p.x > lv.span - .1)))));
+  parts.forEach(p => {
+    const wet = p.k === 'chip' && p.y < lv.water; p.vy -= p.g * dt * (wet ? .1 : 1); if (wet) { const d = Math.exp(-dt * 4); p.vx *= d; p.vy *= d; } p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'dust') return; if (p.k === 'chip' && (p.x < 0 || p.x > lv.span)) { const gy = (p.x > 0 ? lv.dh || 0 : 0) + .05; if (p.y < gy && p.vy < 0 && p.y > gy - 1) { p.y = gy; p.vy *= -.3; p.vx *= .5; p.va *= .3; } else if (p.y < gy) { p.l = 0; return; } }
+    const X = sx(p.x), Y = sy(p.y); cx.globalAlpha = Math.min(1, p.l * 2.5); cx.fillStyle = cx.strokeStyle = p.c;
+    if (p.k === 'spark') { cx.lineWidth = Math.max(1.5, cam.s * .035); cx.beginPath(); cx.moveTo(X, Y); cx.lineTo(X - p.vx * cam.s * .035, Y + p.vy * cam.s * .035); cx.stroke(); }
+    else if (p.k === 'drop') { cx.beginPath(); cx.arc(X, Y, Math.max(1.4, p.r * cam.s), 0, TAU); cx.fill(); }
+    else { p.a += p.va * dt * (wet ? .2 : 1); const w = Math.max(3, p.w * cam.s), h = Math.max(2, p.h * cam.s); cx.save(); cx.translate(X, Y); cx.rotate(p.a); cx.fillRect(-w / 2, -h / 2, w, h); cx.restore(); }
+  }); cx.globalAlpha = 1;
+}
+function skipCine() { run.cine.over = run.cine.skip = true; fit(false); spd(); }
+function cine(dt) {
+  flow = speed; let c = run.cine; const b = !c && W.breaks.find(k => k.why !== 'cut');
+  if (b) { const quick = !!(run.load && run.load.search); c = run.cine = { t: 0, b, x: b.mx, y: b.my, quick, over: quick }; if (!quick) { $('bSpd').textContent = 'Skip'; Snd.crash(true); if (!calm) shake = .5; } else Snd.crash(false); }
+  if (!c) return; c.t += dt; if (c.quick) { flow = c.t < .7 ? Math.min(speed, .3) : speed; return; } if (c.over) { flow = c.skip ? Math.max(1, speed) : speed; return; }
+  // Nearly frozen on the break, a slow crawl, then half speed for the collapse.
+  const t = c.t, r = t < .45 ? .03 : t < 2 ? .1 : t < 2.9 ? lerp(.1, .5, (t - 2) / .9) : t < 4.6 ? .5 : .8; flow = Math.min(speed, r);
+  if (!calm) {
+    if (t < 2.05) { const i = insets(), s = clamp(fitS * 2.7, Math.max(fitS * 1.35, 44), Math.max(fitS * 1.35, 150)); camT = { s, x: c.x - (i.l - i.r) / 2 / s, y: c.y + (i.t - i.b) / 2 / s }; }
+    else if (!c.out) { c.out = true; fit(false); }
+  }
+  if (W.done === 'fell' && !c.big) { c.big = true; Snd.crash(true); } if (!W.done && t > 6.5) { c.over = true; spd(); }
+}
+function callout() {
+  const c = run && run.cine; if (mode !== 'run' || !c || c.quick || c.over || c.t > 2.15 || !$('rep').hidden) return; const X = sx(c.x), Y = sy(c.y), e = Math.min(1, c.t / .22), r = lerp(90, 34, 1 - (1 - e) ** 3); cx.globalAlpha = c.t > 1.9 ? Math.max(0, (2.15 - c.t) / .25) : 1;
+  if (c.t < .3) { cx.globalAlpha = 1 - c.t / .3; cx.fillStyle = '#fff'; cx.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, q = (i % 2 ? .3 : 1) * 70; cx.lineTo(X + Math.cos(a) * q, Y + Math.sin(a) * q); } cx.fill(); cx.globalAlpha = 1; }
+  cx.strokeStyle = '#14252e'; cx.lineWidth = 7; cx.beginPath(); cx.arc(X, Y, r, 0, TAU); cx.stroke(); cx.strokeStyle = '#f9bd1c'; cx.lineWidth = 3.5; cx.stroke(); if (c.t > .2) label(MATS[c.b.m].n + (c.b.why === 'pull' ? ' pulled apart' : pushCap(c.b.m, c.b.L) < MATS[c.b.m].C - 1 ? ' folded under the push' : ' crushed'), X, Y - 62 < $('top').offsetHeight + 18 ? Y + 62 : Y - 62); cx.globalAlpha = 1;
+}
 /* ===== TITLE SCENE: a live simulation, not a picture ===== */
 let TW = null;
 function titleScene() {
@@ -753,14 +919,15 @@ function tick(dt) {
   if (camT) { const k = calm ? 1 : 1 - Math.exp(-dt * 8); cam.x = lerp(cam.x, camT.x, k); cam.y = lerp(cam.y, camT.y, k); cam.s = lerp(cam.s, camT.s, k); }
   if (mode === 'title' && W) { W._a = (W._a || 0) + dt; while (W._a > 0) { W._a -= DT; step(W); } if (W.done) { if (!TW.e) TW.e = T; if (T - TW.e > 4) titleScene(); } }
   if (mode === 'run' && W && run && $('rep').hidden) {
-    run.acc += dt * speed; let n = 0; while (run.acc > 0 && n++ < 170) { run.acc -= DT; step(W); } if (run.acc > .1) run.acc = 0;
-    while (run.snaps < W.snaps.length) { const s = W.snaps[run.snaps++]; burst(s.x, s.y, s.m); Snd.snap(s.m); if (!calm) shake = .25; }
-    W.V.forEach(V => V.w.forEach(a => { if (a.y < lv.water && !a.wet) { a.wet = true; burst(a.x, lv.water, '#dff0f0', 16); Snd.splash(); } }));
-    const v = W.V[0]; Snd.engine(W.done === 'fell' ? 0 : W.t > 1.6 ? .5 + .3 * Math.abs(v.w[0].vx) / v.D.v : .25); $('peak').textContent = 'Peak stress ' + pct(Math.min(1, W.maxU));
-    if (W.done && W.t - W.tDone > (W.done === 'cross' ? .9 : 2.2)) { if (run.replay) { toBuild(); heat = true; hud(); } else finish(); }
+    cine(dt); run.acc += dt * flow; let n = 0; while (run.acc > 0 && n++ < 170) { run.acc -= DT; step(W); } if (run.acc > .1) run.acc = 0;
+    while (run.snaps < W.snaps.length) { const s = W.snaps[run.snaps++]; shatter(s); if (!s.late || Math.random() < .4) Snd.snap(s.m); if (!calm) shake = Math.max(shake, s.late ? .12 : .3); }
+    W.V.forEach(V => V.w.forEach(a => { if (a.y < lv.water && !a.wet) { a.wet = true; splash(a.x, clamp(a.m / 5000, .5, 3), Math.abs(a.vy)); Snd.splash(); if (!calm) shake = Math.max(shake, .35); } }));
+    W.N.forEach(n => { if (!n.wet && !n.fix && n.y < lv.water && (n.wet = true) && n.vy < -2) splash(n.x, .28, 3); });
+    const v = W.V[0]; Snd.engine(W.done === 'fell' ? 0 : W.t > 1.6 ? .5 + .3 * Math.abs(v.w[0].vx) / v.D.v : .25); $('peak').textContent = (run.load ? VEH[run.load.k].n + ', ' + tons(vehMass(run.load.k) * run.load.mult) + '. ' : '') + 'Peak stress ' + pct(Math.min(1, W.maxU));
+    if (W.done && W.t - W.tDone > (W.done === 'cross' ? .9 : run.cine && run.cine.skip ? .5 : run.cine && !run.cine.quick ? 3.6 : 1.8)) { if (run.replay) { toBuild(); heat = true; hud(); } else if (run.load) loadDone(); else finish(); }
   }
-  cx.setTransform(DPR, 0, 0, DPR, 0, 0); const R = REG[lv.r]; cx.drawImage(backdrop(lv.r), 0, 0, VW, VH); if (shake > 0) { shake -= dt; cx.translate((Math.random() - .5) * shake * 24, (Math.random() - .5) * shake * 24); }
-  water(R, false); supports(); if (mode === 'build') { water(R, true); ground(R); weather(dt); buildOverlay(); } else if (W) { drawWorld(W, mode === 'run'); water(R, true); ground(R); W.N.forEach(n => { if (n.fix) plate(sx(n.x), sy(n.y), true); }); particles(dt); weather(dt); }
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); const R = REG[lv.r]; { const z = mode === 'run' ? 1 + clamp(cam.s / fitS - 1, 0, 3) * .13 : 1; cx.drawImage(backdrop(lv.r), VW / 2 - VW * z / 2, VH / 2 - VH * z / 2, VW * z, VH * z); } if (shake > 0) { shake -= dt; cx.translate((Math.random() - .5) * Math.min(.8, shake) * 26, (Math.random() - .5) * Math.min(.8, shake) * 26); }
+  water(R, false); supports(); if (mode === 'build') { water(R, true); ground(R); weather(dt); buildOverlay(); } else if (W) { drawWorld(W, mode === 'run'); water(R, true); ground(R); dust(); W.N.forEach(n => { if (n.fix) plate(sx(n.x), sy(n.y), true); }); particles(dt * (mode === 'run' ? flow : 1)); weather(dt); callout(); }
 }
 /* ===== ENGINEERING NOTEBOOK. Demos with a frame in them run the same simulation as the game. ===== */
 const BP = { bg: '#1a3f57', grid: 'rgba(255,255,255,.08)', ink: '#eaf3f5', sub: '#a9c8d4' };
@@ -808,7 +975,7 @@ if (A) A.whoIsPlaying().then(refresh); refresh();
 if (A) { const d = A.ageInfo(); document.documentElement.dataset.age = d.key; }
 if ('serviceWorker' in navigator && /^\/arcade\/game\//.test(location.pathname)) navigator.serviceWorker.register('../sw.js').catch(() => { });
 addEventListener('pagehide', () => { if (saveT) { clearTimeout(saveT); save(); } });
-if (/[?&]bwtest/.test(location.search) && /^(localhost|127\.)/.test(location.hostname)) window.BW = { get S() { return S; }, set S(v) { S = v; }, get lv() { return lv; }, get mode() { return mode; }, get last() { return last; }, get W() { return W; }, get cam() { return cam; }, LEVELS, NOTES, ACH, openLevel, setDesign(d) { design = d.map(b => ({ ...b })); changed(); }, get design() { return design; }, test, tick, sx, sy, map, notebook, record, show, budgetOf, leanOf, save };
+if (/[?&]bwtest/.test(location.search) && /^(localhost|127\.)/.test(location.hostname)) window.BW = { get S() { return S; }, set S(v) { S = v; }, get lv() { return lv; }, get mode() { return mode; }, get last() { return last; }, get W() { return W; }, get cam() { return cam; }, LEVELS, NOTES, ACH, openLevel, setDesign(d) { design = d.map(b => ({ ...b })); changed(); }, get design() { return design; }, test, tick, sx, sy, map, notebook, record, show, budgetOf, leanOf, save, ladder, startLoad, loadMenu, loadAll, board, VEH, get run() { return run; } };
 })();
 </script>
 </body>
