@@ -1,6 +1,6 @@
 # CYP Arcade
 
-One signup page, one installable app, and every CYP game inside it. All games share one Courage Coin wallet and per-child profiles. Bridge Works, Light Fingers and Clearstone play without the shared question bank. Each child's monthly play is sent to cyp-admin for program reporting.
+One signup page, one installable app, and every CYP game inside it. All games share one Courage Coin wallet and per-child profiles. Bridge Works and Light Fingers play without the shared question bank. Each child's monthly play is sent to cyp-admin for program reporting.
 
 - Signup page: `/arcade/` (`src/pages/arcade.njk`)
 - Arcade screen and games: `/arcade/game/` (behind the signup)
@@ -28,7 +28,7 @@ CYP Arcade is the entry point from Home, Resources, and the site navigation. The
 5. Add the page to `PAGES` in `arcade-access.js`, the page-name pattern in `pageFor()` and the trailing-slash check, a `[[redirects]]` rule in `netlify.toml`, the game key to `GAMES` in `arcade-play.js`, and a tile to `GAMES` in `netlify/private/arcade/index.html`.
 6. Bump `VERSION` in `src/arcade-app/sw.js`.
 
-Game keys in use: `holdSteady`, `missionReady`, `worryStorm`, `braveQuest`, `outerReach`, `bridgeWorks`, `lightFingers`, `clearstone`.
+Game keys in use: `holdSteady`, `missionReady`, `worryStorm`, `braveQuest`, `outerReach`, `bridgeWorks`, `lightFingers`.
 
 **Arcade names.** Inside the arcade the games use names chosen to appeal to kids and teens. File names, web addresses, game keys, and saved progress keep the original names, so nothing breaks and no progress is lost.
 
@@ -41,9 +41,8 @@ Game keys in use: `holdSteady`, `missionReady`, `worryStorm`, `braveQuest`, `out
 | Outer Reach | (same) | `outer-reach` | `outerReach` |
 | Bridge Works | (same) | `bridge-works` | `bridgeWorks` |
 | Light Fingers | (same) | `light-fingers` | `lightFingers` |
-| Clearstone | (same) | `clearstone` | `clearstone` |
 
-On phones, Hold the Line, Storm Breaker, Loot Legends, Outer Reach and Bridge Works open with a landscape prompt and offer a portrait option. Pop Squad, Light Fingers and Clearstone open directly in portrait.
+On phones, Hold the Line, Storm Breaker, Loot Legends, Outer Reach and Bridge Works open with a landscape prompt and offer a portrait option. Pop Squad and Light Fingers open directly in portrait.
 
 **Outer Reach** (`outer-reach.html`): open-world space RPG. Brave Questions appear as signal decoding at ports, lantern codes in the story, and some encounter choices. A play is recorded when a child starts flying, not when the title screen opens. Bonus Courage Coins: 25 per lantern (9 in all), 10 per outpost, 10 per 10 star systems found.
 
@@ -60,8 +59,6 @@ On phones, Hold the Line, Storm Breaker, Loot Legends, Outer Reach and Bridge Wo
 - Engagement data is saved per child under `games.bridgeWorks`: challenges passed and medals (`done`), `tests`, `improved`, achievements. Only the monthly play record is sent to cyp-admin.
 
 **Light Fingers** (`light-fingers.html`): logic puzzle. Place each suspect and a stolen gem on a floor plan, one per row and column, to find the thief. Cases come from a code such as `M-4821`; changing the engine block (between `/*ENGINE*/` and `/*END*/`) changes existing codes. A play is recorded when the game opens. Courage Coins: 10, 15, 20 or 25 by level, once per case, plus one optional Brave Question after each paid case.
-
-**Clearstone** (`clearstone.html`): 3D sudoku on a cube: 4, 6, 8 or 9 blocks to a side (5 and 7 can't be split into boxes, so they aren't possible with the same rules). Puzzles come from a code such as `E-1204`; changing the engine block changes existing codes. Uses three.js r128 (MIT), served from `src/arcade-app/clearstone/`. A play is recorded when the game opens. Courage Coins: 5 to 75 by level, once per puzzle, plus one optional Brave Question after each paid puzzle.
 
 **Art style.** Storm Breaker and Loot Legends are drawn for all ages: dark, lit scenes and no emoji. Both use the shared icon set in `src/arcade-app/icons.js` (`CYPIcons.html('sword')` in pages, `CYPIcons.draw(ctx, 'sword', x, y, size)` on canvas). Loot Legends' lettering is Cinzel (`src/arcade-app/fonts/`, open license). Its dungeon is darker for older players and brighter for ages 5–7; see `drawLight()` in `brave-quest.html`.
 

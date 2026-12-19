@@ -7,6 +7,7 @@ const { familyFromHeaders } = require('../lib/arcade-access');
 
 const DEFAULT_ADMIN_URL = 'https://cyp-admin.netlify.app/.netlify/functions/public-arcade-play';
 const DEFAULT_SOURCE = 'www.iowacyp.com';
+// clearstone has left the arcade. Its key stays so plays already saved on a device are still reported.
 const GAMES = new Set(['worryStorm', 'braveQuest', 'holdSteady', 'missionReady', 'outerReach', 'bridgeWorks', 'lightFingers', 'clearstone']);
 const AGE_GROUPS = new Set(['little', 'middle', 'teen']);
 const MAX_RECORDS = 50;

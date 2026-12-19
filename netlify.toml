@@ -93,8 +93,8 @@
 
 [[redirects]]
   from = "/arcade/game/clearstone/"
-  to = "/.netlify/functions/arcade?page=clearstone"
-  status = 200
+  to = "/arcade/game/"
+  status = 302
 
 [[redirects]]
   from = "/arcade/play"
