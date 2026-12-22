@@ -677,6 +677,8 @@ const renderEventCard = (event, variant = 'upcoming') => {
     ctaButton = '<span class="btn event-card__full-cta w-fit" aria-disabled="true">Event full</span>';
   } else if (variant !== 'completed' && event.ctaDisabled && event.ctaLabel) {
     ctaButton = `<span class="btn w-fit cursor-default" aria-disabled="true">${escapeEventHtml(event.ctaLabel)}</span>`;
+  } else if (variant !== 'completed' && event.detailsUrl) {
+    ctaButton = `<a class="btn w-fit" href="${escapeEventHtml(event.detailsUrl)}">Camp details and registration</a>`;
   } else if (variant !== 'completed' && event.ctaUrl) {
     const currentOrigin = window.location.origin;
     const absolute = /^https?:/i.test(event.ctaUrl);
@@ -778,7 +780,7 @@ const updateEventStructuredData = (events) => {
       ...(event.endDate ? { endDate: event.endDate } : {}),
       ...(event.location ? { location: { '@type': 'Place', name: event.location } } : {}),
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-      ...(event.ctaUrl ? { url: new URL(event.ctaUrl, window.location.origin).href } : {}),
+      ...(event.detailsUrl || event.ctaUrl ? { url: new URL(event.detailsUrl || event.ctaUrl, window.location.origin).href } : {}),
       organizer: { '@type': 'Organization', name: 'Iowa Child & Youth Program', url: window.location.origin },
     })),
   });
@@ -921,6 +923,10 @@ async function renderEvents() {
   }
 }
 renderEvents();
+
+document.querySelector('[data-camp-registration]')?.addEventListener('click', () => {
+  window.gtag?.('event', 'camp_registration_click');
+});
 
 const initFestivalTrunkSignup = () => {
   const form = document.querySelector('[data-festival-trunk-form]');
@@ -1856,6 +1862,7 @@ const initSubscribeForm = () => {
         setStatus('Your email is marked as unsubscribed. Contact the CYP team to re-enable updates.', 'success');
       } else {
         setStatus('You are subscribed. Watch for upcoming Iowa CYP updates in your inbox.', 'success');
+        window.gtag?.('event', 'newsletter_signup');
       }
       form.reset();
     } catch (error) {

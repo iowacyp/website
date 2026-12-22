@@ -1,0 +1,67 @@
+---
+layout: layouts/base.njk
+title: Iowa National Guard Youth Summer Camp | Iowa CYP
+description: Find dates, eligibility, cost, and step-by-step registration for the Iowa Army National Guard Youth Summer Camp at Des Moines YMCA Camp.
+permalink: /summer-camp/
+socialImage: /assets/img/programs/home-youth-camp-group.jpg
+---
+{% set camp = null %}
+{% for event in events.events | upcomingEvents %}
+  {% if event.detailsUrl == page.url %}{% set camp = event %}{% endif %}
+{% endfor %}
+<header class="border-b border-primary/10 bg-primary/5 py-12 md:py-16">
+  <div class="container grid items-center gap-8 md:grid-cols-2">
+    <div class="space-y-5">
+      <h1 class="text-3xl font-semibold text-slate-900 md:text-5xl">Iowa National Guard Youth Summer Camp</h1>
+      <p class="text-lg leading-relaxed text-slate-700">Spend a week building confidence and making friends who understand military life.</p>
+      {% if camp %}
+        <p class="font-semibold text-primary"><time datetime="{{ camp.date }}">{{ camp.displayDate }}</time> · {{ camp.location }}</p>
+        <a class="btn inline-flex" href="#registration">See registration details</a>
+      {% else %}
+        <p class="text-slate-700">Subscribe for dates and registration details for the next camp.</p>
+        <a class="btn inline-flex" href="{{ site.links.eventsSubscribe }}">Get camp and event updates</a>
+      {% endif %}
+    </div>
+    <img class="aspect-video w-full rounded-3xl object-cover" src="{{ socialImage }}" alt="Campers and staff gathered on a grassy hill at the 2026 summer camp" {{ imageAttrs(socialImage) }} decoding="async">
+  </div>
+</header>
+
+<section class="container space-y-5 py-12" aria-labelledby="eligibility">
+  <h2 id="eligibility" class="text-2xl font-semibold text-slate-900">Who can attend?</h2>
+  <p class="max-w-3xl leading-relaxed text-slate-700">Camp is for Iowa military-connected youth. <a class="underline" href="/contact/#general-contact">Contact the Iowa CYP team</a> to confirm age and eligibility requirements for your camper.</p>
+  <a class="btn-secondary inline-flex" href="/stories/summer-camp-2026/">See what camp was like in 2026</a>
+</section>
+
+{% if camp %}
+<section class="border-t border-primary/10 bg-slate-50 py-12" id="registration">
+  <div class="container space-y-6">
+    <h2 class="text-2xl font-semibold text-slate-900">Camp registration</h2>
+    {% if camp.full %}
+      <p>Camp is full. Subscribe for upcoming camp and event updates.</p>
+    {% elif camp.ctaUrl and not camp.ctaDisabled %}
+      {% if camp.registrationNotice and camp.registrationCode %}
+        <aside class="max-w-3xl rounded-2xl border border-amber-400 bg-amber-50 p-5 text-slate-900" aria-label="Camp cost">
+          <p>{{ camp.registrationNotice }}</p>
+          <p class="mt-2">Promo code <strong class="font-mono text-lg">{{ camp.registrationCode }}</strong></p>
+        </aside>
+      {% endif %}
+      <ol class="max-w-3xl list-decimal space-y-3 pl-5 leading-relaxed text-slate-700">
+        <li>Create a YMCA Camp account or sign in to your existing account.</li>
+        <li>Under <strong>Manage People and Household Information</strong>, update the parent and child information.</li>
+        <li>Under <strong>Start a New Application</strong>, select the summer session and choose the child you are registering.</li>
+        <li>Under <strong>Partner Camps</strong>, select <strong>Iowa Army National Guard Youth Symposium Camp</strong> for {{ camp.displayDate }} and add it to your cart.</li>
+        {% if camp.registrationCode %}<li>At checkout, enter <strong>{{ camp.registrationCode }}</strong>, click <strong>Apply</strong>, and confirm the updated balance before paying.</li>{% endif %}
+        <li>Complete the required forms and submit payment.</li>
+      </ol>
+      {% include "partials/form-network-notice.njk" %}
+      <div class="flex flex-wrap gap-3">
+        <a class="btn" href="{{ camp.ctaUrl }}" target="_blank" rel="noopener" data-camp-registration>Continue to YMCA registration<span class="sr-only"> (opens in a new tab)</span></a>
+        {% if camp.registrationInstructionsFile %}<a class="btn-secondary" href="{{ camp.registrationInstructionsFile }}" download>Download instructions with screenshots</a>{% endif %}
+      </div>
+    {% else %}
+      <p>{{ camp.ctaLabel or 'Registration details will be posted when available.' }}</p>
+    {% endif %}
+    <a class="underline" href="{{ site.links.eventsSubscribe }}">Get camp and event updates</a>
+  </div>
+</section>
+{% endif %}
