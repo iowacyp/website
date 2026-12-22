@@ -215,7 +215,7 @@ const getEventStructuredData = (eventData = {}, site = {}) => {
         : {}),
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       eventStatus: "https://schema.org/EventScheduled",
-      ...(event.ctaUrl ? { url: absoluteUrl(event.ctaUrl) } : {}),
+      ...(event.detailsUrl || event.ctaUrl ? { url: absoluteUrl(event.detailsUrl || event.ctaUrl) } : {}),
       organizer: {
         "@type": "Organization",
         "@id": `${domain}/#organization`,

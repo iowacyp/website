@@ -76,14 +76,16 @@ permalink: /events/
                 <h3 class="text-xl font-semibold text-slate-900">{{ event.title }}</h3>
                 {% if event.location %}<p class="font-medium text-slate-700">{{ event.location }}</p>{% endif %}
                 {% if event.notes %}<p class="leading-relaxed text-slate-700">{{ event.notes }}</p>{% endif %}
-                {% if event.registrationCode %}
+                {% if event.registrationCode and not event.detailsUrl %}
                   <aside class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-slate-900" aria-label="Important registration information">
                     <p class="font-semibold">Important registration information</p>
                     {% if event.registrationNotice %}<p class="mt-2 leading-relaxed">{{ event.registrationNotice }}</p>{% endif %}
                     <p class="mt-3">Promo code: <strong class="rounded bg-white px-2 py-1 font-mono text-lg tracking-wide text-primary">{{ event.registrationCode }}</strong></p>
                   </aside>
                 {% endif %}
-                {% if event.ctaUrl and not event.ctaDisabled %}
+                {% if event.detailsUrl %}
+                  <a class="btn inline-flex" href="{{ event.detailsUrl }}">Camp details and registration</a>
+                {% elif event.ctaUrl and not event.ctaDisabled %}
                   {% if event.registrationInstructionsFile %}
                     <button class="btn inline-flex" type="button" data-modal-open="camp-registration-{{ event.adminId }}">{{ event.ctaLabel or 'View registration steps' }}</button>
                   {% else %}
@@ -94,7 +96,7 @@ permalink: /events/
             </div>
           </article>
 
-          {% if event.registrationInstructionsFile and event.ctaUrl %}
+          {% if event.registrationInstructionsFile and event.ctaUrl and not event.detailsUrl %}
             <div class="modal hidden fixed inset-0 z-[130] p-4 sm:p-6 lg:p-8" data-modal="camp-registration-{{ event.adminId }}" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="camp-registration-{{ event.adminId }}-title" tabindex="-1">
               <div class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm" data-modal-overlay></div>
               <article class="relative mx-auto flex w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-2xl max-h-[calc(100svh-2rem)]">
