@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hold the Line</title>
-<meta name="claude:search" content="Hold the Line is a neon vector tower defense game, in the style of Geometry Wars and Bloons, where coping skills like Breathe, Routine, Connect and Ask for Help defend home from stressors like Worry, Overwhelm and Lonely. Players pick upgrade paths, handle hidden, guarded and self-healing stressors across three maps, earn up to three stars each, and answer short quiz questions between waves for half-price upgrades.">
+<title>Hold Steady</title>
+<meta name="claude:search" content="Hold Steady is a neon vector tower defense game, in the style of Geometry Wars and Bloons, where coping skills like Breathe, Routine, Connect and Ask for Help defend home from stressors like Worry, Overwhelm and Lonely. Players pick upgrade paths, handle hidden, guarded and self-healing stressors across three maps, earn up to three stars each, and answer short quiz questions between waves for half-price upgrades.">
 <meta name="theme-color" content="#05060d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hold the Line">
+<meta name="apple-mobile-web-app-title" content="Hold Steady">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
 </style>
 <div id="app">
 <header class="top">
-  <div class="brand">Hold the Line<small id="sub">A tower defense game about getting through hard stuff</small></div>
+  <div class="brand">Hold Steady<small id="sub">A tower defense game about getting through hard stuff</small></div>
   <div class="stats">
     <span class="stat" title="Calm: how much you can take before it's too much"><svg viewBox="0 0 24 24"><path fill="#ff8fa8" d="M12 21s-7.5-4.6-9.6-9.2C.8 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3 1.8-1.9 3.3-3 5.4-3 3.6 0 5.8 3.8 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="lab">Calm</span> <b id="calm">20</b></span>
     <span class="stat" title="Energy: spend it on skills"><svg viewBox="0 0 24 24"><path fill="#7ee0ff" d="M13.5 2 4 14h6.5L9 22l11-13h-6.8z"/></svg><span class="lab">Energy</span> <b id="energy">100</b></span>
@@ -527,7 +527,7 @@ const QS_EASY=[
  {q:'A hobby is…',a:'Something you love to do',w:['A kind of chore','A type of vegetable'],why:'Hobbies help you recharge.'}
 ];
 const QST={order:null,i:0,key:''};
-// Questions come from the shared CYP Arcade bank. Hold the Line's own Skill Checks are in it too (src: holdSteady).
+// Questions come from the shared CYP Arcade bank. Hold Steady's own Skill Checks are in it too (src: holdSteady).
 const ARC = window.CYPArcade;
 ARC.markPlayed('holdSteady'); // monthly play record for program reporting
 const HS_AGE = { easy: 'little', standard: 'middle', challenge: 'teen' };
@@ -1193,7 +1193,7 @@ function closeOv(){ov.classList.add('hidden');}
 function showTitle(){
   openOv(`<div class="card">
     <div class="kick">Iowa National Guard Child &amp; Youth Program</div>
-    <h1>Hold the Line</h1>
+    <h1>Hold Steady</h1>
     <p><a class="btn" href="../" style="display:inline-flex;text-decoration:none">🏠 Back to the Arcade</a></p>
     <p class="lede">Stress shows up in waves: Worry, Overwhelm, Frustration, and the big changes that come with military life. Build up your skills along the path and keep it from getting all the way home.</p>
     <div class="diffs">${Object.values(DIFF).map(d=>{const ts=totalStars(d.key);return`<button class="dc" data-k="${d.key}"><span class="a">${d.name}</span><span class="b">${d.ages}</span><span class="d">${d.desc}</span>${ts?`<span class="best">★ ${ts} of 9 stars</span>`:''}</button>`}).join('')}</div>
@@ -1303,14 +1303,14 @@ const canSW='serviceWorker' in navigator&&(location.protocol==='https:'||locatio
 function showInstallBtn(){return; // the CYP Arcade is the app families install
 if(deferredInstall||canSW||isIOS())$('btnInstall').hidden=false;}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;showInstallBtn();});
-addEventListener('appinstalled',()=>{deferredInstall=null;$('btnInstall').hidden=true;toast('<b>Installed!</b> Look for Hold the Line on your home screen.',4);});
+addEventListener('appinstalled',()=>{deferredInstall=null;$('btnInstall').hidden=true;toast('<b>Installed!</b> Look for Hold Steady on your home screen.',4);});
 $('btnInstall').onclick=async()=>{
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice;}catch(e){}deferredInstall=null;return;}
   const share='<svg class="ishare" viewBox="0 0 24 24" fill="none" stroke="#29e3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
-  openOv(`<div class="card"><h2>Put Hold the Line on your home screen</h2>
+  openOv(`<div class="card"><h2>Put Hold Steady on your home screen</h2>
     <p class="lede">It gets its own icon, opens full screen, and works without Wi‑Fi once it’s installed.</p>
     ${isIOS()?`<ol class="steps"><li>Tap the <b>Share</b> button ${share}. In newer Safari it’s inside the <b>⋯</b> menu.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on if you see it, then tap <b>Add</b>.</li></ol>`
-    :`<ol class="steps"><li><b>Android (Chrome):</b> tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.</li><li><b>Computer (Chrome or Edge):</b> click the install icon at the right end of the address bar, or open the menu and choose <b>Install Hold the Line</b>.</li></ol>`}
+    :`<ol class="steps"><li><b>Android (Chrome):</b> tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.</li><li><b>Computer (Chrome or Edge):</b> click the install icon at the right end of the address bar, or open the menu and choose <b>Install Hold Steady</b>.</li></ol>`}
     <p class="inote">Progress, stars and records are saved on each device. On iPhone, the home-screen app keeps its own progress, separate from Safari.</p>
     <div class="row" style="margin-top:14px"><button class="go sm" id="instOk">Got it</button></div></div>`);
   $('instOk').onclick=()=>{if(!S||S.mode!=='play'){showTitle();return;}closeOv();if(S.paused)togglePause();};

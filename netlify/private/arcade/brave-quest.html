@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Loot Legends: a dungeon adventure for all ages from the Iowa National Guard Child &amp; Youth Program CYP Arcade.">
-<title>Loot Legends · CYP Arcade</title>
+<meta name="description" content="Deeper Still: a dungeon adventure for all ages from the Iowa National Guard Child &amp; Youth Program CYP Arcade.">
+<title>Deeper Still · CYP Arcade</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
 <style>
@@ -269,7 +269,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 
 <div id="title" class="screen">
   <div class="tbox">
-    <h1 class="logo">Loot<br>Legends</h1>
+    <h1 class="logo">Deeper<br>Still</h1>
     <div class="sub">Pick a hero, start in rags, and fight your way down. Go deeper for better loot, or get home while you still can.</div>
     <div class="sub fine">Who's playing?</div>
     <div class="ages" id="ageChips"></div>
@@ -300,7 +300,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 <script src="../questions.js"></script>
 <script>
 /* =========================================================
-   LOOT LEGENDS — data (classes, talents, loot, monsters, questions)
+   DEEPER STILL — data (classes, talents, loot, monsters, questions)
    ========================================================= */
 'use strict';
 const AGES = {
@@ -679,7 +679,7 @@ const TIPS = [
 
 /* ---------- Questions come from the shared CYP Arcade bank (../questions.js) through arcade-core.js ---------- */
 /* =========================================================
-   LOOT LEGENDS — engine
+   DEEPER STILL — engine
    ========================================================= */
 const T = 40, TAU = Math.PI * 2, SPR = 3;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -694,7 +694,7 @@ const DEBUG = QS.has('debug');
 
 /* =================== SAVE (shared cypArcade key) =================== */
 const ARC = window.CYPArcade; // shared CYP Arcade core: save, coins, age, questions
-// The shared save uses 'little' / 'middle' / 'teen'; Loot Legends keeps its own names inside the game.
+// The shared save uses 'little' / 'middle' / 'teen'; Deeper Still keeps its own names inside the game.
 const CORE_AGE = { young: 'little', mid: 'middle', teen: 'teen' }, BQ_AGE = { little: 'young', middle: 'mid', teen: 'teen' };
 let arc, bq, hero = null, ageK = null, coinBase = 0;
 function setAge(k){ ageK = k; arc.age = CORE_AGE[k]; persist(); }
@@ -710,7 +710,7 @@ function initSave(){
   while (bq.stash.length < 40) bq.stash.push(null);
   arc.games.braveQuest = bq;
 }
-// Write only Loot Legends's own data plus any coin change, on top of the newest shared save.
+// Write only Deeper Still's own data plus any coin change, on top of the newest shared save.
 function persist(){
   if (hero && hero.run && G.mode === 'dungeon' && G.P && !G.dead) hero.run.hp = G.P.hp/G.S.maxHp;
   const delta = arc.coins - coinBase;

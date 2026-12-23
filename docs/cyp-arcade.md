@@ -1,6 +1,6 @@
 # CYP Arcade
 
-One signup page, one installable app, and every CYP game inside it. All games share one Courage Coin wallet and per-child profiles, and every game except Bridge Works uses the shared question bank. Each child's monthly play is sent to cyp-admin for program reporting.
+One signup page, one installable app, and every CYP game inside it. All games share one Courage Coin wallet and per-child profiles, and every game except Load Limit uses the shared question bank. Each child's monthly play is sent to cyp-admin for program reporting.
 
 - Signup page: `/arcade/` (`src/pages/arcade.njk`)
 - Arcade screen and games: `/arcade/game/` (behind the signup)
@@ -28,28 +28,28 @@ CYP Arcade is the entry point from Home, Resources, and the site navigation. The
 5. Add the page to `PAGES` in `arcade-access.js`, the page-name pattern in `pageFor()` and the trailing-slash check, a `[[redirects]]` rule in `netlify.toml`, the game key to `GAMES` in `arcade-play.js`, and a tile to `GAMES` in `netlify/private/arcade/index.html`.
 6. Bump `VERSION` in `src/arcade-app/sw.js`.
 
-Game keys in use: `holdSteady`, `missionReady`, `worryStorm`, `braveQuest`, `outerReach`, `bridgeWorks`, `lightFingers`, `clearstone`.
+Game keys in use: `holdSteady`, `missionReady`, `worryStorm`, `braveQuest`, `outerReach`, `bridgeWorks`, `lightFingers`, `farBeacon`.
 
 **Arcade names.** Inside the arcade the games use names chosen to appeal to kids and teens. File names, web addresses, game keys, and saved progress keep the original names, so nothing breaks and no progress is lost.
 
 | Arcade name | Was | Page / folder | Game key |
 | --- | --- | --- | --- |
-| Hold the Line | Hold Steady | `hold-steady` | `holdSteady` |
+| Hold Steady | Hold the Line (arcade), Hold Steady before that | `hold-steady` | `holdSteady` |
 | Pop Squad | Mission READY | `mission-ready` | `missionReady` |
 | Storm Breaker | Worry Storm | `worry-storm` | `worryStorm` |
-| Loot Legends | Brave Quest | `brave-quest` | `braveQuest` |
-| Outer Reach | (same) | `outer-reach` | `outerReach` |
-| Bridge Works | (same) | `bridge-works` | `bridgeWorks` |
+| Deeper Still | Loot Legends (arcade), Brave Quest before that | `brave-quest` | `braveQuest` |
+| Farstar Drift | Outer Reach | `outer-reach` | `outerReach` |
+| Load Limit | Bridge Works | `bridge-works` | `bridgeWorks` |
 | Light Fingers | (same) | `light-fingers` | `lightFingers` |
-| Clearstone | (same) | `clearstone` | `clearstone` |
+| Far Beacon | (same) | `far-beacon` | `farBeacon` |
 
-On phones, the games open with a landscape prompt and offer a portrait option. Pop Squad, Light Fingers and Clearstone open directly in portrait. The arcade launcher follows the device orientation.
+On phones, the games open with a landscape prompt and offer a portrait option. Pop Squad, Light Fingers and Far Beacon open directly in portrait. The arcade launcher follows the device orientation.
 
-**Outer Reach** (`outer-reach.html`): open-world space RPG. Brave Questions appear as signal decoding at ports, lantern codes in the story, and some encounter choices. A play is recorded when a child starts flying, not when the title screen opens. Bonus Courage Coins: 25 per lantern (9 in all), 10 per outpost, 10 per 10 star systems found.
+**Farstar Drift** (`outer-reach.html`): open-world space RPG. Brave Questions appear as signal decoding at ports, lantern codes in the story, and some encounter choices. A play is recorded when a child starts flying, not when the title screen opens. Bonus Courage Coins: 25 per lantern (9 in all), 10 per outpost, 10 per 10 star systems found.
 
-Outer Reach layout: wide screens put the port, tabs and art beside the content; tall screens stack them. The rules are in the "room to breathe" style block, with separate settings for phones held sideways (`max-height:500px`) and upright. Only the `.body` of a port, story or outpost scrolls. Pop-up messages sit at the foot of open screens.
+Farstar Drift layout: wide screens put the port, tabs and art beside the content; tall screens stack them. The rules are in the "room to breathe" style block, with separate settings for phones held sideways (`max-height:500px`) and upright. Only the `.body` of a port, story or outpost scrolls. Pop-up messages sit at the foot of open screens.
 
-**Bridge Works** (`bridge-works.html`): STEM bridge-building game. **No question bank, by design:** the page doesn't load `questions.js`, and nothing is gated behind a question. Kids learn by designing, testing, reading the report, and rebuilding.
+**Load Limit** (`bridge-works.html`): STEM bridge-building game. **No question bank, by design:** the page doesn't load `questions.js`, and nothing is gated behind a question. Kids learn by designing, testing, reading the report, and rebuilding.
 
 - A play is recorded the first time a child opens a challenge or free build in a visit, not when the title screen opens.
 - The physics is a real simulation of pinned pieces under pull and push, including buckling. Materials and vehicles are `MATS` and `VEH`; challenges are `LEVELS`. Strengths, weights and prices are tuned for play, not taken from building codes.
@@ -63,20 +63,26 @@ Outer Reach layout: wide screens put the port, tabs and art beside the content; 
 
 **Light Fingers** (`light-fingers.html`): logic puzzle. Place each suspect and a stolen gem on a floor plan, one per row and column, to find the thief. Cases come from a code such as `M-4821`; changing the engine block (between `/*ENGINE*/` and `/*END*/`) changes existing codes. A play is recorded when the game opens. Courage Coins: 10, 15, 20 or 25 by level, once per case, plus one optional Brave Question after each paid case.
 
-**Clearstone** (`clearstone.html`): 3D sudoku on a cube: 4, 6, 8 or 9 blocks to a side (5 and 7 can't be split into boxes, so they aren't possible with the same rules). Puzzles come from a code such as `E-1204`; changing the engine block changes existing codes. Uses three.js r128 (MIT), served from `src/arcade-app/clearstone/`. A play is recorded when the game opens. Courage Coins: 5 to 75 by level, once per puzzle, plus one optional Brave Question after each paid puzzle.
+**Far Beacon** (`far-beacon.html`): turn-based party journey. Choose roads by element, pick four of up to seven companions for each fight, and set up combos between them. Worn-out companions go home (nobody dies) and pass a lesson to someone who stays. A play is recorded when the game opens.
 
-**Art style.** Storm Breaker and Loot Legends are drawn for all ages: dark, lit scenes and no emoji. Both use the shared icon set in `src/arcade-app/icons.js` (`CYPIcons.html('sword')` in pages, `CYPIcons.draw(ctx, 'sword', x, y, size)` on canvas). Loot Legends' lettering is Cinzel (`src/arcade-app/fonts/`, open license). Its dungeon is darker for older players and brighter for ages 5–7; see `drawLight()` in `brave-quest.html`.
+- Rules, art and screens are three script blocks in the page. Tuning: `HEROES`, `FOES`, `LANDS`, `ROADS` and `LEVELS` (the three difficulty settings). The map comes from `makeMap()`.
+- Elements (`ELS`): each beats the next, in a loop. `HIT` and `TAKE` set how much matchups matter. Every land has one road that frees a traveler who is strong against its boss.
+- Brave Questions: one optional question at each campfire, for one more campfire action. Nothing is locked behind it.
+- Courage Coins: 15 per boss, 25 more for reaching the beacon, and 1 per stop (25 at most) when a journey ends.
+- Saved under `games.farBeacon`, including a journey in progress.
+
+**Art style.** Storm Breaker and Deeper Still are drawn for all ages: dark, lit scenes and no emoji. Both use the shared icon set in `src/arcade-app/icons.js` (`CYPIcons.html('sword')` in pages, `CYPIcons.draw(ctx, 'sword', x, y, size)` on canvas). Deeper Still' lettering is Cinzel (`src/arcade-app/fonts/`, open license). Its dungeon is darker for older players and brighter for ages 5–7; see `drawLight()` in `brave-quest.html`.
 
 **Enemy behavior.** Every special attack is marked before it lands, and younger age groups get slower, fewer specials.
 
-- Loot Legends: each monster changes its approach (rush, flank, hang back) and has one special. Bosses pick from a move list and add a move below half health. Tuning: `FOE_AGE`, `SPECIAL_RANGE`, `BOSS_MOVES` in `brave-quest.html`.
-- Loot Legends pathfinding: monsters and bosses walk around walls, only shoot when they can see the hero, and only wake if they can see the hero or are a short walk away. See `FLOW`, `sense()` and `follow()` in `brave-quest.html`.
-- Outer Reach: drones change range and direction, and each type has a special (mines, lance, shells, star of lances). They are slow and about steering, not reflexes. Tuning: `spMax`, `spWarn`, `spCd` in `AGEM` in `outer-reach.html`.
-- Outer Reach piracy: pays more than trade, with the risk rising each time. Freighters carry bulk, parts or bonded cargo (`HAULS`). Wanted level raises the sale price (`HOT`), the fine, the patrol size and the odds of a decoy. Patrols jam the jump drive, and losing the ship loses every raided crate. Ages 5–7 get smaller patrols and a short jam.
-- Outer Reach events: distance flown triggers them, so there is no fixed place or time. Weights for mid-system and rim are in `EVENTS`, spacing is `nextRoam()`, and half of all systems hide a signal on the rim (`seedRim()`). Encounter text for them is in `ENC` under `drift` and `deep`.
-- Hold the Line: stressors dart, stall, and rush, and wave order shuffles after wave 3. Big stressors "rattle" a skill; tapping it in time braces it. Tuning: `RATTLE` and `setPace()` in `hold-steady.html`.
+- Deeper Still: each monster changes its approach (rush, flank, hang back) and has one special. Bosses pick from a move list and add a move below half health. Tuning: `FOE_AGE`, `SPECIAL_RANGE`, `BOSS_MOVES` in `brave-quest.html`.
+- Deeper Still pathfinding: monsters and bosses walk around walls, only shoot when they can see the hero, and only wake if they can see the hero or are a short walk away. See `FLOW`, `sense()` and `follow()` in `brave-quest.html`.
+- Farstar Drift: drones change range and direction, and each type has a special (mines, lance, shells, star of lances). They are slow and about steering, not reflexes. Tuning: `spMax`, `spWarn`, `spCd` in `AGEM` in `outer-reach.html`.
+- Farstar Drift piracy: pays more than trade, with the risk rising each time. Freighters carry bulk, parts or bonded cargo (`HAULS`). Wanted level raises the sale price (`HOT`), the fine, the patrol size and the odds of a decoy. Patrols jam the jump drive, and losing the ship loses every raided crate. Ages 5–7 get smaller patrols and a short jam.
+- Farstar Drift events: distance flown triggers them, so there is no fixed place or time. Weights for mid-system and rim are in `EVENTS`, spacing is `nextRoam()`, and half of all systems hide a signal on the rim (`seedRim()`). Encounter text for them is in `ENC` under `drift` and `deep`.
+- Hold Steady: stressors dart, stall, and rush, and wave order shuffles after wave 3. Big stressors "rattle" a skill; tapping it in time braces it. Tuning: `RATTLE` and `setPace()` in `hold-steady.html`.
 
-**Loot Legends: risk and reward.** All tuning is in `brave-quest.html`.
+**Deeper Still: risk and reward.** All tuning is in `brave-quest.html`.
 
 - A trip is `hero.run`. Its gold and everything in the bag are at risk until the hero gets home, by the stairs or a Way-Home Scroll. Banked gold (`hero.gold`), worn gear, levels, talents and the stash are always safe.
 - At the stairs the player picks: go deeper (gold and rare-find bonuses grow each floor, and the next floor's `OMENS` entry is shown first) or go home.
@@ -87,7 +93,7 @@ Outer Reach layout: wide screens put the port, tabs and art beside the content; 
 - Basic attack strength is `BASIC` and `BASIC_CLS`. Skills use full power.
 - Gear art: `drawHero()` and `itemCanvas()` share the same drawings, so the hero wears what the bag shows. Looks run from 0 (rags) to 5 (Legendary).
 
-**Loot Legends: skills.** Also all in `brave-quest.html`.
+**Deeper Still: skills.** Also all in `brave-quest.html`.
 
 - Skill tree: `TREE`, five paths per hero, eight nodes each, all the same shape. The two middle nodes are a fork: learning one closes the other. Every node keeps its coping skill or strength. Starting over costs gold (free for ages 5-7).
 - Abilities: `TACTICS` holds ten tactical abilities (Slow Time, Decoy, Ice Wall and so on). A hero learns one at each level in `PICK_LVLS`, choosing from three. The first choice always includes Slow Time. Heroes carry three skills at a time (`hero.slots`) and swap outside of fights.

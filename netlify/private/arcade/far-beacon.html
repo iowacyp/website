@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Far Beacon">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Far Beacon · CYP Arcade</title>
+<meta name="claude:search" content="Far Beacon is a turn-based party adventure game. Players plan a route on a map, pick four of their company by element strengths, set up combos in a line, and cross four lands to a lighthouse. Companions who wear out head home, new ones join, and each one leaves a lesson behind. Illustrated side view, for players about 8 to 17. Also: roguelike, party RPG, companion game.">
+<meta name="theme-color" content="#3b1a15">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--p:#3b1a15;--ink:#fff6e6;--sub:#e3d0bd;--gold:#ffd35e;--red:#ff8466;--lift:rgba(255,255,255,.1);--edge:rgba(255,255,255,.2);--h:Grenze,Georgia,serif;--b:"Alegreya Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--p);color:var(--ink);font:500 17px/1.4 var(--b);overflow:hidden;transition:background .6s;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:2px solid var(--edge);background:var(--lift);border-radius:10px;padding:8px 14px}
+button:hover:not(:disabled){background:rgba(255,255,255,.17)}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--gold);border-color:var(--gold);color:#2b1714;font-weight:800;font-size:19px;min-height:52px;padding-inline:24px}button.go:hover:not(:disabled){background:#ffe08a}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2,h3{font-family:var(--h);line-height:1.05;margin:0;text-wrap:balance}h2{font-size:32px}h3{font-size:23px}p{margin:0}
+.ic{width:17px;height:17px;vertical-align:-3px;flex:none}
+[hidden]{display:none!important}svg{display:block;overflow:visible}.ic{display:inline-block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:flex;flex-direction:column}
+#stage{position:relative;flex:1 1 46%;min-height:250px;overflow:hidden}
+#bg,#bg svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#bar{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 0;pointer-events:none}
+#bar>*{pointer-events:auto}#bar button,#bar a{background:rgba(25,12,20,.62);border:0;min-height:44px;min-width:44px;border-radius:10px;padding:6px 12px;display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700}
+#where{margin-right:auto;background:rgba(25,12,20,.62);padding:5px 12px;border-radius:10px;line-height:1.15}#where b{font:700 20px/1.1 var(--h);display:block}#where span{font-size:14px}
+#order{position:absolute;z-index:5;top:calc(70px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;justify-content:center;gap:4px}
+#order i{width:32px;height:32px;border-radius:50%;background:#33506b;border:2px solid rgba(255,255,255,.35);overflow:hidden;transition:.2s}#order i.f{background:#7d3a30}#order i:first-child{width:42px;height:42px;border-color:var(--gold);margin-top:-5px}#order svg{width:100%;height:100%;overflow:hidden}
+.u{--w:min(11.6vw,118px);position:absolute;z-index:2;bottom:15%;width:var(--w);transition:left .4s,opacity .6s,transform .5s;border:0;background:none;padding:0;min-height:0;border-radius:8px;font-size:14px;line-height:1.1;cursor:default}
+.u:hover:not(:disabled){background:none}
+.u .fig{width:142%;margin-left:-21%;transition:transform .16s,filter .2s}.u .fig .big{width:150%;margin-left:-14%}
+.u.foe .fig{width:150%;margin-left:-25%}
+.u.cur .fig{filter:drop-shadow(0 0 5px #ffd35e) drop-shadow(0 0 2px #ffd35e)}.u.cur::before{content:"";position:absolute;left:50%;top:-18px;border:9px solid transparent;border-top-color:var(--gold);transform:translateX(-50%)}
+.u.pick{cursor:pointer;z-index:3}.u.pick .fig{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff)}.u.dim .fig{opacity:.5}
+.u.lunge .fig{transform:translateX(18%)}.u.foe.lunge .fig{transform:translateX(-18%)}.u.hurt .fig{transform:translateX(-7%) rotate(-3deg);filter:brightness(1.9)}.u.foe.hurt .fig{transform:translateX(7%) rotate(3deg)}
+.u.empty .fig{transform:rotate(-5deg) translateY(3%);filter:saturate(.35)}.u.out{opacity:0}.u.hero.out{transform:translateX(-60vw)}.u.foe.out{transform:translateY(-20px) scale(.8)}
+.st{position:absolute;top:100%;left:3%;right:3%;margin-top:3px;text-align:center;font-weight:800;text-shadow:0 1px 2px #000}
+.hp{height:9px;border-radius:5px;background:rgba(0,0,0,.55);overflow:hidden;border:1px solid rgba(0,0,0,.5)}.hp i{display:block;height:100%;background:#79c267;transition:width .3s}.foe .hp i{background:#e2574a}.empty .hp{outline:2px solid var(--red)}
+.wo{height:5px;margin-top:2px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}.wo i{display:block;height:100%;background:#c9a8f0;transition:width .3s}
+.tg{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;min-height:17px}.tg b{font-size:13px;display:inline-flex;align-items:center}
+.int{position:absolute;bottom:101%;left:50%;transform:translateX(-50%);display:grid;gap:3px;justify-items:center;font-weight:800;z-index:4}
+.int span{background:rgba(28,12,18,.85);border-radius:7px;padding:3px 5px;display:flex;align-items:center;gap:4px;white-space:nowrap}.int .big{background:#b3301f}.int .wind{background:#8a5a12}
+.sl{display:flex;gap:2px}.sl i{width:6px;height:9px;border-radius:2px;background:rgba(255,255,255,.28)}.sl i.on{background:var(--red)}.int .big .sl i.on{background:#fff}
+.pv{position:absolute;bottom:101%;left:50%;transform:translateX(-50%);background:#fff;color:#2b1714;font-weight:800;border-radius:8px;padding:3px 7px;white-space:nowrap;z-index:5;text-align:center;font-size:15px}.pv.cb{background:var(--gold)}.pv small{display:block;font-size:13px}
+.thr{position:absolute;left:14%;right:14%;bottom:-3px;height:9px;border-radius:50%;box-shadow:0 0 0 3px var(--red)}
+.fl{position:absolute;z-index:8;left:50%;top:18%;font:700 30px/1 var(--h);white-space:nowrap;text-shadow:0 2px 0 #000,0 0 6px #000;animation:fl 1.1s forwards;pointer-events:none}.fl.s{font-size:20px}
+@keyframes fl{0%{transform:translate(-50%,10px) scale(.6);opacity:0}15%{transform:translate(-50%,0) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-46px);opacity:0}}
+#say{position:absolute;z-index:7;left:50%;top:26%;transform:translateX(-50%);max-width:92%;background:rgba(25,12,20,.85);padding:8px 18px;border-radius:12px;font:700 24px/1.15 var(--h);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}#say.on{opacity:1}#say small{display:block;font:500 16px/1.3 var(--b)}
+.fire{position:absolute;bottom:13%;left:56%;width:min(22vw,150px);z-index:1}
+</style>
+<div id="app">
+  <div id="stage"><div id="bg"></div>
+    <div id="bar"><a id="arc" href="../" hidden>Arcade</a><div id="where"></div><button id="bHelp" aria-label="How to play">Help</button><button id="bSound" aria-label="Sound"></button></div>
+    <div id="order" aria-hidden="true"></div><div id="units"></div><div id="say" role="status" aria-live="polite"></div>
+  </div>
+<style>
+#panel{flex:0 1 auto;max-height:62%;overflow-y:auto;background:var(--p);transition:background .6s;padding:12px max(14px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+#panel>div{max-width:1060px;margin:0 auto;display:grid;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sub{color:var(--sub)}.grow{flex:1}
+.who{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.who b{font:700 25px/1 var(--h)}.who span{font-size:15px;color:var(--sub)}
+.sk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sk button{text-align:left;padding:8px 10px;display:flex;flex-direction:column;gap:3px;line-height:1.2;font-size:15px}.sk button b{font-size:17px;font-weight:800}.sk button.on{background:var(--gold);border-color:var(--gold);color:#2b1714}.sk button.on .sub{color:#5a3a20}
+.sk .pos{margin-top:auto;padding-top:4px;display:flex;gap:9px;font-size:13px;align-items:center}.sk .sl i.on{background:currentColor}.sk .sl i{background:currentColor;opacity:.25}.sk .sl i.on{opacity:1}
+.sk .on .ic{background:#2b1714;border-radius:4px;padding:1px}.combo{font-weight:800;color:var(--gold)}.sk .on .combo{color:#7a2a12}
+#hint{min-height:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.cards button{display:flex;gap:12px;align-items:center;text-align:left;padding:12px}.cards b{font:700 21px/1.1 var(--h);display:block}.cards .ic{width:34px;height:34px}.cards .combo .ic{width:17px;height:17px}.cards button.on{border-color:var(--gold);background:rgba(255,211,94,.2)}
+.cards .bu{width:62px;height:62px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.14);flex:none}.bu svg{width:100%;height:100%;overflow:hidden}
+.str{align-items:flex-start!important}.str .f{width:84px;flex:none}.str span{display:block;font-size:15.5px}
+.lst{display:grid;gap:6px;margin:0;padding:0;list-style:none}.lst li{display:flex;gap:10px;align-items:center}.lst .bu{width:44px;height:44px;border-radius:50%;background:var(--lift);overflow:hidden;flex:none}
+#tip{background:rgba(255,211,94,.16);border-radius:10px;padding:8px 12px}
+@media(max-width:700px){.sk{grid-template-columns:repeat(2,minmax(0,1fr))}body{font-size:16px}h2{font-size:27px}#stage{flex-basis:40%}.u{bottom:19%}.sk button{padding:6px 9px;font-size:14px}.cards .bu{width:50px;height:50px}.int{font-size:13px}.int span{padding:2px 3px;gap:2px}.sl i{width:4px;height:8px}.pv{font-size:14px;padding:2px 5px}#panel{max-height:64%}.lab{display:none}}
+
+.el{width:18px;height:18px;vertical-align:-4px}.plan #stage{flex:1 1 24%;min-height:175px}.plan #panel{max-height:76%}.plan .u{--w:min(9.5vw,84px)}
+.map{position:relative;height:clamp(168px,25vh,230px)}.map>svg{position:absolute;inset:0;width:100%;height:100%}.map line{stroke:rgba(255,255,255,.4);stroke-width:2.5;stroke-dasharray:2 6;stroke-linecap:round;vector-effect:non-scaling-stroke}.map .now{stroke:var(--gold);stroke-width:4;stroke-dasharray:none}.map .past{opacity:.3}
+.nd{position:absolute;width:46px;height:46px;min-height:0;transform:translate(-50%,-50%);border-radius:50%;padding:0;display:grid;place-items:center;background:#5d4a52;border:2px solid rgba(255,255,255,.35)}.nd:hover:not(:disabled){background:#75606a}.nd>svg:first-child{width:100%;height:100%;border-radius:50%;overflow:hidden}.nd>.ic:first-child{width:24px;height:24px}.nd .bd{position:absolute;right:-7px;bottom:-5px;width:22px;height:22px;filter:drop-shadow(0 0 1px #000)}
+.nd em{position:absolute;left:-6px;top:-6px;background:#2b1a20;border-radius:50%;width:20px;height:20px;display:grid;place-items:center}.nd em .ic{width:13px;height:13px;vertical-align:0}.nd.can{border:3px solid var(--gold);box-shadow:0 0 0 4px rgba(255,211,94,.3)}.nd.sel{background:#fff;box-shadow:0 0 0 4px #fff}.nd.past{opacity:.4}.nd.k-boss{width:56px;height:56px}.nd.k-camp{background:#7a4420}.nd.k-stranger{background:#3d6a78}.nd.k-event{background:#6a5a35}
+.wheel{display:flex;flex-wrap:wrap;gap:2px 5px;align-items:center;font-size:14px}.wheel i{font-style:normal;margin-left:4px}.wheel b{font-size:20px;line-height:1}
+.spot{background:var(--lift);border-radius:12px;padding:11px 14px;display:grid;gap:7px}.foes{display:flex;flex-wrap:wrap;gap:8px 16px}.foes>span{display:flex;gap:8px;align-items:center;font-size:15px;line-height:1.25}.foes .bu{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);overflow:hidden;flex:none}
+.fc{padding:3px 11px;border-radius:99px;background:rgba(255,255,255,.18)}.fc.g{background:#a5dc86;color:#17310c}.fc.r{background:var(--red);color:#3a0e05}
+.lin{display:grid;grid-template-columns:4fr 3fr;gap:14px}.lin h3{font-size:20px;margin-bottom:6px}.lin small{font:500 14px var(--b);color:var(--sub)}.sl4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rs .sl4{grid-template-columns:repeat(3,minmax(0,1fr))}
+.slot{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 5px;text-align:center;font-size:14px;line-height:1.15}.slot .bu{width:44px;height:44px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.14)}.slot b{font:700 18px/1 var(--h)}.slot .hp,.slot .wo{width:88%;margin:0}.slot .hp{height:7px}.slot.on{border-color:var(--gold);background:rgba(255,211,94,.25)}.slot.none{justify-content:center;border:2px dashed var(--edge);border-radius:10px;min-height:90px;color:var(--sub)}
+.mt{display:flex;gap:6px;font-weight:800}.mt u{text-decoration:none}.mt .g{color:#b5ea97}.mt .r{color:#ff9d84}.rd{color:var(--gold);font-size:13px}
+.foot{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px));background:var(--p);padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:3}.box{display:flex;gap:12px;padding:12px;border-radius:10px;background:var(--lift)}
+@media(max-width:700px){.nd{width:42px;height:42px}.nd.k-boss{width:48px;height:48px}.lin{grid-template-columns:1fr}.rs .sl4{grid-template-columns:repeat(4,minmax(0,1fr))}.wheel i{display:none}.foot button{padding-inline:12px}}
+.cards .el{width:20px;height:20px}.plan .st,.plan .top{display:none}.plan .u{bottom:9%;--w:min(8.5vw,74px)}.plan #stage{flex:0 0 clamp(150px,22vh,190px);min-height:0}.plan #panel{flex:1 1 auto;max-height:none}
+.two{display:grid;gap:12px}.lft,.rgt{display:grid;gap:10px;align-content:start}.rgt{scroll-margin-bottom:86px}.rgt .lin{grid-template-columns:1fr}.rgt .rs .sl4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:900px){#panel>div{max-width:1160px}.two{grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:26px}}
+@media(max-width:700px){.slot{padding:5px 3px;gap:2px}.slot .bu{width:36px;height:36px}.slot b{font-size:16px}.spot{padding:9px 12px;gap:5px}.foes .bu{width:36px;height:36px}.foes{gap:6px 10px}.foes>span{font-size:14px;gap:5px}.wheel{gap:2px 4px}.lin{gap:8px}.lin h3{margin-bottom:3px}}
+.spot{scroll-margin-top:10px}.map{height:clamp(250px,36vh,320px);border-radius:14px;overflow:hidden}.map>svg.dd{inset:auto;width:17px;height:17px}.rt path{fill:none;stroke-width:8;stroke-linecap:round;vector-effect:non-scaling-stroke}.rt .case{stroke:rgba(20,8,14,.75);stroke-width:14}.rt .case.on{stroke:#fff}.map .off{opacity:.22}
+.road{position:absolute;transform:translateY(-50%);min-height:44px;height:22%;padding:0;border:0;background:none;display:grid;place-items:center}.road:hover:not(:disabled){background:none}.road .nm{position:absolute;bottom:calc(50% + 13px);white-space:nowrap;font-weight:800;font-size:15px;line-height:1.1;text-shadow:0 1px 3px #000,0 0 3px #000}.road .nm .el{width:16px;height:16px;vertical-align:-3px}
+.road .stops{display:flex;justify-content:space-evenly;width:100%}.road .stops i{width:28px;height:28px;border-radius:50%;background:#2b1a20;border:3px solid;display:grid;place-items:center}.road .stops .ic{width:15px;height:15px;vertical-align:0}.road .stops .past{opacity:.35}.road.live .stops i{box-shadow:0 0 0 2px #fff}.road.sel .nm{background:#fff;color:#2b1714;text-shadow:none;border-radius:6px;padding:2px 7px}
+.dd{position:absolute;width:17px;height:17px;transform:translate(-50%,-50%);opacity:.85;pointer-events:none}.pin,.me,.goal{position:absolute;transform:translate(-50%,-50%);border-radius:50%}.pin{width:30px;height:30px;background:#7a4420;border:2px solid #e9d9b4;display:grid;place-items:center}.pin .ic{vertical-align:0}
+.me{width:38px;height:38px;border:3px solid var(--gold);background:#33506b;z-index:4;transition:left .5s,top .5s;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.6)}.me svg{width:100%;height:100%;border-radius:50%;overflow:hidden}
+.goal{left:94%;top:50%;width:46px;height:46px;min-height:0;padding:0;background:#5d4a52;border:3px solid var(--gold)}.goal:hover:not(:disabled){background:#75606a}.goal>svg:first-child{width:100%;height:100%;border-radius:50%;overflow:hidden}.goal .bd{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px}.goal b{position:absolute;bottom:105%;left:50%;transform:translateX(-50%);text-shadow:0 1px 3px #000}
+@media(max-width:700px){.road .nm{font-size:13px}.road .stops i{width:25px;height:25px}.goal{left:93.5%;width:40px;height:40px}.me{width:32px;height:32px}.pin{width:26px;height:26px}}
+</style>
+  <main id="panel"><div id="pn"></div></main>
+</div>
+<style>
+#title{position:fixed;inset:0;z-index:20;overflow-y:auto;background:#1b1e28}
+#title .art{position:absolute;inset:0;min-height:100%;overflow:hidden}#title .art>svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#title .mar{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);display:flex;width:min(94vw,760px)}#title .mar svg{width:24%;margin-right:1%}
+#title .tx{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:7vh 18px calc(18px + env(safe-area-inset-bottom,0px));gap:12px}
+#title h1{font-size:clamp(54px,12vw,104px);line-height:.9;text-shadow:0 4px 0 rgba(20,18,32,.55)}#title p{font-size:20px;max-width:32ch;text-shadow:0 1px 4px #20263a,0 0 14px #20263a;font-weight:700}
+#title .btn{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#title .btn button:not(.go){background:#2d3347}#title a{color:#fff;font-weight:700;min-height:44px;display:flex;align-items:center}
+dialog{border:0;border-radius:16px;background:#2b2430;color:var(--ink);max-width:min(620px,94vw);padding:22px}dialog::backdrop{background:rgba(10,6,14,.7)}dialog ol{padding-left:22px;display:grid;gap:9px;margin:14px 0}
+</style>
+<section id="title"><div class="art" id="tArt"></div><div class="tx"><h1>Far Beacon</h1><p>Walk as far as you can. Nobody walks it alone.</p><div class="btn" id="tBtn"></div></div></section>
+<dialog id="help"><h2>How to play</h2><ol>
+<li><b>Plan your road.</b> Every road leads to the goal, and each one leans toward an element. Pick the road your people are strong against, then choose which four walk it.</li>
+<li><b>Know your elements.</b> Water beats flame, flame beats wild, wild beats stone, stone beats wind, wind beats water. The strong side hits 50% harder and takes less.</li>
+<li><b>Pick a move, then tap a target.</b> The dots on each move show which places in line it works from, and which places it reaches. Whoever is last in line counts as the back row too.</li>
+<li><b>Set up, then cash in.</b> One friend soaks, marks, burns, tangles or tips a creature off balance. Another friend has a move that hits much harder because of it.</li>
+<li><b>Watch what's coming.</b> The dots over a creature show which of your places it will hit. A step forward or back is free once each turn. "?" means it's hiding its plan.</li>
+<li><b>Break big attacks.</b> A creature winding up strikes next round. Push it, pull it or freeze it to stop the attack.</li>
+<li><b>Mind the worry.</b> The purple bar fills when things get scary. At the top, a friend gets rattled, or finds courage.</li>
+<li><b>Goodbyes are part of the road.</b> A worn-out friend heads home, and the rest of you rally. What they taught you stays, and friends who were resting can carry on. The road only ends when nobody is left.</li></ol><button class="go" id="helpX">Got it</button></dialog>
+<script src="../arcade-core.js"></script>
+<script src="../questions.js"></script>
+<script>
+/* Far Beacon rules. No page code in here, so it can be tested on its own. */
+const R = n => Math.floor(Math.random() * n), roll = (a, b) => a + R(b - a + 1), any = a => a[R(a.length)];
+const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(i + 1); [a[i], a[j]] = [a[j], a[i]] } return a };
+
+/* Elements: each one beats the next, and the last beats the first. */
+const ELS = ['water', 'flame', 'wild', 'stone', 'wind'];
+const EL = {
+  water: { n: 'Water', why: 'Water puts out flame' }, flame: { n: 'Flame', why: 'Flame burns the wild' }, wild: { n: 'Wild', why: 'Wild roots crack stone' },
+  stone: { n: 'Stone', why: 'Stone stops the wind' }, wind: { n: 'Wind', why: 'Wind scatters water' }
+};
+const beats = e => ELS[(ELS.indexOf(e) + 1) % 5], beatenBy = e => ELS[(ELS.indexOf(e) + 4) % 5];
+const edge = (a, b) => beats(a) === b ? 1 : beats(b) === a ? -1 : 0; // 1: a is strong against b
+const HIT = { 1: 1.5, 0: 1, '-1': .65 }, TAKE = { 1: .7, 0: 1, '-1': 1.35 };
+const COMPANY = 7, LINE = 4;
+
+const TAGS = {
+  soak: { n: 'Soaked', verb: 'Soaks', d: 'Acts later in the round' },
+  burn: { n: 'Burning', verb: 'Burns', d: 'Loses 2 stamina when it acts' },
+  mark: { n: 'Marked', verb: 'Marks', d: 'No effect until someone cashes it in' },
+  stag: { n: 'Off balance', verb: 'Knocks off balance', d: 'Hits 25% softer' },
+  root: { n: 'Tangled', verb: 'Tangles', d: 'Loses its next 2 points of every hit' }
+};
+
+/* Skills. from: places in line it can be used from. to: e one enemy, E all listed enemies, a one friend, A whole party, s self.
+   at: enemy places it reaches. pay: the tag it cashes in, and what that does. */
+const HEROES = {
+  bram: { el: 'stone', n: 'Bram', job: 'Gatekeeper', hp: 30, spd: 2, duo: 'Wall', line: 'Kept a city gate for twenty years. Nobody got past him, and nobody stayed to talk either.',
+    lesson: { n: 'Stand firm', d: 'Starts every fight with 5 guard', startBlock: 5 },
+    sk: [
+      { n: 'Shield shove', from: [1, 2], to: 'e', at: [1, 2], dmg: [4, 6], tag: 'stag' },
+      { n: 'Stand in front', from: [1, 2, 3], to: 'a', cover: 1, selfBlock: 7 },
+      { n: 'Close ranks', from: [1, 2], to: 'A', block: 4, cd: 2 },
+      { n: 'Breakthrough', from: [1, 2], to: 'e', at: [1, 2], dmg: [5, 7], pay: { tag: 'root', push: 2 } }] },
+  wren: { el: 'wind', n: 'Wren', job: 'Scout', hp: 21, spd: 7, duo: 'Arrow', line: 'Has drawn every road in this country. Has never lived on one for long.',
+    lesson: { n: 'Look ahead', d: 'Deals 12% more damage', dmg: .12 },
+    sk: [
+      { n: 'Spot weakness', from: [2, 3, 4], to: 'e', at: [1, 2, 3, 4], dmg: [2, 3], tag: 'mark' },
+      { n: 'Long shot', from: [3, 4], to: 'e', at: [2, 3, 4], dmg: [5, 8], pay: { tag: 'mark' } },
+      { n: 'Trip line', from: [1, 2, 3], to: 'e', at: [1, 2, 3], dmg: [2, 4], tag: 'root' },
+      { n: 'Call it out', from: [1, 2, 3, 4], to: 'a', block: 5, calm: 2 }] },
+  oda: { el: 'wild', n: 'Oda', job: 'Beekeeper', hp: 23, spd: 4, duo: 'Swarm', line: 'Her hives blew away in the Long Storm. Some of the bees came back. She is still counting.',
+    lesson: { n: 'Small and steady', d: 'Recovers 1 stamina every turn', regen: 1 },
+    sk: [
+      { n: 'Honey trap', from: [2, 3], to: 'E', at: [1, 2], dmg: [1, 2], tag: 'root', cd: 1 },
+      { n: 'Swarm', from: [2, 3, 4], to: 'e', at: [1, 2, 3, 4], dmg: [4, 6], pay: { tag: 'root', x: 2 } },
+      { n: 'Smoke', from: [1, 2, 3], to: 'E', at: [1, 2, 3, 4], dmg: [0, 1], tag: 'stag', cd: 2 },
+      { n: 'Spoon of honey', from: [2, 3, 4], to: 'a', heal: [5, 7], calm: 1 }] },
+  tam: { el: 'flame', n: 'Tamsin', job: 'Lamplighter', hp: 22, spd: 5, duo: 'Flame', line: 'Lit four hundred street lamps a night. When the town emptied, she took the last one with her.',
+    lesson: { n: 'Keep a light on', d: 'Loses 1 worry every turn', calmTurn: 1 },
+    sk: [
+      { n: 'Flare', from: [2, 3, 4], to: 'e', at: [1, 2, 3, 4], dmg: [3, 5], tag: 'burn' },
+      { n: 'Flashover', from: [2, 3], to: 'e', at: [1, 2, 3], dmg: [5, 7], pay: { tag: 'burn', splash: .6 } },
+      { n: 'Oil flask', from: [1, 2, 3], to: 'E', at: [2, 3, 4], dmg: [1, 2], tag: 'burn', cd: 2 },
+      { n: 'Warm light', from: [2, 3, 4], to: 'A', calm: 2, cd: 1 }] },
+  ilo: { el: 'water', n: 'Ilo', job: 'Rainkeeper', hp: 21, spd: 4, duo: 'Rain', line: 'Can ask the rain for a favor. Still learning how to ask people.',
+    lesson: { n: 'Ask for help', d: 'Gives 30% more healing', healx: .3 },
+    sk: [
+      { n: 'Downpour', from: [3, 4], to: 'E', at: [1, 2, 3, 4], dmg: [1, 2], tag: 'soak', cd: 1 },
+      { n: 'Cold snap', from: [2, 3, 4], to: 'e', at: [1, 2, 3, 4], dmg: [3, 5], pay: { tag: 'soak', x: 1.5, stun: 1 } },
+      { n: 'Riptide', from: [1, 2, 3], to: 'e', at: [1, 2], dmg: [3, 5], push: 2, pay: { tag: 'stag' } },
+      { n: 'Soft rain', from: [2, 3, 4], to: 'a', heal: [6, 8] }] },
+  gar: { el: 'stone', n: 'Garrick', job: 'Stonecutter', hp: 32, spd: 1, duo: 'Hammer', line: 'Built half the bridges you will cross. Moves slowly. So do mountains.',
+    lesson: { n: 'One stone at a time', d: 'Has 7 more stamina', hp: 7 },
+    sk: [
+      { n: 'Hammer fall', from: [1, 2], to: 'e', at: [1, 2], dmg: [6, 9], pay: { tag: 'stag', x: 1.9 } },
+      { n: 'Shake the ground', from: [1, 2], to: 'E', at: [1, 2], dmg: [2, 4], tag: 'stag', cd: 1 },
+      { n: 'Rockslide', from: [2, 3, 4], to: 'e', at: [3, 4], dmg: [4, 6], push: -2 },
+      { n: 'Slow breath', from: [1, 2, 3, 4], to: 's', heal: [6, 8], calm: 3, cd: 1 }] },
+  juno: { el: 'wind', n: 'Juno', job: 'Kite runner', hp: 20, spd: 8, duo: 'Spark', line: 'Moved nine times before she was twelve. Flies a kite so people can find her.',
+    lesson: { n: 'Ready to go', d: 'Acts sooner, +3 speed', spd: 3 },
+    sk: [
+      { n: 'Spark', from: [1, 2, 3, 4], to: 'e', at: [1, 2, 3], dmg: [4, 6], pay: { tag: 'soak', x: 1.4, splash: .7 } },
+      { n: 'Kite line', from: [2, 3, 4], to: 'e', at: [2, 3, 4], dmg: [2, 3], tag: 'mark', push: -1 },
+      { n: 'Tailwind', from: [2, 3, 4], to: 'a', again: 1, cd: 2 },
+      { n: 'Thunder step', from: [2, 3], to: 'e', at: [1, 2, 3, 4], dmg: [5, 7], pay: { tag: 'mark' }, step: 1 }] },
+  pell: { el: 'wind', n: 'Pell', job: 'Fiddler', hp: 21, spd: 6, duo: 'Song', line: 'Knows a song for leaving and a song for coming home. Will not say which one is sadder.',
+    lesson: { n: 'Find the funny part', d: 'Twice as likely to find courage when worry peaks', resolve: 30 },
+    sk: [
+      { n: 'Sour note', from: [2, 3, 4], to: 'e', at: [1, 2, 3, 4], dmg: [3, 4], tag: 'stag' },
+      { n: 'Fast reel', from: [2, 3, 4], to: 'A', inspire: 1, cd: 2 },
+      { n: 'Quiet tune', from: [1, 2, 3, 4], to: 'a', calm: 5 },
+      { n: 'Big finish', from: [1, 2, 3], to: 'E', at: [1, 2, 3, 4], dmg: [2, 4], pay: { tag: 'mark', x: 2.2 }, cd: 1 }] },
+  sable: { el: 'wild', n: 'Sable', job: 'Tracker', hp: 25, spd: 6, duo: 'Fox', line: 'The fox picked her, not the other way around. She says that is how it should work.',
+    lesson: { n: 'Notice things', d: 'Combos hit 25% harder', combo: .25 },
+    sk: [
+      { n: 'Fox bite', from: [1, 2, 3], to: 'e', at: [1, 2, 3], dmg: [5, 7], pay: { tag: 'root', x: 1.9 } },
+      { n: 'Track', from: [1, 2, 3, 4], to: 'e', at: [1, 2, 3, 4], dmg: [2, 3], tag: 'mark' },
+      { n: 'Pounce', from: [2, 3], to: 'e', at: [1, 2, 3, 4], dmg: [5, 7], pay: { tag: 'stag' }, step: 1 },
+      { n: 'Good fox', from: [1, 2, 3, 4], to: 'a', calm: 3, block: 3 }] },
+  hol: { el: 'flame', n: 'Hollis', job: 'Trail cook', hp: 24, spd: 3, duo: 'Feast', line: 'Believes most problems are worse on an empty stomach. Is usually right.',
+    lesson: { n: 'Eat together', d: 'Recovers 4 stamina after every win', winHeal: 4 },
+    sk: [
+      { n: 'Pepper bomb', from: [2, 3, 4], to: 'E', at: [1, 2], dmg: [2, 3], tag: 'burn', cd: 1 },
+      { n: 'Hot soup', from: [2, 3, 4], to: 'a', heal: [8, 10], cd: 1 },
+      { n: 'Pan swing', from: [1, 2], to: 'e', at: [1, 2], dmg: [4, 6], pay: { tag: 'burn', healLow: 6 } },
+      { n: 'Trail snacks', from: [1, 2, 3, 4], to: 'A', heal: [2, 3], calm: 1, cd: 2 }] },
+  marlo: { el: 'water', n: 'Marlo', job: 'Ferry keeper', hp: 28, spd: 3, duo: 'Tide', line: 'Carried strangers across the same river for thirty years. Wanted to see where they were all going.',
+    lesson: { n: 'Go with the current', d: 'Takes 12% less damage', ward: .12 },
+    sk: [
+      { n: 'Oar sweep', from: [1, 2], to: 'E', at: [1, 2], dmg: [2, 4], tag: 'soak', cd: 1 },
+      { n: 'Breaker', from: [1, 2], to: 'e', at: [1, 2], dmg: [5, 8], pay: { tag: 'mark' } },
+      { n: 'Boat hook', from: [1, 2, 3], to: 'e', at: [2, 3, 4], dmg: [3, 5], push: -2, pay: { tag: 'stag' } },
+      { n: 'Steady the boat', from: [1, 2, 3], to: 'A', block: 3, calm: 1, cd: 2 }] }
+};
+const STARTERS = ['bram', 'wren', 'oda', 'tam', 'ilo', 'gar'];
+const QUIRKS = [
+  { n: 'Early riser', d: '+2 speed', spd: 2 }, { n: 'Stubborn', d: '+5 stamina', hp: 5 }, { n: 'Quick study', d: '+10% damage', dmg: .1 },
+  { n: 'Overthinker', d: '+18% damage, but takes 1 more worry', dmg: .18, worry: 1 }, { n: 'Easygoing', d: 'Takes 1 less worry', worry: -1 },
+  { n: 'Tough boots', d: 'Starts fights with 3 guard', startBlock: 3 }, { n: 'Team player', d: 'Combos hit 20% harder', combo: .2 },
+  { n: 'Good listener', d: '+20% healing given', healx: .2 }, { n: 'Homesick', d: '+7 stamina, but takes 1 more worry', hp: 7, worry: 1 },
+  { n: 'Brave face', d: 'More likely to find courage', resolve: 15 }];
+
+/* Creatures. k: hit, big (needs a round to wind up), all (worry to everyone), guard, mend. at: your places it can aim at; n: how many. */
+const FOES = {
+  mud: { el: 'stone', n: 'Mudling', hp: 15, spd: 3, mv: [{ n: 'Slap', at: [1, 2], dmg: [4, 6] }, { n: 'Shove', at: [1, 2], dmg: [3, 4], push: 1 }] },
+  thorn: { el: 'wild', n: 'Thornback', hp: 22, spd: 1, mv: [{ n: 'Gore', at: [1], dmg: [5, 7] }, { n: 'Roll over', big: 1, at: [1, 2], n2: 2, dmg: [8, 10] }, { n: 'Bristle', k: 'guard', amt: 5 }] },
+  crow: { el: 'wind', n: 'Murk crow', hp: 12, spd: 7, back: 1, sly: 1, mv: [{ n: 'Peck', at: [1, 2, 3, 4], dmg: [3, 5], worry: 1 }, { n: 'Caw', k: 'all', worry: 1 }] },
+  wisp: { el: 'water', n: 'Fog wisp', hp: 11, spd: 4, back: 1, mv: [{ n: 'Mend', k: 'mend', amt: 6 }, { n: 'Chill', at: [2, 3, 4], dmg: [2, 4], worry: 2 }] },
+  husk: { el: 'wild', n: 'Straw archer', hp: 14, spd: 5, back: 1, mv: [{ n: 'Loose arrow', at: [2, 3, 4], dmg: [4, 6] }, { n: 'Volley', big: 1, at: [2, 3, 4], n2: 3, dmg: [5, 7] }] },
+  grum: { el: 'stone', n: 'Grumble', hp: 28, spd: 1, mv: [{ n: 'Backhand', at: [1, 2], dmg: [5, 7] }, { n: 'Ground slam', big: 1, at: [1, 2], n2: 2, dmg: [9, 12] }, { n: 'Bellow', k: 'all', worry: 1 }] },
+  lurk: { el: 'water', n: 'Bog lurker', hp: 20, spd: 3, mv: [{ n: 'Drag', at: [3, 4], dmg: [3, 4], push: -2 }, { n: 'Bite', at: [1, 2], dmg: [5, 7] }] },
+  whis: { el: 'wind', n: 'Whisper', hp: 13, spd: 6, back: 1, sly: 1, mv: [{ n: 'Doubt', at: [1, 2, 3, 4], dmg: [1, 2], worry: 4 }, { n: 'Murmur', k: 'all', worry: 1 }] },
+  moth: { el: 'flame', n: 'Lamp moth', hp: 11, spd: 8, sly: 1, mv: [{ n: 'Flutter', at: [1, 2, 3, 4], n2: 2, dmg: [2, 4] }, { n: 'Dust', at: [1, 2, 3, 4], dmg: [2, 3], worry: 2 }] },
+  shard: { el: 'wind', n: 'Stormling', hp: 18, spd: 6, mv: [{ n: 'Bolt', at: [1, 2, 3, 4], dmg: [4, 7] }, { n: 'Thunderhead', big: 1, at: [1, 2, 3, 4], dmg: [12, 15] }] },
+  cind: { el: 'flame', n: 'Cinder hound', hp: 17, spd: 5, mv: [{ n: 'Snap', at: [1, 2], dmg: [4, 6] }, { n: 'Scorch', at: [1, 2, 3], n2: 2, dmg: [3, 4] }, { n: 'Wildfire', big: 1, at: [1, 2, 3, 4], n2: 3, dmg: [5, 7] }] },
+  king: { el: 'flame', n: 'The Ember King', boss: 1, hp: 58, spd: 4, acts: 2, mv: [{ n: 'Rake', at: [1, 2], dmg: [4, 6] }, { n: 'Harvest', big: 1, at: [1, 2, 3, 4], n2: 2, dmg: [8, 10] }, { n: 'Call the crows', k: 'all', worry: 1 }, { n: 'Pitchfork', at: [3, 4], dmg: [4, 6] }] },
+  jaw: { el: 'wild', n: 'Old Rootjaw', boss: 1, hp: 66, spd: 2, acts: 2, mv: [{ n: 'Root grab', at: [3, 4], dmg: [3, 5], push: -2 }, { n: 'Crunch', big: 1, at: [1], dmg: [13, 16] }, { n: 'Lash', at: [1, 2, 3, 4], n2: 2, dmg: [3, 5] }, { n: 'Bark up', k: 'guard', amt: 6 }] },
+  bell: { el: 'water', n: 'The Drowned Bell', boss: 1, hp: 68, spd: 3, acts: 2, mv: [{ n: 'Toll', k: 'all', worry: 2 }, { n: 'Swing', at: [1, 2], n2: 2, dmg: [4, 6], push: 1 }, { n: 'Flood', big: 1, at: [2, 3, 4], n2: 3, dmg: [7, 9] }, { n: 'Undertow', at: [4], dmg: [4, 6], push: -3 }] },
+  long: { el: 'wind', n: 'The Long Storm', boss: 1, hp: 92, spd: 5, acts: 2, sly: 1, mv: [{ n: 'Lightning', at: [1, 2, 3, 4], dmg: [6, 8] }, { n: 'Howl', k: 'all', worry: 2 }, { n: 'Gale', at: [1, 2], dmg: [3, 5], push: 2 }, { n: 'Eye wall', big: 1, at: [1, 2, 3, 4], n2: 3, dmg: [9, 11] }] }
+};
+const LANDS = [
+  { n: 'Amber Fields', els: ['flame', 'wild', 'stone', 'wind'], boss: ['king', 'husk'], sub: 'The harvest was left standing.' },
+  { n: 'Hollow Wood', els: ['wild', 'wind', 'flame', 'stone'], boss: ['jaw', 'moth'], sub: 'Nobody has sung here in a while.' },
+  { n: 'Glass Marsh', els: ['water', 'stone', 'wild', 'wind'], boss: ['bell', 'lurk'], sub: 'Watch your step, and each other.' },
+  { n: 'Stormback Ridge', els: ['wind', 'stone', 'flame', 'water'], boss: ['long', 'shard'], sub: 'You can see the beacon from here.' }];
+const KIN = { stone: ['mud', 'grum'], wild: ['thorn', 'husk'], water: ['lurk', 'wisp'], wind: ['crow', 'whis', 'shard'], flame: ['cind', 'moth'] }, TOUGH = ['grum', 'shard'];
+const STOPS = 6; // stops per land before the boss
+const LEVELS = {
+  little: { n: 'Gentle', d: 'Softer hits. Worn-out friends usually hang on.', hurt: 1.5, foe: 1.1, go: .5, worry: -1 },
+  middle: { n: 'Steady', d: 'A fair fight. Plan your combos.', hurt: 1.8, foe: 1.35, go: .75, worry: 0 },
+  teen: { n: 'Hard road', d: 'Every place in line matters.', hurt: 2.2, foe: 1.45, go: .9, worry: 0 }
+};
+
+let S = null;
+const setRun = s => { S = s };
+const uid = () => ++S.uid;
+const hd = u => HEROES[u.id], fd = u => FOES[u.id];
+const stat = (u, k) => u.side ? 0 : (u.quirk?.[k] || 0) + u.keep.reduce((t, id) => t + (HEROES[id].lesson[k] || 0), 0);
+const maxHp = u => u.side ? u.max : hd(u).hp + stat(u, 'hp') + (u.lv - 1) * 3;
+const power = u => 1 + (u.lv - 1) * .13;
+const prog = () => S.land * (STOPS + 1) + S.stop;
+
+function makeHero(id, lv = 1, quirk = any(QUIRKS)) {
+  const u = { u: uid(), id, side: 0, lv, quirk, keep: [], worry: 0, mood: '', block: 0, empty: false, tags: {}, cd: [0, 0, 0, 0], ins: 0, cover: 0 };
+  u.hp = maxHp(u); return u;
+}
+function newRun(ids, level) {
+  S = { v: 3, uid: 0, bench: [], lane: null, map: null, level, land: 0, stop: 0, loop: 0, party: [], bonds: [], gone: [], met: ids.slice(), wins: 0, combos: 0, miles: 0, mode: 'path', B: null, want: 4, log: [] };
+  ids.forEach((id, i) => (i < LINE ? S.party : S.bench).push(makeHero(id))); makeMap(); return S;
+}
+const all = () => [...S.party, ...S.bench];
+const fill = () => { while (S.party.length < LINE && S.bench.length) S.party.push(S.bench.shift()) };
+/* The map: four roads to a crossroads, four more to a campfire, then the boss. Creatures on a road lean toward its element. */
+const ROADS = { water: ['River Road', 'Ferry Bend', 'Rain Gully', 'Mill Walk'], flame: ['Cinder Road', 'Burnt Mile', 'Kiln Lane', 'Ember Cut'], wild: ['Briar Path', 'Old Root Trail', 'Thicket Way', 'Bramble Lane'], stone: ['Quarry Track', 'Cairn Road', 'Boulder Pass', 'Gravel Climb'], wind: ['Gale Ridge', 'Kite Hill', 'Crow Walk', 'Whistle Gap'] };
+function makeMap() {
+  const L = LANDS[S.land], bossEl = FOES[L.boss[0]].el, need = beatenBy(bossEl), keySeg = R(2);
+  const foes = (el, n) => {
+    const ok = f => S.land || S.loop || !TOUGH.includes(f), ids = [], lean = Math.ceil(n * .6);
+    for (let i = 0; i < n; i++) ids.push(any(KIN[i < lean ? el : any(ELS)].filter(ok)));
+    return ids.sort((a, b) => (FOES[a].back || 0) - (FOES[b].back || 0));
+  };
+  const fightAt = (c, el, rw, rel) => ({ k: rw === 'two' ? 'hard' : 'fight', el, foes: foes(el, rw === 'two' ? 4 : !S.land && !S.loop && c < 2 ? 2 : 3), rw, ...(rel ? { rel } : {}) });
+  S.roads = []; const cols = [];
+  [0, 1].forEach(g => {
+    const c = g * 3, els = g ? mix(ELS).slice(0, 4) : mix(L.els), prize = mix(['friend', 'two', 'herbs', 'quiet']);
+    S.roads.push(els.map((el, l) => ({ el, n: ROADS[el][(S.land + g * 2) % 4], prize: prize[l] })));
+    // each land has one road where you free a traveler who is strong against its boss
+    const a = [], b = []; els.forEach((el, l) => {
+      const p = prize[l]; a.push({ ...(p === 'quiet' ? { k: 'event' } : fightAt(c, el, 'level')), to: [l] });
+      b.push({ ...fightAt(c + 1, el, p === 'quiet' ? 'level' : p, p === 'friend' ? g === keySeg ? need : any(ELS.filter(e => e !== need)) : null), to: [0] });
+    });
+    cols.push(a, b, [{ k: 'camp', to: g ? [0] : [0, 1, 2, 3] }]);
+  });
+  cols.push([{ k: 'boss', el: bossEl, foes: L.boss.slice(), rw: 'two' }]); S.map = cols; S.lane = null;
+}
+const atFork = () => here().length > 1 && (S.lane === null || S.map[S.stop - 1]?.length === 1 || !S.stop);
+const here = () => S.map[S.stop], open_ = l => !!here()[l] && (S.lane === null || S.stop === 0 || S.map[S.stop - 1][S.lane]?.to.includes(l));
+function advance() { S.miles++; S.stop++; S.mode = 'path'; S.bench.forEach(u => { heal(u, maxHp(u) * .2); calm(u, 3) }); fill() }
+function nextLand() { S.land++; if (S.land >= LANDS.length) { S.land = 0; S.loop++ } S.stop = 0; S.mode = 'path'; makeMap() }
+/* How a line of heroes matches up: for each hero, how many creatures they beat and how many beat them */
+const matchup = (id, foes) => foes.reduce((m, f) => { const e = edge(HEROES[id].el, FOES[f].el); if (e > 0) m.up++; if (e < 0) m.down++; return m }, { up: 0, down: 0 });
+function swap(a, b) { const at = u => { const i = S.party.indexOf(u); return i >= 0 ? [S.party, i] : [S.bench, S.bench.indexOf(u)] }, [la, ia] = at(a), [lb, ib] = at(b); la[ia] = b; lb[ib] = a }
+/* Runs saved before the map existed keep their party and land, and get a map */
+function upgrade(s) { if (s && s.v < 3) { const was = S; S = s; s.v = 3; s.bench = s.bench || []; makeMap(); S = was } return s }
+const depth = () => prog() + S.loop * LANDS.length * (STOPS + 1);
+
+function pool() { const mine = all().map(u => u.id); return Object.keys(HEROES).filter(id => !mine.includes(id)) }
+function makeStrangers(el, n = 3) {
+  const us = all(), lv = Math.max(1, Math.round(us.reduce((t, u) => t + u.lv, 0) / us.length)), last = S.gone.slice(-1).map(g => g.id);
+  let p = mix(pool()); p.sort((a, b) => (HEROES[b].el === el) - (HEROES[a].el === el) || last.includes(a) - last.includes(b));
+  S.offer = p.slice(0, n).map(id => ({ id, lv, quirk: any(QUIRKS), back: S.gone.some(g => g.id === id) }));
+}
+function recruit(o, swapU) {
+  const h = makeHero(o.id, o.lv, o.quirk); if (!S.met.includes(o.id)) S.met.push(o.id);
+  if (swapU) { const l = S.party.some(u => u.u === swapU) ? S.party : S.bench, i = l.findIndex(u => u.u === swapU), old = l[i]; l[i] = h; sayBye(old, 'choice') }
+  else (S.party.length < LINE ? S.party : S.bench).push(h);
+  return h;
+}
+function sayBye(u, why) { S.gone.push({ u: u.u, id: u.id, keep: u.keep, lv: u.lv, why, land: S.land, heir: null }); S.bonds = S.bonds.filter(b => !b.includes(u.u)) }
+const waiting = () => S.gone.filter(g => g.heir === null);
+function inherit(g, heir) { heir.keep.push(g.id, ...g.keep); g.heir = heir.id; heir.hp = Math.min(maxHp(heir), heir.hp + (HEROES[g.id].lesson.hp || 0)) }
+/* Which combos a hero would add to a party */
+function combosWith(id, others) {
+  const out = []; const set = h => HEROES[h].sk.filter(s => s.tag), pay = h => HEROES[h].sk.filter(s => s.pay);
+  others.forEach(o => {
+    set(o).forEach(a => pay(id).forEach(b => { if (a.tag === b.pay.tag) out.push({ tag: a.tag, a: o, as: a.n, b: id, bs: b.n }) }));
+    set(id).forEach(a => pay(o).forEach(b => { if (a.tag === b.pay.tag) out.push({ tag: a.tag, a: id, as: a.n, b: o, bs: b.n }) }));
+  });
+  const seen = {}; return out.filter(c => { const k = c.a + c.b + c.tag; return seen[k] ? 0 : seen[k] = 1 });
+}
+/* Party care */
+function heal(u, n) { const was = u.hp; u.hp = Math.min(maxHp(u), u.hp + Math.round(n)); if (u.hp > 0) u.empty = false; return u.hp - was }
+function calm(u, n) { u.worry = Math.max(0, u.worry - n); if (u.mood === 'rattled' && u.worry <= 4) u.mood = '' }
+const levelUp = u => { const f = maxHp(u); u.lv++; heal(u, maxHp(u) - f + 3) };
+const bonded = (a, b) => S.bonds.some(p => p.includes(a) && p.includes(b));
+
+/* ---- Fights ---- */
+let EV = [];
+const line = () => { const B = S.B; return { p: S.party.map(x => x.u), e: B.en.map(x => x.u) } };
+function snap(u) { return { hp: Math.max(0, u.hp), max: maxHp(u), block: u.block, worry: u.worry || 0, mood: u.mood || '', empty: !!u.empty, tags: { ...u.tags }, stun: u.stun || 0, ins: u.ins || 0, cover: u.cover || 0, charge: !!u.charge } }
+function ev(t, u, o) { const s = {}; [...S.party, ...S.B.en].forEach(x => s[x.u] = snap(x)); EV.push({ t, u: u?.u, ...o, s, line: line() }) }
+function makeFoe(id, scale = 1) {
+  const f = FOES[id], L = LEVELS[S.level], d = depth();
+  const u = { u: uid(), id, side: 1, tags: {}, block: 0, stun: 0, mult: (1 + d * .02) * L.hurt, int: [] };
+  u.hp = u.max = Math.round(f.hp * (1 + d * .06) * L.foe * scale); return u;
+}
+function startFight(node) {
+  const kind = node.k, en = node.left ? node.left.map(x => { const u = makeFoe(x.id); u.hp = x.hp; return u }) : node.foes.map(id => makeFoe(id, kind === 'hard' ? .92 : 1));
+  S.B = { kind, en, round: 0, order: [], duo: {}, left: 0, n: S.party.length };
+  S.party.forEach(u => { u.tired = 0; u.block = stat(u, 'startBlock'); u.tags = {}; u.cd = [0, 0, 0, 0]; u.ins = 0; u.cover = 0 });
+  S.mode = 'fight'; EV = []; newRound(); return flow();
+}
+const findU = id => S.party.find(x => x.u === id) || S.B.en.find(x => x.u === id);
+const sp = u => (u.side ? fd(u).spd : hd(u).spd + stat(u, 'spd')) - (u.tags.soak ? 3 : 0);
+function pickIntent(u) {
+  const f = fd(u); if (u.charge) { const c = u.charge; u.charge = null; return { ...c, rel: 1 } }
+  let mv = any(f.mv); for (let i = 0; i < 4 && (u.int.some(x => x.m === f.mv.indexOf(mv)) || (mv.big && S.B.round < 2 && !f.boss) || (mv.k === 'mend' && (S.B.en.length < 2 || S.B.en.every(e => e.hp >= e.max)))); i++) mv = any(f.mv);
+  const it = { m: f.mv.indexOf(mv) }, len = S.party.length;
+  if (mv.at) { const a = mv.at.filter(x => x <= len); it.at = mix(a.length ? a : [len]).slice(0, mv.n2 || 1).sort() }
+  if (mv.big) it.wind = 1; else if (f.sly && Math.random() < .4) it.hid = 1;
+  return it;
+}
+function newRound() {
+  const B = S.B; B.round++; B.order = [];
+  B.en.forEach(u => { u.int = []; for (let i = 0; i < (fd(u).acts || 1); i++) u.int.push(pickIntent(u)) });
+  if (B.round > 10) B.en.forEach(u => u.mult *= 1.1); // long fights get harder, so none can stall
+  S.party.forEach(u => { u.cd = u.cd.map(c => Math.max(0, c - 1)) });
+  S.party.forEach(u => B.order.push([u.u, sp(u) + Math.random() * 3]));
+  B.en.forEach(u => u.int.forEach((_, i) => B.order.push([u.u, sp(u) + Math.random() * 3 - i * 4])));
+  B.order.sort((a, b) => b[1] - a[1]); B.order = B.order.map(x => x[0]); B.cur = 0; ev('round');
+}
+/* Runs creatures until it is a hero's turn, then hands back the list of things that happened. */
+function flow() {
+  const B = S.B;
+  for (let g = 0; g < 200; g++) {
+    if (over()) { const o = EV; EV = []; return o }
+    if (!B.order.length) { newRound(); continue }
+    const u = findU(B.order[0]);
+    if (!u) { B.order.shift(); continue }
+    if (!u.side) { startTurn(u); B.cur = u.u; B.stepped = false; ev('turn', u); const o = EV; EV = []; return o }
+    B.order.shift(); foeAct(u);
+  }
+}
+function startTurn(u) { u.block = 0; u.cover = 0; heal(u, u.empty ? 0 : stat(u, 'regen')); if (stat(u, 'calmTurn')) calm(u, stat(u, 'calmTurn')) }
+function over() {
+  const B = S.B; if (B.done) return true;
+  if (!S.party.length) { B.done = 'lost'; ev('lost'); return true }
+  if (!B.en.length) { B.done = 'won'; S.wins++; S.party.forEach(u => { if (stat(u, 'winHeal')) heal(u, stat(u, 'winHeal')); if (u.empty) { u.hp = Math.max(1, u.hp); u.empty = false } u.block = 0; u.ins = 0; u.cover = 0; if (u.mood === 'brave') u.mood = '' }); ev('won'); return true }
+  return false;
+}
+const reach = (list, i) => i === list.length - 1 ? [1, 2, 3, 4].slice(i) : [i + 1]; // the last one in line counts as every place behind
+const canFrom = (u, s) => reach(S.party, S.party.indexOf(u)).some(r => s.from.includes(r));
+function targets(u, s) {
+  if (s.to === 'e' || s.to === 'E') return S.B.en.filter((e, i) => reach(S.B.en, i).some(r => s.at.includes(r)));
+  if (s.to === 's') return [u]; if (s.to === 'A') return S.party.slice();
+  return S.party.filter(x => (s.again || s.cover) ? x !== u : true);
+}
+const usable = (u, i) => { const s = hd(u).sk[i]; return !u.cd[i] && canFrom(u, s) && targets(u, s).length > 0 };
+function mult(u) { return power(u) * (1 + stat(u, 'dmg')) * (u.ins ? 1.3 : 1) * (u.mood === 'rattled' ? .75 : u.mood === 'brave' ? 1.25 : 1) }
+function preview(u, s, t) {
+  if (!s.dmg) { if (s.heal) return { heal: s.heal.map(x => Math.round(x * power(u) * (1 + stat(u, 'healx')))) }; return {} }
+  const c = s.pay && t.tags[s.pay.tag], m = edge(hd(u).el, fd(t).el), x = mult(u) * HIT[m] * (c ? (s.pay.x || 1.75) + stat(u, 'combo') : 1), r = t.tags.root ? 2 : 0;
+  return { dmg: s.dmg.map(d => d ? Math.round(d * x) + r : 0), combo: c ? s.pay.tag : '', m };
+}
+function hurtFoe(t, n, o = {}) {
+  n = Math.round(n); if (n <= 0) return; if (t.tags.root) n += 2; const b = Math.min(t.block, n); t.block -= b; t.hp -= n - b;
+  ev('hit', t, { n, ...o }); if (t.hp <= 0) { S.B.en = S.B.en.filter(x => x !== t); ev('gone', t) }
+}
+function interrupt(t, why) {
+  const rel = t.int.findIndex(x => x.rel); if (t.charge) { t.charge = null; ev('broke', t) }
+  else if (rel >= 0) { t.int[rel] = { none: 1 }; ev('broke', t) }
+}
+function shift(list, u, n) { const i = list.indexOf(u), j = Math.max(0, Math.min(list.length - 1, i + n)); if (i < 0 || i === j) return false; list.splice(i, 1); list.splice(j, 0, u); return true }
+function addTag(t, k) { if (t.hp > 0) { t.tags[k] = 3; ev('tag', t, { k }) } }
+function act(i, tid) {
+  const B = S.B, u = findU(B.cur), s = hd(u).sk[i]; EV = []; B.order.shift();
+  ev('act', u, { n: s.n, to: s.to });
+  if (s.cd) u.cd[i] = s.cd + 1;
+  const all = targets(u, s), ts = (s.to === 'E' || s.to === 'A' || s.to === 's') ? all : all.filter(t => t.u === tid);
+  if (s.step) { shift(S.party, u, -s.step); ev('move', u) }
+  if (s.dmg) ts.forEach(t => {
+    const combo = s.pay && t.tags[s.pay.tag]; let n = roll(...s.dmg) * mult(u);
+    if (combo) { n *= (s.pay.x || 1.75) + stat(u, 'combo'); delete t.tags[s.pay.tag]; S.combos++ }
+    const el = hd(u).el, hm = x => HIT[edge(el, fd(x).el)];
+    if (s.dmg[1]) hurtFoe(t, n * hm(t), { m: edge(el, fd(t).el), ...(combo ? { combo: s.pay.tag } : {}) });
+    if (combo) {
+      if (s.pay.splash) B.en.filter(x => x !== t).forEach(x => hurtFoe(x, n * s.pay.splash * hm(x), { splash: 1, m: edge(el, fd(x).el) }));
+      if (s.pay.healLow) { const l = S.party.slice().sort((a, b) => a.hp / maxHp(a) - b.hp / maxHp(b))[0]; ev('heal', l, { n: heal(l, s.pay.healLow * power(u)) }) }
+      if (s.pay.stun && t.hp > 0) { if (!t.shook) { t.stun = 1; t.shook = 2; ev('stun', t) } interrupt(t) }
+    }
+    const push = (s.push || 0) + (combo && s.pay.push || 0);
+    if (push && t.hp > 0 && shift(B.en, t, push)) { ev('move', t); interrupt(t) }
+    if (s.tag) addTag(t, s.tag);
+  });
+  if (s.heal) { const h = power(u) * (1 + stat(u, 'healx')); ts.forEach(t => { const n = heal(t, roll(...s.heal) * h); ev('heal', t, { n }) }) }
+  if (s.calm) ts.forEach(t => { calm(t, s.calm); ev('calm', t, { n: s.calm }) });
+  if (s.block) ts.forEach(t => { t.block += Math.round(s.block * power(u)); ev('guard', t) });
+  if (s.selfBlock) { u.block += Math.round(s.selfBlock * power(u)); ev('guard', u) }
+  if (s.cover) ts.forEach(t => { t.cover = u.u; ev('cover', t) });
+  if (s.inspire) { ts.forEach(t => { if (t !== u) t.ins = 1 }); ev('cheer', u) }
+  if (u.ins) u.ins = 0;
+  if (s.again) ts.forEach(t => { B.order.unshift(t.u); ev('again', t) });
+  return flow();
+}
+const duoFor = u => S.party.filter(x => x !== u && bonded(u.u, x.u) && !S.B.duo[[u.u, x.u].sort()]);
+const duoName = (a, b) => `${hd(a).duo} and ${hd(b).duo.toLowerCase()}`;
+function duoDmg(a, b, t) { return Math.round(7 * (mult(a) + mult(b)) * (t ? Math.max(HIT[edge(hd(a).el, fd(t).el)], HIT[edge(hd(b).el, fd(t).el)]) : 1)) }
+function duo(mate, tid) {
+  const B = S.B, u = findU(B.cur), m = findU(mate), t = findU(tid); EV = []; B.order.shift(); B.duo[[u.u, m.u].sort()] = 1;
+  ev('act', u, { n: duoName(u, m), duo: m.u });
+  const n = Object.keys(t.tags).length; hurtFoe(t, duoDmg(u, m, t) * (n ? 1.3 : 1), n ? { combo: Object.keys(t.tags)[0] } : {});
+  [u, m].forEach(h => { const s = hd(h).sk.find(x => x.tag); if (s) addTag(t, s.tag); calm(h, 2) }); return flow();
+}
+function stepTo(dir) { const B = S.B, u = findU(B.cur); if (B.stepped || !shift(S.party, u, dir)) return null; B.stepped = true; EV = []; ev('move', u); const o = EV; EV = []; return o }
+function breathe() { const B = S.B, u = findU(B.cur); EV = []; B.order.shift(); ev('act', u, { n: 'Catch your breath' }); u.block += 4; calm(u, 2); ev('calm', u, { n: 2 }); return flow() }
+function fret(u, n) {
+  n = n + stat(u, 'worry') + LEVELS[S.level].worry; if (n <= 0 || u.mood === 'brave') return; u.worry = Math.min(10, u.worry + n); ev('worry', u, { n });
+  if (u.worry >= 10 && !u.mood) {
+    const pal = S.party.some(x => x !== u && bonded(x.u, u.u));
+    if (R(100) < 30 + stat(u, 'resolve') + (pal ? 20 : 0)) { u.mood = 'brave'; u.worry = 0; ev('brave', u, { pal }) } else { u.mood = 'rattled'; ev('rattled', u) }
+  }
+}
+const takes = (h, f) => TAKE[edge(hd(h).el, fd(f).el)] * (1 - stat(h, 'ward'));
+function hurtHero(t, n, worry, by) {
+  const c = t.cover && S.party.find(x => x.u === t.cover); if (c) { t.cover = 0; ev('covered', c, { by: c.u }); t = c }
+  n = Math.round(n * takes(t, by)); const b = Math.min(t.block, n); t.block -= b; n -= b; const m = edge(fd(by).el, hd(t).el);
+  if (!n) ev('blocked', t);
+  else if (t.empty || (t.tired >= 3 && n >= t.hp)) { // running empty a fourth time in one fight means going home
+    ev('hit', t, { n });
+    if (t.tired >= 3 || Math.random() < LEVELS[S.level].go) { S.party = S.party.filter(x => x !== t); sayBye(t, 'tired'); S.B.left++; ev('left', t);
+      if (S.party.length) { S.party.forEach(x => { heal(x, maxHp(x) * .35); x.block += 6; x.ins = 1; calm(x, 2) }); ev('rally', S.party[0]) } return null }
+    ev('hang', t);
+  } else { t.hp -= n; ev('hit', t, { n, m }); if (t.hp <= 0) { t.hp = 0; t.empty = true; t.tired = (t.tired || 0) + 1; ev('empty', t) } }
+  if (worry) fret(t, worry); return t;
+}
+function foeAct(u) {
+  const it = u.int.shift() || { none: 1 }, B = S.B;
+  if (u.shook) u.shook--;
+  if (u.tags.burn) { hurtFoe(u, 2 + Math.floor(depth() / 8), { burn: 1 }); if (u.hp <= 0) return }
+  const tags = () => { Object.keys(u.tags).forEach(k => { if (--u.tags[k] <= 0) delete u.tags[k] }) };
+  if (u.stun) { u.stun = 0; ev('skip', u); tags(); return }
+  if (it.none) { ev('skip', u); tags(); return }
+  const mv = fd(u).mv[it.m];
+  if (it.wind) { u.charge = { m: it.m, at: it.at }; ev('wind', u, { n: mv.n, at: it.at }); tags(); return }
+  ev('act', u, { n: mv.n, at: it.at, foe: 1, big: it.rel }); if (!mv.k) u.block = 0;
+  if (mv.k === 'guard') { B.en.forEach(e => e.block += mv.amt); ev('guard', u) }
+  else if (mv.k === 'mend') { const t = B.en.slice().sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; const w = t.hp; t.hp = Math.min(t.max, t.hp + Math.round(mv.amt * (1 + depth() * .04))); ev('heal', t, { n: t.hp - w }) }
+  else if (mv.k === 'all') S.party.slice().forEach(h => fret(h, mv.worry));
+  else {
+    const hs = [...new Set(it.at.map(x => S.party[Math.min(x, S.party.length) - 1]))];
+    hs.forEach(h => {
+      if (!h || !S.party.includes(h)) return; const t = hurtHero(h, roll(...mv.dmg) * u.mult * (u.tags.stag ? .75 : 1), mv.worry, u);
+      if (t && mv.push && shift(S.party, t, mv.push)) ev('move', t);
+    });
+  }
+  tags();
+}
+/* Camp */
+function campAct(k, a, b) {
+  if (k === 'rest') all().forEach(u => heal(u, maxHp(u) * .4));
+  if (k === 'talk') all().forEach(u => calm(u, 6));
+  if (k === 'train') levelUp(a);
+  if (k === 'story') { S.bonds.push([a.u, b.u]); calm(a, 2); calm(b, 2) }
+  S.camp.left--;
+}
+if (typeof module !== 'undefined') module.exports = { HEROES, FOES, LANDS, LEVELS, TAGS, EL, ELS, STARTERS, STOPS, COMPANY, edge, beatenBy, all, fill, makeMap, open_, here, atFork, matchup, swap, upgrade, newRun, get S() { return S }, setRun, startFight, act, duo, duoFor, duoDmg, breathe, stepTo, usable, targets, preview, hd, fd, findU, maxHp, makeStrangers, recruit, waiting, inherit, levelUp, heal, calm, campAct, advance, nextLand, bonded, combosWith, stat };
+
+</script>
+<script>
+/* Far Beacon art: every figure and landscape is drawn here as SVG. Heroes face right, creatures face left. */
+const P = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`, C = (x, y, r, f, e = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`, E = (x, y, a, b, f, e = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const Ln = (d, c, w, x = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const SH = 'rgba(20,8,30,.28)', LT = 'rgba(255,236,190,.34)';
+const face = (sk, brow = '#2a1c1c') => E(72, 46, 14, 16, sk) + P('M58 46 Q58 30 70 30 Q62 44 66 61 Q59 56 58 46Z', SH) + P('M85 45 l5 5 -5 3Z', sk) + E(75, 46, 1.7, 2.6, '#1b1218') + E(83, 46, 1.5, 2.5, '#1b1218') + Ln('M72 40 l6 -1 M81 39 l5 1', brow, 1.8) + Ln('M76 55 q4 2 8 -1', '#5b2a28', 1.5) + P('M65 58 h13 v10 h-13Z', sk, 'opacity=".9"');
+const legs = (c, b, w = 0) => P(`M${54 - w} 128 L${52 - w} 172 H66 L70 132Z`, c) + P(`M72 132 L77 172 H${91 + w} L${88 + w} 128Z`, c) + P(`M${54 - w} 128 L${52 - w} 172 H${58 - w} L62 130Z`, SH) + P(`M${50 - w} 168 h17 l5 14 q0 3 -3 3 H${49 - w}Z`, b) + P(`M75 168 h${17 + w} l6 14 q0 3 -3 3 H74Z`, b);
+const hand = (x, y, s) => C(x, y, 5.5, s);
+const ART = {
+  bram: () => legs('#3d3a4a', '#241c22', 6) + P('M36 84 Q44 66 70 66 Q98 66 106 84 L108 140 Q72 150 34 140Z', '#7c3038') + P('M36 84 Q44 66 60 67 Q48 96 54 144 Q42 143 34 140Z', SH) + P('M44 78 Q70 92 98 78 L100 112 Q72 120 42 112Z', '#8c8f9c') + P('M44 78 Q54 84 60 85 L60 116 Q50 115 42 112Z', SH) + Ln('M98 80 L100 112', LT, 3) + P('M34 112 H108 V122 H34Z', '#3a2226') + P('M66 110 h14 v14 h-14Z', '#d8a648') +
+    face('#b87c58', '#8e8681') + P('M58 52 Q60 76 74 76 Q88 72 87 53 Q80 60 72 57 Q64 58 58 52Z', '#c9c3bb') + P('M55 44 Q54 24 73 24 Q91 24 90 42 L84 40 Q70 34 55 44Z', '#6d7080') + P('M70 20 h6 v18 h-6Z', '#d8a648') +
+    P('M88 84 Q122 78 130 86 Q132 136 110 160 Q88 136 88 84Z', '#4c5c78') + P('M93 89 Q118 84 125 90 Q126 130 110 152 Q94 130 93 89Z', '#c25a3a') + P('M109 87 L110 152 Q94 130 93 89Z', SH) + P('M109 98 l6 12 -6 18 -6 -18Z', '#f0c765'),
+  wren: () => legs('#5a4a38', '#33241c') + P('M50 74 Q70 62 92 74 L96 134 Q72 142 46 134Z', '#3f6b4a') + P('M50 74 Q58 68 64 68 Q54 100 60 138 Q50 136 46 134Z', SH) + P('M46 106 H95 V113 H46Z', '#5b3a22') + Ln('M52 74 L92 108', '#5b3a22', 5) + P('M30 70 l10 -4 18 52 -10 4Z', '#6d4a2a') + Ln('M30 68 l-4 -14 M36 66 l0 -16 M40 66 l5 -13', '#e9dcc0', 2.5) +
+    P('M44 80 Q38 124 24 148 Q50 150 60 120 L58 74Z', '#2c4e38') + face('#8a5a3c', '#1f1514') + P('M54 52 Q50 24 74 22 Q94 22 92 44 Q84 32 68 36 Q62 46 62 64 Q56 62 54 52Z', '#2c4e38') + P('M62 38 Q76 30 90 42 Q84 34 74 32 Q66 32 62 38Z', '#17100f') +
+    Ln('M112 50 Q138 98 110 148', '#7a4b26', 5) + Ln('M112 50 L104 99 L110 148', '#f2e6cf', 1.3) + Ln('M84 82 L108 99', '#3f6b4a', 11) + hand(110, 99, '#8a5a3c') + Ln('M56 84 L74 102 L98 99', '#4c7d58', 9) + Ln('M92 99 L132 99', '#e9dcc0', 2) + P('M130 95 l9 4 -9 4Z', '#cfd3da'),
+  oda: () => legs('#4b4232', '#2b211c') + P('M50 76 Q70 64 92 76 L104 158 Q72 168 40 158Z', '#d9a03a') + P('M50 76 Q58 70 64 69 Q50 110 56 162 Q46 161 40 158Z', SH) + P('M60 84 H86 L92 150 Q74 156 58 150Z', '#f1e3c2') + P('M60 84 H68 L66 154 Q60 152 58 150Z', SH) + Ln('M64 116 h22 v16 h-22Z', '#b98a4a', 1.6) +
+    face('#e0ab86', '#b9aba0') + P('M57 48 Q54 30 72 30 Q88 30 88 40 Q76 34 64 42 Q62 56 64 64 Q57 58 57 48Z', '#d8d2cb') + E(72, 33, 34, 7, '#c79a52') + P('M54 33 Q54 14 72 14 Q90 14 90 33Z', '#e0b566') + P('M54 31 Q72 37 90 31 V25 Q72 31 54 25Z', '#6b3a2a') + P('M40 34 Q44 66 58 78 H88 Q102 64 104 34 Q72 44 40 34Z', 'rgba(255,255,255,.2)') +
+    Ln('M88 86 L108 108', '#c08a2c', 11) + hand(110, 110, '#e0ab86') + P('M102 108 h20 v22 q-10 6 -20 0Z', '#9aa1ac') + P('M108 108 l4 -14 h8 l-2 14Z', '#7d848f') + E(122, 84, 11, 8, 'rgba(255,255,255,.35)') + E(132, 70, 8, 6, 'rgba(255,255,255,.25)') + [[30, 60], [22, 84], [118, 46], [34, 40]].map(([x, y]) => E(x, y, 3.6, 2.6, '#ffcf3f') + E(x - 1, y - 3, 3, 1.8, 'rgba(255,255,255,.8)')).join(''),
+  tam: () => legs('#33303f', '#1c171f') + P('M52 72 Q70 63 90 72 L108 152 Q90 148 76 158 Q58 148 36 156Z', '#2f4a6b') + P('M52 72 Q58 68 64 67 Q52 108 54 152 Q44 152 36 156Z', SH) + P('M66 70 H82 L80 112 H68Z', '#f2d9a8') + Ln('M89 74 L104 146', LT, 2.5) + C(86, 92, 2, '#f0c765') + C(88, 106, 2, '#f0c765') + P('M58 64 Q72 74 88 64 L90 74 Q72 84 54 74Z', '#c4472f') + P('M56 70 Q44 84 46 106 L54 104 Q54 88 64 76Z', '#c4472f') +
+    face('#f0c09a', '#7c2f1a') + P('M57 54 Q52 26 72 26 Q92 26 90 44 Q80 34 66 40 Q66 54 60 66 Q50 70 48 62 Q56 62 57 54Z', '#b5482a') + P('M56 32 Q58 12 76 12 Q88 12 88 30 Q72 24 56 32Z', '#223650') + P('M52 33 Q72 22 98 34 L96 38 Q74 28 54 38Z', '#16263a') +
+    Ln('M120 30 V180', '#5c4632', 5) + Ln('M88 82 L118 100', '#3a5a80', 10) + hand(120, 101, '#f0c09a') + C(120, 24, 30, 'rgba(255,208,96,.22)') + C(120, 24, 18, 'rgba(255,208,96,.3)') + P('M110 14 h20 l-3 24 h-14Z', '#ffe08a') + P('M108 14 L120 2 L132 14Z', '#2a2430') + P('M111 38 h18 v5 h-18Z', '#2a2430') + P('M120 18 q7 9 0 16 q-7 -7 0 -16Z', '#ff8a2a'),
+  ilo: () => P('M52 70 Q70 60 88 70 Q106 120 110 182 Q72 190 32 182 Q36 118 52 70Z', '#4d93a8') + P('M52 70 Q58 66 64 65 Q48 120 54 186 Q42 185 32 182 Q36 118 52 70Z', SH) + P('M66 68 Q72 120 64 186 H84 Q84 120 78 66Z', '#cfe6e2') + Ln('M40 150 q8 -7 16 0 t16 0 t16 0 t16 0', '#e6f3ee', 2.6) + Ln('M37 164 q8 -7 16 0 t16 0 t16 0 t20 0', '#e6f3ee', 2.6) +
+    face('#6b4330', '#120c0c') + P('M55 48 Q50 24 72 22 Q94 24 89 42 Q78 36 66 38 Q60 46 60 58 Q55 56 55 48Z', '#14100f') + [58, 66, 75, 84].map((x, i) => C(x, 27 - (i % 3) * 3, 8, '#14100f')).join('') + Ln('M56 40 Q72 32 90 40', '#e9b949', 3.5) +
+    Ln('M88 84 L110 72', '#62a9bd', 11) + hand(113, 70, '#6b4330') + E(114, 40, 20, 8, '#e8eef2') + E(106, 34, 11, 9, '#f6f9fb') + E(120, 33, 12, 10, '#f6f9fb') + Ln('M102 52 v8 M110 54 v8 M118 52 v9 M126 51 v7', '#8fd0e6', 2.6) + Ln('M54 86 L40 116', '#3f7f93', 11) + hand(39, 118, '#6b4330'),
+  gar: () => legs('#4a4650', '#26212a', 10) + P('M28 88 Q38 64 70 64 Q104 64 112 88 L112 140 Q72 152 30 140Z', '#8a7a63') + P('M28 88 Q38 64 56 65 Q44 100 50 145 Q38 144 30 140Z', SH) + P('M46 76 H96 L98 148 Q72 154 46 148Z', '#5a3c2a') + P('M46 76 H56 L56 152 L46 148Z', SH) + P('M46 118 H98 V126 H46Z', '#2f1f18') +
+    face('#5a3726', '#0f0a0a') + P('M57 52 Q58 78 74 80 Q90 76 88 52 Q82 62 73 58 Q64 60 57 52Z', '#17100f') + P('M57 42 Q58 28 72 28 Q88 28 88 42 Q74 34 57 42Z', '#17100f') + P('M56 36 Q72 30 89 36 L89 42 Q72 36 56 42Z', '#c9613a') +
+    Ln('M110 34 L88 158', '#7d5a34', 7) + P('M90 14 L134 24 L128 54 L84 44Z', '#79808d') + P('M90 14 L102 17 L96 47 L84 44Z', SH) + Ln('M131 26 L126 52', LT, 3) + Ln('M100 88 Q114 100 104 108', '#8a7a63', 15) + hand(101, 106, '#5a3726') + Ln('M42 90 L60 124 L90 132', '#75664f', 14) + hand(94, 134, '#5a3726'),
+  juno: () => legs('#2c3f4c', '#e7e2d8') + P('M52 74 Q70 64 90 74 L92 130 Q72 138 50 130Z', '#e8794a') + P('M52 74 Q58 69 64 68 Q54 100 58 134 Q53 132 50 130Z', SH) + P('M68 70 H78 V134 H68Z', '#ffd98a') + P('M52 78 Q38 92 22 84 Q30 98 48 98 Q32 112 16 108 Q34 124 56 100Z', '#45b0a8') +
+    face('#d99c73', '#1c1414') + P('M56 48 Q54 26 74 26 Q92 28 89 42 Q78 36 68 40 Q62 48 62 58 Q56 56 56 48Z', '#221819') + P('M58 34 Q40 26 34 40 Q42 38 44 48 Q50 44 58 46Z', '#221819') + P('M60 38 h28 v5 h-28Z', '#45b0a8') +
+    Ln('M86 82 L106 62', '#f0905f', 10) + hand(109, 59, '#d99c73') + Ln('M109 59 Q124 40 118 22', '#f5efe2', 1.4) + P('M118 -8 L136 10 L116 30 L102 8Z', '#f4c64c') + P('M118 -8 L116 30 L102 8Z', '#d94f3d') + Ln('M116 30 q-10 4 -4 12 t-6 12', '#45b0a8', 2.6) + Ln('M56 84 L46 112', '#d06a3d', 10) + hand(45, 114, '#d99c73'),
+  pell: () => legs('#6a3550', '#2a1620') + P('M50 74 Q70 64 92 74 L96 128 L106 158 L84 146 H60 L36 158 L46 128Z', '#a8395a') + P('M50 74 Q58 68 64 68 Q52 106 56 146 L36 158 L46 128Z', SH) + P('M64 70 H82 L80 134 H66Z', '#f4e6cb') + Ln('M73 74 V130', '#c9b48c', 1.5) + [84, 98, 112].map(y => C(73, y, 2, '#a8395a')).join('') +
+    face('#f2cda6', '#8d6a2c') + P('M56 50 Q52 28 72 28 Q90 28 89 42 Q78 38 66 40 Q64 52 58 60 Q54 58 56 50Z', '#d9ab4c') + P('M46 30 Q70 16 100 28 Q92 36 72 33 Q56 32 46 30Z', '#5d2440') + P('M56 28 Q60 12 74 12 Q88 14 90 27 Q72 22 56 28Z', '#7a2f52') + Ln('M60 22 Q44 4 34 12', '#f4e6cb', 4) +
+    P('M78 66 Q92 60 98 72 Q104 70 108 76 Q104 88 94 86 Q80 84 78 66Z', '#b5672c') + Ln('M104 76 L132 66', '#4a2a18', 4) + Ln('M86 70 L128 67', '#f7eedd', 1) + Ln('M92 84 L108 92 L122 74', '#bb4a6b', 9) + hand(123, 71, '#f2cda6') + Ln('M56 82 L70 108 L92 100', '#bb4a6b', 9) + hand(94, 99, '#f2cda6') + Ln('M92 102 L106 48', '#e9dcc0', 2),
+  sable: () => '<g transform="translate(-16 0)">' + P('M8 184 Q0 156 18 150 Q10 170 26 172 Q34 154 52 160 L60 152 L62 162 Q72 166 66 172 L54 174 L54 185 H48 L46 176 L32 178 L30 185 H24Z', '#d9642f') + P('M52 170 L66 172 L60 175Z M24 185 l2 -10 4 0 0 10Z', '#f6e7d2') + C(60, 166, 1.5, '#1b1218') + '</g>' + legs('#4d3d33', '#2a1f1c') + P('M50 74 Q70 63 92 74 L98 132 Q72 142 44 132Z', '#4b5568') + P('M50 74 Q58 68 64 67 Q52 100 58 138 Q50 136 44 132Z', SH) + P('M42 78 Q56 60 72 70 Q88 60 100 78 Q88 92 72 86 Q56 92 42 78Z', '#c9b8a2') + Ln('M48 80 l4 5 M58 84 l3 5 M82 84 l-3 5 M92 80 l-4 5', '#927f6b', 2) + P('M45 110 H97 V117 H45Z', '#2f2420') +
+    face('#c98d66', '#141012') + P('M56 50 Q52 26 72 25 Q92 26 89 43 Q82 36 70 38 L60 46 Q62 60 58 74 Q48 92 44 88 Q52 72 54 62Z', '#191418') + Ln('M80 49 l8 0', '#d9642f', 2.4) +
+    Ln('M124 40 L98 172', '#7b5a38', 4.5) + P('M126 14 L133 40 L117 38Z', '#cdd3db') + P('M126 14 L125 39 L117 38Z', SH) + Ln('M88 84 L112 100', '#5b667b', 10) + hand(113, 101, '#c98d66') + Ln('M56 86 L50 114', '#3d4656', 10) + hand(50, 116, '#c98d66'),
+  hol: () => legs('#57483c', '#2d221d', 6) + P('M36 90 Q44 66 72 66 Q100 66 106 92 Q112 132 100 144 Q72 154 42 144 Q30 130 36 90Z', '#5d7a4a') + P('M36 90 Q44 66 60 67 Q44 104 54 148 L42 144 Q30 130 36 90Z', SH) + P('M54 84 H92 Q100 120 94 148 Q72 156 52 148 Q46 118 54 84Z', '#efe2cc') + P('M54 84 H62 Q58 120 62 152 L52 148 Q46 118 54 84Z', SH) + C(82, 112, 4, '#d27a3a', 'opacity=".5"') +
+    P('M14 72 h26 v48 h-26Z', '#6e4a2c') + E(27, 72, 14, 5, '#8f9aa6') + P('M14 88 h26 v5 h-26Z', '#3d281a') + face('#f0bd98', '#5d3a22') + P('M57 48 Q55 30 72 29 Q90 30 89 43 Q76 36 64 42 Q62 50 60 56Z', '#6b4326') + P('M62 56 Q76 64 88 54 Q88 74 74 74 Q62 72 62 56Z', '#6b4326') + P('M52 34 Q46 12 66 14 Q76 4 88 14 Q104 14 94 36 Q74 28 52 34Z', '#f7f1e6') + P('M54 36 Q74 28 93 36 L92 41 Q74 34 55 41Z', '#d8cdb9') +
+    Ln('M96 90 L112 108', '#6c8c57', 12) + hand(114, 110, '#f0bd98') + Ln('M112 110 L128 78', '#6e4a2c', 4) + E(130, 70, 10, 12, '#555d69') + E(131, 69, 6, 8, '#757f8c') + Ln('M42 92 L50 120', '#4d673d', 12) + hand(51, 122, '#f0bd98')
+};
+ART.marlo = () => legs('#3b4a52', '#1f2629', 5) + P('M42 82 Q50 66 72 66 Q96 66 102 82 L108 150 Q72 160 34 150Z', '#1f7f86') + P('M42 82 Q50 66 62 66 Q48 108 54 156 Q42 154 34 150Z', SH) + P('M62 69 H84 L86 120 H62Z', '#f3eee2') + [78, 90, 102, 114].map(y => Ln(`M62 ${y} H85`, '#c9493a', 4)).join('') + Ln('M98 84 L105 146', LT, 3) +
+  face('#a86f4c', '#e9e2d8') + P('M58 54 Q60 72 74 72 Q86 70 87 55 Q80 60 72 58 Q64 58 58 54Z', '#eee8de') + P('M56 36 Q54 14 73 14 Q92 14 90 34Z', '#e9b23c') + P('M44 38 Q72 24 104 38 Q98 44 72 38 Q52 40 44 38Z', '#c98f22') +
+  Ln('M122 6 L100 176', '#8a5f36', 6) + P('M120 -8 Q134 -6 132 20 L124 44 L112 42 L112 14 Q112 -8 120 -8Z', '#a87443') + Ln('M92 88 L112 98', '#2a949b', 12) + hand(112, 99, '#a86f4c') + Ln('M52 92 L74 122 L102 134', '#1a6d73', 12) + hand(105, 134, '#a86f4c');
+const eye = (x, y, r = 4, c = '#ffd75e') => C(x, y, r, c) + C(x - r * .3, y, r * .42, '#1a1013');
+const CRT = {
+  mud: () => P('M16 184 Q8 140 34 118 Q36 92 68 90 Q104 90 110 122 Q136 142 128 184Z', '#6b4a3a') + P('M70 91 Q108 92 110 122 Q136 142 128 184 H90 Q110 140 70 91Z', SH) + P('M34 118 Q40 100 58 94 Q44 112 42 132Z', LT) + Ln('M22 148 Q6 150 8 172', '#7d5846', 12) + eye(50, 122, 8) + eye(78, 120, 6) + P('M42 144 Q62 156 88 140 Q80 166 58 164 Q44 160 42 144Z', '#2b1a18') + P('M52 148 l4 7 5 -6Z M68 150 l4 6 4 -8Z', '#e4d3b4') + P('M60 90 q-6 -18 6 -28 q2 14 12 10 q-4 10 -8 18Z', '#7f9a4b') + C(104, 156, 6, '#533829') + C(94, 172, 4, '#533829'),
+  thorn: () => P('M14 160 Q12 112 58 102 Q112 92 134 138 Q140 164 130 180 H28Z', '#5b6b3a') + P('M80 99 Q122 102 134 138 Q140 164 130 180 H84 Q124 140 80 99Z', SH) + [[40, 106, 26, 74], [60, 100, 54, 62], [82, 98, 86, 58], [102, 104, 116, 68], [120, 118, 142, 92]].map(([a, b, c, d]) => P(`M${a - 9} ${b + 6} L${c} ${d} L${a + 9} ${b + 4}Z`, '#b9a36a') + P(`M${a} ${b + 5} L${c} ${d} L${a + 9} ${b + 4}Z`, SH)).join('') + P('M20 130 Q0 138 6 158 Q20 172 40 160 L44 134Z', '#728549') + eye(24, 144, 5, '#ff9a4a') + P('M8 154 L-2 144 L14 148Z M16 160 L4 164 L20 154Z', '#efe1bd') + P('M30 176 h18 v9 h-20Z M66 176 h18 v9 h-20Z M104 176 h20 v9 h-20Z', '#3a4426'),
+  crow: () => P('M66 70 Q120 58 148 96 Q116 92 108 108 Q132 112 138 128 Q104 122 86 124 Q58 128 46 104 Q42 78 66 70Z', '#2c2a3d') + P('M74 78 Q112 70 138 92 Q104 84 92 102Z', '#454161') + P('M30 68 Q34 46 56 48 Q78 52 74 82 Q60 104 46 96 Q32 88 30 68Z', '#37344d') + P('M34 66 L2 78 L36 82Z', '#c99a4a') + P('M34 74 L2 78 L36 82Z', '#92682c') + eye(50, 66, 6, '#ff6b4a') + Ln('M72 122 l-6 30 m0 0 l-10 8 m10 -8 l6 10 M90 122 l0 28 m0 0 l-9 8 m9 -8 l8 9', '#c99a4a', 3) + P('M54 48 q2 -16 14 -18 q-6 10 2 20Z', '#37344d'),
+  wisp: () => C(70, 96, 54, 'rgba(220,240,255,.16)') + P('M70 40 Q112 46 108 98 Q108 128 124 150 Q100 146 92 168 Q82 150 68 172 Q60 150 42 162 Q48 142 26 138 Q36 120 32 94 Q32 48 70 40Z', '#c8dbe6') + P('M84 43 Q112 54 108 98 Q108 128 124 150 Q100 146 92 168 Q98 96 84 43Z', 'rgba(70,90,130,.35)') + E(54, 88, 6, 10, '#33405c') + E(78, 88, 5, 9, '#33405c') + E(64, 112, 5, 7, '#33405c') + C(52, 84, 2, '#fff') + C(76, 84, 2, '#fff'),
+  husk: () => Ln('M72 110 V184', '#5c3f26', 7) + P('M44 88 Q72 76 100 88 L108 148 L96 140 L88 154 L76 142 L64 154 L54 140 L38 148Z', '#7d4a3a') + P('M78 80 Q94 84 100 88 L108 148 L96 140 L88 154Z', SH) + P('M48 144 l-2 18 M60 146 l0 18 M84 146 l2 18 M98 144 l4 16', '#d9ac4a', 'stroke="#d9ac4a" stroke-width="3"') + C(70, 58, 21, '#d8b878') + P('M76 38 A21 21 0 0 1 76 79 Q88 58 76 38Z', SH) + P('M54 54 l10 4 -9 5Z M72 54 l10 2 -8 6Z', '#2a1a18') + Ln('M54 70 h22 M58 67 v6 M64 67 v6 M70 67 v6', '#2a1a18', 2) + P('M34 46 Q70 28 108 44 Q92 52 70 48 Q50 46 34 46Z', '#4e3a2c') + P('M50 42 Q60 10 84 22 L92 42Z', '#634a37') + Ln('M28 56 Q4 100 28 146', '#8a5a2e', 5) + Ln('M28 56 L44 101 L28 146', '#f0e2c4', 1.4) + Ln('M96 94 L72 104 L44 101', '#8d5644', 9) + Ln('M56 94 L24 101', '#8d5644', 9) + Ln('M50 101 L2 101', '#f0e2c4', 2),
+  grum: () => P('M24 176 Q4 120 28 84 Q42 50 78 50 Q122 52 134 100 Q148 150 130 184 H28Z', '#6d6a78') + P('M88 51 Q124 58 134 100 Q148 150 130 184 H94 Q128 120 88 51Z', SH) + P('M28 84 Q42 54 70 50 Q48 72 42 102Z', LT) + P('M34 96 Q52 84 92 92 L90 104 Q56 98 36 108Z', '#4c4957') + eye(50, 112, 6) + eye(78, 109, 6) + P('M36 140 Q62 124 92 138 Q88 156 64 156 Q40 156 36 140Z', '#2c2530') + P('M44 146 l3 -12 7 10Z M74 142 l6 -11 4 12Z', '#e9dcc0') + Ln('M28 110 Q-6 130 8 168', '#7c7988', 20) + E(10, 172, 15, 12, '#8b8897') + P('M58 52 q4 -16 18 -14 q12 0 12 16Z', '#6f8a4e') + P('M104 66 q10 -10 18 2 l2 12Z', '#6f8a4e') + P('M30 178 h40 v8 h-42Z M92 178 h38 v8 h-40Z', '#4c4957'),
+  lurk: () => P('M22 184 Q14 132 44 112 Q30 70 66 58 Q108 50 114 96 Q140 130 130 184Z', '#3f6c62') + P('M78 57 Q110 58 114 96 Q140 130 130 184 H98 Q116 120 78 57Z', SH) + Ln('M44 112 Q12 98 10 64 q-8 -4 -8 -12 M10 64 q0 -10 6 -14 M10 64 q8 -4 12 -8', '#4d8175', 9) + P('M62 58 Q50 30 76 22 Q68 40 84 56Z', '#8ab06a') + P('M88 58 Q96 34 112 40 Q100 48 102 66Z', '#8ab06a') + eye(54, 86, 8, '#e8f07a') + eye(80, 84, 6, '#e8f07a') + P('M38 108 Q64 120 98 104 Q92 134 66 134 Q44 132 38 108Z', '#172a2a') + P('M46 111 l4 10 5 -8Z M62 114 l4 10 5 -10Z M80 111 l4 9 4 -11Z', '#f1e7cd') + Ln('M34 150 q14 8 28 0 M72 162 q16 8 32 -2', '#2d5049', 4),
+  whis: () => P('M70 34 Q104 40 104 92 Q112 140 134 182 Q100 168 84 184 Q70 168 52 184 Q42 168 12 180 Q36 138 38 92 Q38 40 70 34Z', '#473a5c') + P('M80 36 Q104 44 104 92 Q112 140 134 182 Q100 168 84 184 Q104 100 80 36Z', SH) + P('M66 50 Q88 56 86 88 Q80 108 62 106 Q46 98 48 74 Q50 54 66 50Z', '#1d1628') + E(58, 78, 4, 6, '#e6d6ff') + E(74, 78, 4, 6, '#e6d6ff') + Ln('M40 110 Q18 112 8 94', '#5a4b74', 8) + Ln('M8 94 l-6 -8 M8 94 l0 -10 M8 94 l7 -7', '#5a4b74', 3.5) + Ln('M2 66 q8 -5 4 -14 M16 60 q8 -6 4 -18', '#c9b7e8', 2.4),
+  moth: () => P('M72 96 Q88 36 138 34 Q150 70 112 104 Q138 114 126 144 Q94 146 74 112Z', '#b98d5a') + P('M70 96 Q54 40 10 42 Q0 76 36 104 Q12 116 24 144 Q54 144 70 112Z', '#cfa56c') + C(112, 66, 13, '#5a3440') + C(112, 66, 6, '#ffd75e') + C(34, 72, 12, '#5a3440') + C(34, 72, 5.5, '#ffd75e') + E(71, 106, 11, 34, '#6d4a3e') + Ln('M62 100 h18 M62 112 h18 M63 124 h16', '#4b3029', 3) + C(70, 70, 13, '#7d574a') + eye(63, 68, 4.5, '#ff8a4a') + eye(76, 68, 4, '#ff8a4a') + Ln('M64 58 Q54 40 44 42 M76 58 Q84 40 94 40', '#4b3029', 3),
+  shard: () => P('M74 26 L104 74 L92 84 L124 128 L104 130 L118 184 L70 150 L38 184 L44 134 L14 138 L44 92 L34 80Z', '#54688c') + P('M74 26 L104 74 L92 84 L124 128 L104 130 L118 184 L70 150 L82 92Z', SH) + P('M74 26 L34 80 L44 92 L60 70Z', LT) + Ln('M70 92 L58 116 L74 118 L62 144', '#ffe27a', 5) + P('M48 72 l14 4 -10 7Z M74 74 l13 -5 -5 10Z', '#ffe27a') + Ln('M14 138 l-10 14 M124 128 l12 12', '#54688c', 6),
+  cind: () => P('M112 120 Q146 108 140 70 Q130 84 122 82 Q128 62 112 50 Q114 74 98 84Z', '#ff8a2a') + P('M110 112 Q132 104 128 84 Q116 92 112 78 Q110 92 100 96Z', '#ffd75e') + P('M30 100 Q60 80 112 92 Q130 112 122 148 L126 184 H110 L104 152 Q80 160 60 152 L56 184 H40 L38 144 Q26 124 30 100Z', '#3b2a30') + P('M84 88 Q112 90 120 112 L122 148 L126 184 H110 L104 152 Q96 120 84 88Z', SH) + P('M4 96 Q8 74 30 70 L34 48 L48 66 Q66 72 64 98 Q54 118 32 112 L6 110Z', '#4a343b') + P('M34 48 L48 66 L38 70Z', '#2a1c22') + eye(34, 84, 5.5, '#ffb84a') + P('M4 98 L30 102 L6 110Z', '#1b1014') + P('M10 99 l3 7 4 -6Z M20 100 l3 6 3 -5Z', '#f1e2c8') + Ln('M58 110 l10 12 -4 14 M84 106 l6 14 12 4 M46 130 l4 14', '#ff9a3a', 3.4) + P('M58 72 Q70 48 64 36 Q84 50 80 70 Q92 60 94 54 Q104 78 92 92Z', '#ff8a2a') + P('M66 76 Q76 62 74 54 Q84 70 86 88Z', '#ffd75e'),
+  king: () => P('M50 34 Q40 0 58 -14 Q60 8 74 4 Q76 -18 96 -26 Q94 -4 112 0 Q122 -16 136 -18 Q130 2 148 10 Q154 30 142 40Z', '#ff7a2a') + P('M62 34 Q58 14 68 8 Q76 20 92 -4 Q98 14 116 12 Q126 8 128 2 Q132 22 134 38Z', '#ffd75e') + P('M50 206 Q44 180 58 168 Q60 186 72 176 Q76 196 70 212Z M130 210 Q126 186 140 172 Q142 188 154 182 Q156 202 148 214Z', '#ff8a2a') + Ln('M100 150 V230', '#4a3120', 10) + Ln('M22 112 H182', '#4a3120', 9) + P('M50 96 Q100 74 152 96 L172 206 L150 186 L136 214 L114 190 L94 216 L76 190 L56 210 L34 196Z', '#8a2f2c') + P('M112 80 Q138 86 152 96 L172 206 L150 186 L136 214Z', SH) + P('M64 96 Q100 84 138 96 L134 122 Q100 112 68 122Z', '#d9ac4a') + Ln('M22 112 l-12 18 M22 112 l-4 24 M22 112 l8 22 M182 112 l12 18 M182 112 l2 24 M182 112 l-8 20', '#d9ac4a', 4) + P('M62 34 Q98 16 136 36 Q144 84 100 94 Q58 86 62 34Z', '#d8b878') + P('M108 24 Q126 28 136 36 Q144 84 100 94 Q128 60 108 24Z', SH) + P('M72 50 L92 58 L72 68Z M104 58 L124 48 L122 66Z', '#2a1418') + C(79, 59, 3, '#ff8a3a') + C(116, 58, 3, '#ff8a3a') + Ln('M74 78 Q98 88 124 76 M82 76 v8 M92 79 v8 M104 79 v8 M114 76 v8', '#2a1418', 3) + P('M56 36 L50 0 L72 18 L84 -8 L100 14 L118 -8 L128 18 L150 2 L142 38 Q100 18 56 36Z', '#e0b24a') + P('M118 -8 L128 18 L150 2 L142 38 Q124 28 108 26Z', SH) + Ln('M6 60 V224', '#5c3f26', 6) + Ln('M-6 60 Q-6 38 -6 34 M6 60 V28 M18 60 V34 M-6 60 H18', '#9aa1ac', 4),
+  jaw: () => P('M18 230 Q-6 150 40 92 Q60 40 116 44 Q184 52 192 128 Q206 190 192 230Z', '#5a4331') + P('M128 46 Q186 58 192 128 Q206 190 192 230 H142 Q186 130 128 46Z', SH) + P('M40 92 Q58 52 92 46 Q66 78 60 116Z', LT) + Ln('M84 50 Q70 10 36 8 M60 26 Q52 12 56 -4 M132 48 Q140 8 178 4 M156 20 Q168 22 180 30', '#4a3627', 11) + [[36, 8], [56, -4], [178, 4], [180, 30]].map(([x, y]) => C(x, y, 13, '#5f7f45') + C(x + 9, y + 6, 9, '#4b6838')).join('') + eye(70, 106, 11, '#ffb84a') + eye(114, 102, 9, '#ffb84a') + Ln('M54 90 L84 94 M102 90 L128 84', '#3a2a1e', 7) + P('M28 142 Q84 120 150 138 Q158 196 92 204 Q30 200 28 142Z', '#22140f') + [[38, 140, 12, 24], [60, 133, 12, 26], [84, 130, 12, 24], [108, 131, 12, 26], [130, 134, 12, 22]].map(([x, y, w, h]) => P(`M${x} ${y} L${x + w / 2} ${y + h} L${x + w} ${y}Z`, '#e4cfa0')).join('') + [[48, 198], [74, 203], [100, 203], [124, 194]].map(([x, y]) => P(`M${x} ${y} L${x + 6} ${y - 22} L${x + 13} ${y}Z`, '#cdb684')).join('') + Ln('M22 220 Q-10 214 -14 232 M184 214 Q212 210 216 232', '#5a4331', 14),
+  bell: () => P('M30 22 H170 V36 H30Z', '#40323a') + P('M36 34 h14 V230 h-18Z M150 34 h14 l4 196 h-18Z', '#54414a') + P('M100 34 Q146 44 148 112 Q150 146 170 162 H30 Q50 146 52 112 Q54 44 100 34Z', '#5f8a80') + P('M112 36 Q146 50 148 112 Q150 146 170 162 H126 Q140 90 112 36Z', SH) + P('M66 62 Q74 46 90 42 Q74 74 72 120Z', LT) + Ln('M50 132 H150 M56 98 H146', '#3f665f', 4) + eye(82, 104, 9, '#f4e58a') + eye(118, 104, 9, '#f4e58a') + E(100, 170, 46, 10, '#1d3531') + P('M92 160 h16 l6 34 q-14 14 -28 0Z', '#c9a04a') + Ln('M60 60 Q44 100 24 92 M140 70 Q176 100 182 140 M66 160 q-8 24 2 44 M132 162 q12 20 4 48', '#7fa65e', 6) + P('M0 214 q16 -10 32 0 t32 0 t32 0 t32 0 t32 0 t40 0 V232 H0Z', 'rgba(150,200,220,.55)'),
+  long: () => P('M6 120 Q-10 76 36 66 Q44 18 96 24 Q146 4 168 56 Q214 66 198 118 Q190 150 148 146 Q116 166 84 148 Q20 160 6 120Z', '#465069') + P('M120 18 Q154 18 168 56 Q214 66 198 118 Q190 150 148 146 Q136 152 120 154 Q176 100 120 18Z', SH) + P('M36 66 Q44 26 84 24 Q58 46 58 78Z', LT) + P('M52 144 Q100 168 158 140 Q146 180 116 190 Q130 210 96 232 Q104 206 84 194 Q58 178 52 144Z', '#5a6682') + P('M110 160 Q144 152 158 140 Q146 180 116 190 Q130 210 96 232 Q116 196 110 160Z', SH) + P('M50 78 L88 92 L56 106Z M112 92 L152 74 L146 104Z', '#ffe27a') + C(72, 93, 4, '#2a2030') + C(130, 92, 4, '#2a2030') + P('M64 122 Q100 110 144 120 Q130 142 100 140 Q74 140 64 122Z', '#1d2030') + Ln('M30 148 L16 178 L34 178 L20 210 M172 144 L162 172 L182 174 L168 208', '#ffe27a', 5)
+};
+const fig = (id, cls = '') => ART[id] ? `<svg class="${cls}" viewBox="0 -10 140 200" aria-hidden="true">${E(70, 184, 40, 5, 'rgba(0,0,0,.3)')}${ART[id]()}</svg>`
+  : FOES[id].boss ? `<svg class="${cls} big" viewBox="-16 -14 236 250" aria-hidden="true">${E(100, 230, 84, 7, 'rgba(0,0,0,.3)')}${CRT[id]()}</svg>` : `<svg class="${cls}" viewBox="-5 -10 155 200" aria-hidden="true">${E(72, 185, 50, 5, 'rgba(0,0,0,.3)')}${CRT[id]()}</svg>`;
+const bust = id => `<svg viewBox="${ART[id] ? '42 14 58 58' : FOES[id].boss ? '30 10 140 140' : '10 30 124 124'}" aria-hidden="true">${(ART[id] || CRT[id])()}</svg>`;
+const ICON = {
+  soak: P('M8 1 Q14 9 13 11.5 A5 4.6 0 0 1 3 11.5 Q2 9 8 1Z', '#7fd0ee'), burn: P('M8 1 Q14 7 13 11 A5 4.7 0 0 1 3 11 Q3 8 6 7 Q8 5 8 1Z', '#ff9040') + P('M8 8 Q11 11 8 14.5 Q5 12 8 8Z', '#ffe08a'),
+  mark: `<circle cx="8" cy="8" r="5.6" fill="none" stroke="#ffe27a" stroke-width="2"/>` + C(8, 8, 2, '#ffe27a'), stag: Ln('M3 12 L13 6 M5 4 q2 -3 4 0 M10 2.5 q2 -2 3 0', '#f3b7d0', 2.2),
+  root: Ln('M2 13 Q4 3 8 8 T14 3 M3 5 Q9 14 14 11', '#a9d27c', 2.2), guard: P('M8 1 L14 3 Q14 11 8 15 Q2 11 2 3Z', '#c3cbdb'), worry: P('M4 10 Q0 9 2 6 Q3 3 6 4 Q8 1 11 4 Q15 4 14 8 Q13 11 10 10.5 L8 15 L7 10.5Z', '#cbb2ea'),
+  fight: Ln('M3 3 L13 13 M13 3 L3 13 M2 10 l4 4 M14 10 l-4 4', '#fff', 2), hard: P('M8 1 L10 6 L15 6 L11 9.5 L12.6 15 L8 11.8 L3.4 15 L5 9.5 L1 6 L6 6Z', '#ff9a6a'), camp: P('M8 2 Q12 6 11 9 A3.4 3.4 0 0 1 5 9 Q5 6 8 2Z', '#ffb34a') + Ln('M2 14 L14 11 M2 11 L14 14', '#fff', 2),
+  stranger: C(8, 4.5, 3, '#fff') + P('M2 15 Q3 8 8 8 Q13 8 14 15Z', '#fff'), event: P('M7 1 h2 v14 h-2Z M2 3 h10 l3 2.5 -3 2.5 h-10Z', '#fff'), boss: P('M2 13 L1 4 L5 8 L8 2 L11 8 L15 4 L14 13Z', '#ffd35e'), q: `<text x="8" y="13" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">?</text>`,
+  herbs: Ln('M8 15 V6', '#a9d27c', 2) + P('M8 8 Q1 8 2 2 Q8 2 8 8Z M8 11 Q15 11 14 5 Q8 5 8 11Z', '#a9d27c'), up: P('M8 1 L14 8 H10 V15 H6 V8 H2Z', '#ffd35e'),
+  coin: C(8, 8, 6.5, '#ffd35e') + C(8, 8, 3.8, '#d99a2a'), sound: P('M2 6 h3 l4 -4 v12 l-4 -4 h-3Z', '#fff') + Ln('M11 5 q3 3 0 6', '#fff', 1.6), mute: P('M2 6 h3 l4 -4 v12 l-4 -4 h-3Z', '#fff') + Ln('M11 6 l4 4 M15 6 l-4 4', '#fff', 1.6)
+};
+const ELC = { water: '#5fbcec', flame: '#ff8d4d', wild: '#93c952', stone: '#cdb698', wind: '#d3dcf7' }, ELG = {
+  water: P('M8 2 Q13 8 12 10.6 A4.2 4 0 0 1 4 10.6 Q3 8 8 2Z', '#0f3550'), flame: P('M8.5 1.6 Q13 6.6 12 10.6 A4.2 3.8 0 0 1 4 10.6 Q4 7.6 6.2 7 Q8.6 5.4 8.5 1.6Z', '#5a1606'),
+  wild: P('M3.4 12.6 Q2.4 3.6 12.8 3 Q13.4 12.4 5 11.6Z', '#1f4210') + Ln('M3 13.6 L9.6 6.4', '#93c952', 1.2), stone: P('M2.6 12 L5 5.2 L9 3.4 L12.8 7.4 L13.2 12Z', '#4a3826') + P('M9 3.4 L8 8 L12.8 7.4Z', '#7a6248'),
+  wind: Ln('M2.6 6.4 H9 q2.4 0 2.2 -1.8 q-.4 -1.4 -1.8 -1 M2.6 9 H12 M4 11.6 h4.6 q1.8 .2 1.4 1.6', '#26345e', 1.5) };
+const el_ = (e, c = '') => `<svg class="ic el ${c}" viewBox="0 0 16 16" role="img" aria-label="${EL[e].n}">${C(8, 8, 8, ELC[e])}${ELG[e]}</svg>`;
+const ic = k => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* Landscapes, 1200 x 600, with the beacon a little bigger in each land. */
+const PAL = [
+  { s: ['#f7c56c', '#dd6a3e'], g: '#4a2119', p: '#3b1a15' }, { s: ['#a9cdb0', '#4d8577'], g: '#152e2c', p: '#112523' },
+  { s: ['#f3cbbf', '#8d83ad'], g: '#2f2f4a', p: '#25253b' }, { s: ['#58698a', '#e39a68'], g: '#232733', p: '#1b1e28' }];
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const ridge = (y, a, seed, n = 8) => { const r = rnd(seed); let d = `M0 600 V${y}`, x = 0; const w = 1200 / n; for (let i = 0; i < n; i++) { d += ` Q${x + w / 2} ${y - a * (.3 + r())} ${x + w} ${y - a * r() * .4}`; x += w } return d + ' V600Z' };
+const peaks = (y, a, seed, n = 9) => { const r = rnd(seed); let d = `M0 600 V${y}`; for (let i = 0; i <= n; i++) { const x = 1200 / n * i; d += ` L${x - 30} ${y - a * (.35 + r() * .65)} L${x + 40} ${y - a * r() * .3}` } return d + ' V600Z' };
+const beacon = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${C(0, -70, 70, 'rgba(255,236,170,.16)') + C(0, -70, 34, 'rgba(255,236,170,.3)') + P('M-11 0 L-7 -58 H7 L11 0Z', '#3a2f3c') + P('M-10 -58 h20 v-4 h-20Z', '#2a222c') + P('M-7 -62 h14 v-16 h-14Z', '#fff0b0') + P('M-11 -78 L0 -92 L11 -78Z', '#2a222c')}</g>`;
+const LANDART = [
+  () => C(860, 250, 74, '#ffe7a6') + P(ridge(350, 70, 7), '#c8573a') + beacon(915, 322, .4) + P(ridge(400, 60, 21), '#a04030') + P(ridge(450, 30, 5), '#d18a35') + Array.from({ length: 60 }, (_, i) => { const x = i * 20 + (i * 37 % 13), h = 34 + i * 29 % 26; return Ln(`M${x} 470 q4 -${h / 2} ${i % 2 ? 6 : -5} -${h}`, i % 3 ? '#e0a247' : '#b87429', 4) }).join('') + P('M180 440 v-70 h46 v70Z', '#6b2c25') + P('M170 372 L203 334 L236 372Z', '#4a2119') + Ln('M203 350 L160 300 M203 350 L250 304 M203 350 L246 396 M203 350 L164 398', '#4a2119', 7),
+  () => C(640, 200, 90, 'rgba(255,255,220,.35)') + P(ridge(360, 60, 11), '#6fa08d') + beacon(930, 338, .5) + [[60, 1], [190, .8], [330, 1.1], [520, .75], [700, .9], [860, .7], [1040, 1.1], [1150, .9]].map(([x, k], i) => `<g transform="translate(${x} 470) scale(${k})">${P('M-16 0 Q-8 -160 -40 -470 H40 Q10 -160 22 0Z', i % 2 ? '#3a6b62' : '#2f5b55') + Ln('M0 -260 Q60 -300 90 -360 M-6 -200 Q-60 -240 -84 -310', i % 2 ? '#3a6b62' : '#2f5b55', 14)}</g>`).join('') + P('M0 0 H1200 V70 Q1100 120 1000 76 T800 84 T600 70 T400 92 T200 70 T0 96Z', '#234842') + P(ridge(470, 26, 3), '#1d3f3b') + [[140, 470], [420, 466], [980, 468]].map(([x, y]) => E(x, y - 12, 20, 9, '#d9694a') + P(`M${x - 5} ${y - 10} h10 v16 h-10Z`, '#efe0c4') + C(x - 7, y - 14, 3, '#fbe9d0') + C(x + 8, y - 13, 2.4, '#fbe9d0')).join(''),
+  () => C(330, 220, 62, '#fff1dd') + P(ridge(340, 50, 13), '#a693b5') + beacon(880, 326, .75) + P('M0 350 H1200 V600 H0Z', '#b7acc9') + P('M260 350 h140 l40 130 h-220Z', 'rgba(255,241,221,.4)') + [[90, 376, 160], [520, 392, 220], [840, 372, 180], [300, 430, 240], [1010, 430, 200]].map(([x, y, w]) => Ln(`M${x} ${y} h${w}`, 'rgba(255,255,255,.4)', 4)).join('') + [[120, 440], [230, 452], [640, 446], [760, 456], [1080, 448], [1150, 440]].map(([x, y]) => Ln(`M${x} ${y + 30} q-6 -60 -14 -100 M${x + 8} ${y + 30} q4 -70 6 -124 M${x + 16} ${y + 30} q10 -50 24 -84`, '#4d4a6e', 5) + E(x + 14, y - 100, 5, 16, '#6b4a56') + E(x - 6, y - 74, 5, 14, '#6b4a56')).join('') + P(ridge(478, 18, 9), '#3d3c5c'),
+  () => P('M0 70 Q200 20 420 70 T860 60 T1200 90 V0 H0Z', '#42506e') + P('M0 120 Q260 80 520 130 T1200 120 V40 H0Z', 'rgba(50,60,86,.5)') + P(peaks(370, 170, 17), '#7d6f80') + P('M640 420 L735 300 L770 276 H832 L868 310 L980 420Z', '#6d6076') + beacon(800, 278, 1.5) + P(peaks(430, 130, 29, 7), '#4d5266') + P(peaks(480, 60, 41, 11), '#333846') + Ln('M240 60 L214 130 L238 132 L206 214', '#ffeaa0', 4)];
+const scene = l => `<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${PAL[l].s[l === 3 ? 0 : 0]}"/><stop offset=".75" stop-color="${PAL[l].s[1]}"/></linearGradient></defs><rect width="1200" height="600" fill="url(#sky)"/>${LANDART[l]()}${P('M0 486 Q300 474 600 484 T1200 480 V600 H0Z', PAL[l].g)}</svg>`;
+const FIRE = `<svg class="fire" viewBox="0 0 100 110" aria-hidden="true">${C(50, 60, 50, 'rgba(255,180,70,.2)')}${P('M50 10 Q84 50 72 84 Q62 100 50 100 Q36 100 28 84 Q22 62 40 48 Q52 36 50 10Z', '#ff8a2a')}${P('M52 44 Q70 66 62 86 Q50 98 40 86 Q34 70 46 64 Q54 58 52 44Z', '#ffd75e')}${Ln('M18 102 L82 92 M18 92 L82 102', '#4a2f20', 9)}</svg>`;
+
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), A = window.CYPArcade, GAME = 'farBeacon', ACC = '#8a3a2a';
+const wait = ms => new Promise(r => setTimeout(r, still ? ms * .6 : ms)), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let spot = null, pickB = null, sv = { run: null, best: 0, met: [], tips: 0, home: 0 }, busy = false, sel = null, draft = null, pickA = null;
+const load = () => { try { sv = { ...sv, ...(A ? A.loadGame(GAME, {}) : JSON.parse(localStorage.getItem(GAME) || '{}')) } } catch { } };
+const save = () => { sv.run = S; sv.met = [...new Set([...sv.met, ...(S?.met || [])])]; try { A ? A.saveGame(GAME, sv) : localStorage.setItem(GAME, JSON.stringify(sv)) } catch { } };
+const pay = n => { if (A && n > 0) A.addCoins(n, GAME); return n };
+/* sound */
+let ac; const snd = (f, d = .12, ty = 'triangle', v = .07, to) => { if (A && !A.sound()) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = ty; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d) } catch { } };
+const SFX = { hit: () => snd(150, .14, 'square', .05, 60), combo: () => { snd(330, .12, 'square', .05); setTimeout(() => snd(520, .2, 'triangle', .08), 70) }, heal: () => snd(440, .25, 'sine', .07, 660), guard: () => snd(240, .1, 'square', .03), wind: () => snd(70, .5, 'sawtooth', .05, 130), left: () => { snd(392, .4, 'sine', .07); setTimeout(() => snd(294, .6, 'sine', .07), 300) }, won: () => [392, 494, 587, 784].forEach((f, i) => setTimeout(() => snd(f, .3, 'triangle', .06), i * 110)), brave: () => [440, 660].forEach((f, i) => setTimeout(() => snd(f, .3), i * 120)) };
+const bu = id => `<span class="bu">${bust(id)}</span>`, nm = id => (HEROES[id] || FOES[id]).n;
+const dots = (on, rev) => `<span class="sl">${(rev ? [4, 3, 2, 1] : [1, 2, 3, 4]).map(x => `<i class="${on.includes(x) ? 'on' : ''}"></i>`).join('')}</span>`;
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+/* ---- stage ---- */
+let shown = -1;
+function land() { if (shown === S.land) return; shown = S.land; $('bg').innerHTML = scene(S.land); document.documentElement.style.setProperty('--p', PAL[S.land].p) }
+function bar() {
+  $('where').innerHTML = `<b>${LANDS[S.land].n}</b><span>${S.stop >= STOPS ? 'End of the land' : `Stop ${S.stop + 1} of ${STOPS}`}${S.loop ? `, trip ${S.loop + 1}` : ''}</span>`;
+  $('bSound').innerHTML = ic(!A || A.sound() ? 'sound' : 'mute');
+}
+const els = {}, posOf = (side, i) => side ? `calc(50% + 2vw + ${i} * var(--w))` : `calc(50% - 2vw - ${i + 1} * var(--w))`;
+function unitEl(u) {
+  let e = els[u.u]; if (e) return e;
+  e = els[u.u] = document.createElement('button'); e.type = 'button'; e.className = 'u ' + (u.side ? 'foe' : 'hero'); e.dataset.u = u.u;
+  e.innerHTML = `<div class="top"></div><div class="fig">${fig(u.id)}</div><div class="st"></div>`; e.onclick = () => tap(u.u); $('units').append(e); e._u = u; e.setAttribute('aria-label', nm(u.id)); return e;
+}
+function paint(e, s) {
+  e.classList.toggle('empty', s.empty);
+  e.querySelector('.st').innerHTML = `<div class="hp"><i style="width:${100 * s.hp / s.max}%"></i></div>${e._u.side ? '' : `<div class="wo"><i style="width:${s.worry * 10}%"></i></div>`}<div>${el_(hd(e._u)?.el || FOES[e._u.id].el)} ${s.empty ? 'Empty' : s.hp}</div><div class="tg">${s.block ? `<b>${ic('guard')}${s.block}</b>` : ''}${Object.keys(s.tags).map(ic).join('')}${s.mood === 'rattled' ? ic('worry') : s.mood === 'brave' ? ic('hard') : ''}</div>`;
+}
+function place(line, s) {
+  const all = [...line.p, ...line.e];
+  Object.keys(els).forEach(k => { if (!all.includes(+k)) { const e = els[k]; if (e.classList.contains('out')) { delete els[k]; setTimeout(() => e.remove(), 900) } else if (!s) { delete els[k]; e.remove() } } });
+  [line.p, line.e].forEach((l, side) => l.forEach((id, i) => { const u = [...S.party, ...(S.B?.en || [])].find(x => x.u === id) || els[id]?._u; if (!u) return; const e = unitEl(u); let at = i; if (side && i && FOES[els[l[0]]?._u.id]?.boss) at = i + .9; e.style.left = posOf(side, at); if (s?.[id]) paint(e, s[id]) }));
+}
+function still_() { // draw the stage as it stands
+  land(); bar(); const B = S.mode === 'fight' && S.B && !S.B.done ? S.B : null, s = {};
+  [...S.party, ...(B ? B.en : [])].forEach(u => s[u.u] = snap(u)); Object.values(els).forEach(e => { if (!s[e._u.u]) { delete els[e._u.u]; e.remove() } else e._u = [...S.party, ...(B ? B.en : [])].find(u => u.u === e._u.u) });
+  place({ p: S.party.map(u => u.u), e: B ? B.en.map(u => u.u) : [] }, s);
+  document.querySelectorAll('.fire').forEach(x => x.remove()); if (S.mode === 'camp') $('stage').insertAdjacentHTML('beforeend', FIRE);
+  order(); marks();
+}
+function order() { const B = S.B; $('order').innerHTML = S.mode === 'fight' && B && !B.done ? B.order.slice(0, 8).map(id => { const u = findU(id); return u ? `<i class="${u.side ? 'f' : ''}">${bust(u.id)}</i>` : '' }).join('') : '' }
+function intentHtml(u) {
+  if (u.stun) return '<span>Frozen</span>';
+  return u.int.map(it => {
+    if (it.none) return '<span>Broken off</span>'; if (it.hid) return '<span>?</span>';
+    const m = fd(u).mv[it.m], hs = (it.at || []).map(a => S.party[Math.min(a, S.party.length) - 1]).filter(Boolean), tk = hs.length ? Math.max(...hs.map(h => takes(h, u))) : 1, d = m.dmg?.map(x => Math.round(x * u.mult * tk * (u.tags.stag ? .75 : 1)));
+    if (it.wind) return `<span class="wind">Winding up ${dots(it.at, 1)}</span>`;
+    if (m.k === 'all') return `<span>${ic('worry')}all</span>`; if (m.k === 'guard') return `<span>${ic('guard')}</span>`; if (m.k === 'mend') return '<span>Mend</span>';
+    return `<span class="${it.rel ? 'big' : ''}">${dots(it.at, 1)}${d[1]}${m.worry ? ic('worry') : ''}</span>`;
+  }).join('');
+}
+function marks() { // intents, threatened places, the active hero, and who the chosen move can reach
+  const B = S.B, on = S.mode === 'fight' && B && !B.done && !busy, u = on ? findU(B.cur) : null;
+  let ts = [], sk = null; if (u && sel !== null) { if (sel.duo) ts = B.en; else { sk = hd(u).sk[sel.i]; ts = targets(u, sk) } }
+  const thr = new Set(); if (on) B.en.forEach(e => !e.stun && e.int.forEach(it => { if (it.at && !it.hid && !it.wind) it.at.forEach(a => thr.add(Math.min(a, S.party.length))) }));
+  Object.values(els).forEach(e => {
+    const x = e._u, hit = ts.includes(x); e.classList.toggle('cur', x === u); e.classList.toggle('pick', hit); e.classList.toggle('dim', !!u && sel !== null && !hit && x !== u);
+    let h = ''; if (hit && sk) { const p = preview(u, sk, x); h = p.dmg && p.dmg[1] ? `<div class="pv ${p.combo ? 'cb' : ''}">${p.dmg[0]}–${p.dmg[1]}${p.combo || p.m ? `<small>${`${p.m ? `${p.m > 0 ? '▲' : '▼'}<span class="lab"> ${p.m > 0 ? 'Strong' : 'Weak'} </span>` : ''}${p.combo ? 'Combo' : ''}`}</small>` : ''}</div>` : p.heal ? `<div class="pv">+${p.heal[0]}–${p.heal[1]}</div>` : '' }
+    else if (hit && sel.duo) h = `<div class="pv cb">${duoDmg(u, findU(sel.duo), x)}+</div>`;
+    else if (on && x.side) h = `<div class="int">${intentHtml(x)}</div>`;
+    else if (on && !x.side && thr.has(S.party.indexOf(x) + 1)) h = '<div class="thr"></div>';
+    e.querySelector('.top').innerHTML = h;
+  });
+}
+function float(id, t, c = '#fff', s) { const e = els[id]; if (!e) return; const f = document.createElement('div'); f.className = 'fl' + (s ? ' s' : ''); f.textContent = t; f.style.color = c; e.append(f); setTimeout(() => f.remove(), 1100) }
+let sayT; function say(t, small, ms = 1300) { const s = $('say'); s.textContent = t; if (small) { const k = document.createElement('small'); k.textContent = small; s.append(k) } s.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => s.classList.remove('on'), ms) }
+const flash = (id, c, ms = 180) => { const e = els[id]; if (e) { e.classList.add(c); setTimeout(() => e.classList.remove(c), ms) } };
+
+async function play(evs) {
+  busy = true; sel = null; marks(); document.querySelectorAll('.u .top').forEach(t => t.innerHTML = ''); $('pn').inert = true;
+  for (const v of evs || []) {
+    const u = els[v.u]?._u, n = u ? nm(u.id) : ''; let ms = 0;
+    if (v.t === 'act') { say(v.n, v.foe ? n : '', 1000); flash(v.u, 'lunge', 260); if (v.duo) flash(v.duo, 'lunge', 260); ms = v.foe ? 620 : 380 }
+    else if (v.t === 'hit') { flash(v.u, 'hurt'); if (v.combo) { float(v.u, v.n + '!', '#ffd35e'); say('Combo!', `${TAGS[v.combo].n} cashed in`, 900); SFX.combo(); ms = 560 } else { float(v.u, v.n, v.burn ? '#ff9a5a' : v.m > 0 ? (u.side ? '#ffd35e' : '#ff8466') : '#fff'); SFX.hit(); ms = 300 } if (v.m) setTimeout(() => float(v.u, v.m > 0 ? 'Strong hit' : 'Weak hit', '#fff', 1), 90) }
+    else if (v.t === 'heal') { if (v.n) { float(v.u, '+' + v.n, '#a6e88f'); SFX.heal(); ms = 320 } }
+    else if (v.t === 'calm') { float(v.u, 'Calmer', '#dcc6ff', 1); ms = 160 } else if (v.t === 'worry') { float(v.u, 'Worry +' + v.n, '#dcc6ff', 1); ms = 200 }
+    else if (v.t === 'guard') { SFX.guard(); ms = 160 } else if (v.t === 'blocked') { float(v.u, 'Blocked', '#d5dcec', 1); SFX.guard(); ms = 280 }
+    else if (v.t === 'tag') { float(v.u, TAGS[v.k].n, '#ffe7b0', 1); ms = 190 } else if (v.t === 'move') ms = 280
+    else if (v.t === 'stun') { float(v.u, 'Frozen', '#bfe8ff', 1); ms = 280 } else if (v.t === 'skip') { float(v.u, 'Loses its move', '#fff', 1); ms = 450 }
+    else if (v.t === 'wind') { say(`${n} is winding up`, 'Push it, pull it or freeze it to break the attack', 1900); SFX.wind(); ms = 1100 } else if (v.t === 'broke') { say('Attack broken!', '', 1100); SFX.brave(); ms = 650 }
+    else if (v.t === 'covered') { float(v.u, 'I’ve got you', '#fff', 1); ms = 350 } else if (v.t === 'cheer') { say('Everyone else hits harder next', '', 1000); ms = 450 } else if (v.t === 'again') { float(v.u, 'Go again', '#ffd35e', 1); ms = 320 }
+    else if (v.t === 'empty') { say(`${n} is running on empty`, 'Help them recover, or one more hit may send them home', 2000); ms = 1200 } else if (v.t === 'hang') { float(v.u, 'Hanging on!', '#ffd35e', 1); ms = 600 }
+    else if (v.t === 'rattled') { say(`${n} is rattled`, 'Hits softer until someone calms them down', 1900); ms = 1100 } else if (v.t === 'brave') { say(`${n} finds some courage`, v.pal ? 'It helps to have a close friend there' : 'Hits harder for the rest of this fight', 1900); SFX.brave(); ms = 1100 }
+    else if (v.t === 'gone') { els[v.u]?.classList.add('out'); ms = 260 }
+    else if (v.t === 'left') { say(`“${BYE[v.u % BYE.length]}”`, `${n} heads home to rest`, 2600); SFX.left(); els[v.u]?.classList.add('out'); ms = 2300 }
+    else if (v.t === 'rally') { say('Rally!', 'The others dig in: stamina, guard and courage', 1700); SFX.brave(); ms = 1100 } else if (v.t === 'round') ms = 150; else if (v.t === 'won') { SFX.won(); ms = 350 }
+    place(v.line, v.s); if (ms) await wait(ms);
+  }
+  busy = false; $('pn').inert = false;
+}
+const BYE = ['I’ve got nothing left. Keep walking for me.', 'This is as far as I go. You’ll be all right.', 'I need to head home. Don’t you dare stop.', 'Look after each other. I’ll see you on the road.'];
+
+/* ---- fights ---- */
+async function fight(n) { const kind = n.k; busy = true; $('pn').inert = true; $('app').classList.remove('plan'); const pre = S.party.slice(), evs = startFight(n), now = S.party; S.party = pre; still_(); S.party = now; place(evs[0].line, evs[0].s); // draw everyone as they were before the first move
+  if (kind === 'boss') { say(FOES[S.B.en[0].id].n, 'It stands between you and the next land', 2200); $('pn').innerHTML = ''; await wait(1500) } else $('pn').innerHTML = ''; await run(evs) }
+async function run(evs) { await play(evs); if (S.B.done) return after(); save(); still_(); turn() }
+function skText(s) {
+  const o = [], d = s.dmg && s.dmg[1] > 1; if (d) { const u = findU(S.B.cur), m = mult(u); o.push(`${s.dmg.map(x => Math.round(x * m)).join('–')} damage`) }
+  if (s.tag) o.push(`${ic(s.tag)} ${TAGS[s.tag].verb}`); if (s.heal) o.push(`Heals ${s.heal.join('–')}`); if (s.calm) o.push(`Calms ${s.calm}`); if (s.block) o.push(`${s.block} guard`); if (s.selfBlock) o.push(`Take the next hit for a friend. ${s.selfBlock} guard`);
+  if (s.again) o.push('A friend acts right away'); if (s.inspire) o.push('Friends hit 30% harder next'); if (s.push) o.push(s.push > 0 ? 'Pushes back' : 'Pulls forward'); if (s.step) o.push('Moves you up one');
+  let t = o.join('. ') + '.'; if (s.pay) t += ` <span class="combo">${ic(s.pay.tag)} ${s.pay.stun ? 'Freezes' : s.pay.push ? 'Big hit, pushes back' : s.pay.splash ? 'Hits everyone' : s.pay.healLow ? 'Big hit, heals a friend' : `×${s.pay.x || 1.75}`}</span>`; return t;
+}
+const TIPS = ['Pick a move, then tap who it’s for. Moves with a gold symbol hit much harder on a creature that already has that symbol.', 'The dots above a creature show which of your places it will hit next. Red rings mark who’s in danger.', 'Stepping forward or back is free once a turn. Use it to get a tired friend out of the way.', 'Someone acts after you. Can you set up their combo?'];
+function turn() {
+  const u = findU(S.B.cur), h = hd(u), tip = sv.tips < TIPS.length ? TIPS[sv.tips] : '', i = S.party.indexOf(u);
+  const b = h.sk.map((s, k) => {
+    const ok = usable(u, k), why = u.cd[k] ? `Ready in ${u.cd[k]}` : !canFrom(u, s) ? 'Wrong place in line' : 'Nobody in reach';
+    return `<button id="sk${k}" data-k="${k}" ${ok ? '' : 'disabled'}><b>${s.n}</b><span class="sub">${skText(s)}</span><span class="pos">${ok ? `<span class="lab">From</span>${dots(s.from, 1)}${s.at ? `<span class="lab">Hits</span>${dots(s.at)}` : ''}` : why}</span></button>`
+  }).join('');
+  $('pn').innerHTML = `${tip ? `<div id="tip">${tip}</div>` : ''}<div class="who"><b>${h.n}</b>${el_(h.el)}<span>${h.job}, level ${u.lv}</span><span>${u.hp} of ${maxHp(u)} stamina</span>${u.mood ? `<span class="combo">${u.mood === 'rattled' ? 'Rattled' : 'Brave'}</span>` : ''}${u.keep.length ? `<span>Learned from ${list(u.keep.map(nm))}</span>` : ''}</div>
+  <div class="sk">${b}</div><div class="row"><button id="stB" ${S.B.stepped || i >= S.party.length - 1 ? 'disabled' : ''}>Step back</button><button id="stF" ${S.B.stepped || !i ? 'disabled' : ''}>Step forward</button><button id="br">Catch breath</button>${duoFor(u).map(m => `<button class="duo" data-m="${m.u}" style="border-color:var(--gold)">${duoName(u, m)}</button>`).join('')}</div><div id="hint" class="sub">Choose a move, or tap anyone to look closer.</div>`;
+  $('pn').querySelectorAll('.sk button').forEach(e => e.onclick = () => choose(+e.dataset.k)); $('pn').querySelectorAll('.duo').forEach(e => e.onclick = () => { sel = { duo: +e.dataset.m }; $('hint').textContent = 'A move you make together, once per fight. Tap a creature.'; hl(); marks() });
+  const st = d => { const e = stepTo(d); if (e) { sel = null; place(e[0].line, e[0].s); save(); marks(); turn() } }; $('stB').onclick = () => st(1); $('stF').onclick = () => st(-1); $('br').onclick = () => go(breathe);
+}
+const hl = () => $('pn').querySelectorAll('.sk button').forEach(e => e.classList.toggle('on', !!sel && sel.i === +e.dataset.k));
+function choose(k) {
+  const u = findU(S.B.cur), s = hd(u).sk[k]; if (busy || !usable(u, k)) return;
+  if (sel?.i === k && 'AsE'.includes(s.to)) return go(() => act(k)); sel = { i: k }; hl(); marks();
+  $('hint').textContent = s.to === 'A' ? 'Everyone gets this. Tap the move again to use it.' : s.to === 's' ? 'Tap again to use it.' : s.to === 'E' ? 'Hits every highlighted creature. Tap one, or tap the move again.' : s.to === 'a' ? 'Tap a friend.' : 'Tap a creature.';
+}
+function go(f) { if (busy) return; if (sv.tips < TIPS.length) sv.tips++; run(f()) }
+function tap(id) {
+  if (S.mode !== 'fight' || busy || S.B.done) return; const u = findU(S.B.cur), t = findU(id); if (!t) return;
+  if (sel) { if (sel.duo) { if (t.side) { const m = sel.duo; go(() => duo(m, id)) } return } if (targets(u, hd(u).sk[sel.i]).includes(t)) { const k = sel.i; return go(() => act(k, id)) } sel = null; hl(); marks() }
+  const tg = Object.keys(t.tags).map(k => `${TAGS[k].n}: ${TAGS[k].d.toLowerCase()}`);
+  if (t.side) $('hint').textContent = `${fd(t).n}: ${EL[fd(t).el].n}, so ${EL[beatenBy(fd(t).el)].n} hits it hard. ${t.hp} of ${t.max} stamina. ` + t.int.map(it => { if (it.none) return 'Its attack was broken off.'; if (it.hid) return 'It’s hiding what it will do.'; const m = fd(t).mv[it.m]; return `${it.wind ? 'Winding up' : 'Next'}: ${m.n}${it.at ? ` at place ${list(it.at)}` : m.k === 'all' ? ', worries everyone' : ''}.` }).join(' ') + (tg.length ? ' ' + tg.join('. ') + '.' : '');
+  else $('hint').textContent = `${nm(t.id)}, level ${t.lv}. ${t.quirk.n}: ${t.quirk.d.toLowerCase()}. ` + [t.id, ...t.keep].map((k, i) => `${i ? `From ${nm(k)}, ` : ''}${HEROES[k].lesson.n}: ${HEROES[k].lesson.d.toLowerCase()}.`).slice(1).join(' ');
+}
+document.addEventListener('keydown', e => { if (S?.mode === 'fight' && !busy && !S.B?.done && '1234'.includes(e.key) && $('sk' + (e.key - 1)) && !document.querySelector('dialog[open]') && $('title').hidden) choose(e.key - 1) });
+
+/* ---- between fights ---- */
+async function after() {
+  const won = S.B.done === 'won', n = here()[S.lane ?? 0] || {}; await wait(500); $('say').classList.remove('on');
+  if (!won && !S.bench.length) return finish();
+  S.wasBoss = won && S.B.kind === 'boss'; S.ups = won ? S.B.kind === 'fight' ? 1 : 2 : 0; S.fell = !won; S.stay = !won && S.B.kind === 'boss'; S.rel = won ? n.rel : null;
+  if (S.stay) n.left = S.B.en.map(e => ({ id: e.id, hp: e.hp }));
+  if (won && n.rw === 'herbs') { all().forEach(u => heal(u, maxHp(u) * .25)); S.herbs = true }
+  fill(); S.B = null; S.mode = waiting().length ? 'heir' : 'up'; show();
+}
+function settle() { // everything a fight still owes, in order
+  if (S.ups > 0) { S.mode = 'up'; return show() }
+  if (S.wasBoss) { S.wasBoss = false; all().forEach(x => { heal(x, 99); calm(x, 10) }); S.paid = pay(15); S.mode = S.land === LANDS.length - 1 ? 'home' : 'land'; if (S.mode === 'home') { sv.home++; S.paid += pay(25); rec() } return show() }
+  if (S.stay) { S.stay = false; S.mode = 'path'; return show() }
+  if (S.rel) { makeStrangers(S.rel, 2); S.rel = null; if (S.offer.length) { S.mode = 'stranger'; return show() } }
+  next();
+}
+const card = (u, t) => `<button data-u="${u.u}">${bu(u.id)}<span><b>${nm(u.id)} ${el_(HEROES[u.id].el)}</b>${t}</span></button>`;
+const onCards = f => $('pn').querySelectorAll('[data-u]').forEach(e => e.onclick = () => f(all().find(u => u.u === +e.dataset.u)));
+const INFO = { fight: ['A fight', ''], hard: ['A hard fight', ''], camp: ['Campfire', 'Three things before dark: rest, talk, practice or swap stories.'], stranger: ['A traveler', ''], event: ['Something up ahead', 'Could be anything. Usually worth a look, never a fight.'], boss: ['The way out', ''] };
+const RW = { level: ['up', 'One friend levels up'], herbs: ['herbs', 'One friend levels up, and everyone recovers 25% stamina'], friend: ['stranger', 'One friend levels up, and you free a traveler'], two: ['hard', 'Two friends level up'] };
+const wheel = () => `<div class="wheel"><span class="sub">Beats the next:</span>${[...ELS, ELS[0]].map(e => `<span>${el_(e)}<i>${EL[e].n}</i></span>`).join('<b>›</b>')}</div>`;
+const MX = [[3, 45], [45, 85]], LAND_C = ['#6d3826', '#28564d', '#55517a', '#3d475f'], laneY = l => 14 + l * 24;
+const DOOD = { water: Ln('M2 7 q3 -4 6 0 t6 0 M2 12 q3 -4 6 0 t6 0', ELC.water, 1.8), flame: P('M8 1 Q14 8 12 12 Q8 16 4 12 Q3 8 6 7 Q8 5 8 1Z', ELC.flame), wild: P('M8 0 L14 11 H2Z', ELC.wild) + P('M7 11 h2 v4 h-2Z', '#4a3020'), stone: P('M1 14 L5 5 L9 8 L12 3 L15 14Z', ELC.stone), wind: Ln('M1 6 H10 q3 -1 1 -4 M3 10 H13 M1 14 H8', ELC.wind, 1.8) };
+/* pick: { g: which half of the land, l: which road } */
+function mapHtml() {
+  let e = '', n = ''; const seg = S.stop < 3 ? 0 : 1, fork = atFork(), path = (g, y) => { const [a, b] = MX[g]; return `M${a} 50 C${a + 5} 50 ${a + 3} ${y} ${a + 9} ${y} H${b - 9} C${b - 3} ${y} ${b - 5} 50 ${b} 50` };
+  S.roads.forEach((rs, g) => rs.forEach((rd, l) => {
+    const y = laneY(l), done = S.stop > g * 3 + 1, mine = !fork && seg === g && S.lane === l && S.stop < g * 3 + 2, live = fork && seg === g, off = done || seg === g && !fork && !mine && S.stop < g * 3 + 2, on = spot && spot.g === g && spot.l === l, [a, b] = MX[g];
+    e += `<g class="${off ? 'off' : ''}"><path class="case ${on || mine ? 'on' : ''}" d="${path(g, y)}"/><path d="${path(g, y)}" stroke="${ELC[rd.el]}"/></g>`;
+    n += `<button class="road ${live ? 'live' : ''} ${on ? 'sel' : ''} ${off ? 'off' : ''}" data-g="${g}" data-l="${l}" style="left:${a + 6}%;width:${b - a - 12}%;top:${y}%" aria-label="${rd.n}, mostly ${EL[rd.el].n}"><span class="nm">${el_(rd.el)} ${rd.n}</span><span class="stops">${[0, 1].map(i => { const k = S.map[g * 3 + i][l], t = k.rw === 'friend' ? 'stranger' : k.rw === 'herbs' ? 'herbs' : k.k; return `<i class="${S.stop > g * 3 + i && mine ? 'past' : ''}" style="border-color:${ELC[rd.el]}">${ic(t)}</i>` }).join('')}</span></button>`;
+    [[a + 12, y + 8], [b - 12, y + 8], [(a + b) / 2, y + 8]].forEach(([x, yy], i) => { if ((l + i + g) % 3 !== 2) n += `<svg class="dd ${off ? 'off' : ''}" viewBox="0 0 16 16" style="left:${x}%;top:${yy}%" aria-hidden="true">${DOOD[rd.el]}</svg>` });
+  }));
+  e += '<path class="case" d="M85 50 H94"/><path stroke="#e9d9b4" d="M85 50 H94"/>'; const boss = S.map[6][0];
+  const spotAt = S.stop === 0 ? [3, 50] : S.stop === 1 ? [17, laneY(S.lane ?? 0)] : S.stop === 2 ? [40, 50] : S.stop === 3 ? [45, 50] : S.stop === 4 ? [59, laneY(S.lane ?? 0)] : S.stop === 5 ? [80, 50] : [85, 50];
+  n += `<span class="pin" style="left:45%;top:50%">${ic('camp')}</span><span class="pin" style="left:85%;top:50%">${ic('camp')}</span><button class="goal ${S.stop === 6 ? 'live' : ''}" id="goal" aria-label="Goal: ${FOES[boss.foes[0]].n}">${bust(boss.foes[0])}${el_(boss.el, 'bd')}<b>Goal</b></button><span class="me" style="left:${spotAt[0]}%;top:${spotAt[1]}%">${bust(S.party[0].id)}</span>`;
+  return `<div class="map" style="background:${LAND_C[S.land]}"><svg class="rt" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${e}</svg>${n}</div>`;
+}
+function lineHtml(foes) {
+  const c = u => { if (!u) return '<div class="slot none">Open</div>'; const m = foes ? matchup(u.id, foes) : null, i = S.party.indexOf(u), rd = i >= 0 ? hd(u).sk.filter(s => canFrom(u, s)).length : 4;
+    return `<button class="slot ${pickB === u.u ? 'on' : ''}" data-u="${u.u}">${bu(u.id)}<b>${nm(u.id)}</b><span>${el_(HEROES[u.id].el)} Lv ${u.lv}</span><span class="hp"><i style="width:${100 * u.hp / maxHp(u)}%"></i></span><span class="wo"><i style="width:${u.worry * 10}%"></i></span>${m ? `<span class="mt">${m.up ? `<u class="g">▲ ${m.up}</u>` : ''}${m.down ? `<u class="r">▼ ${m.down}</u>` : ''}${!m.up && !m.down ? '<u>Even</u>' : ''}</span>` : ''}${i >= 0 && rd < 4 ? `<span class="rd">${rd} of 4 moves</span>` : ''}</button>` };
+  return `<div class="lin"><div><h3>Walking <small>front on the right</small></h3><div class="sl4">${[3, 2, 1, 0].map(i => c(S.party[i])).join('')}</div></div>${S.bench.length ? `<div class="rs"><h3>Resting <small>recovers a little each stop</small></h3><div class="sl4">${S.bench.map(c).join('')}</div></div>` : ''}</div>`;
+}
+function forecast(foes) { const t = S.party.reduce((a, u) => { const m = matchup(u.id, foes); return a + m.up - m.down }, 0) / (foes.length * S.party.length); return t > .2 ? ['g', 'Good matchup'] : t < -.1 ? ['r', 'Rough matchup'] : ['', 'Even matchup'] }
+const foesHtml = f => `<div class="foes">${f.map(x => `<span>${bu(x)}<span>${FOES[x].n}<br>${el_(FOES[x].el)} ${EL[FOES[x].el].n}</span></span>`).join('')}</div>`;
+const prizeHtml = n => `<p class="combo">${ic(RW[n.rw][0])} ${n.k === 'boss' ? 'Two friends level up, then everyone rests' : RW[n.rw][1]}${n.rel ? ` who is ${EL[n.rel].n} ${el_(n.rel)}${edge(n.rel, S.map[6][0].el) > 0 ? `, just right for ${FOES[S.map[6][0].foes[0]].n}` : ''}` : ''}</p>`;
+const fcHtml = f => { const c = forecast(f); return `<b class="fc ${c[0]}">${c[1]}</b>` };
+function spotHtml(n) {
+  const boss = S.map[6][0], bn = FOES[boss.foes[0]].n;
+  if (spot) { const rd = S.roads[spot.g][spot.l], a = S.map[spot.g * 3][spot.l], b = S.map[spot.g * 3 + 1][spot.l], f = [...(a.foes || []), ...b.foes];
+    return `<div class="spot"><div class="row"><h3 class="grow">${rd.n} ${el_(rd.el)}</h3>${fcHtml(f)}</div><p>Mostly ${EL[rd.el].n} creatures. ${EL[beatenBy(rd.el)].why}, so bring ${EL[beatenBy(rd.el)].n} ${el_(beatenBy(rd.el))}.</p><p>${a.k === 'event' ? 'A quiet first stop, then a fight.' : b.k === 'hard' ? 'A fight, then a hard fight against four.' : 'Two fights.'}</p>${prizeHtml(b)}</div>` }
+  if (!n) return `<div class="spot"><p><b>Pick a road.</b> Its color tells you what mostly lives there.</p><p>Goal: ${bn}, who is ${EL[boss.el].n} ${el_(boss.el)}. ${EL[beatenBy(boss.el)].n} ${el_(beatenBy(boss.el))} beats that, so have some by the time you get there.</p></div>`;
+  if (n.foes) return `<div class="spot"><div class="row"><h3 class="grow">${n.k === 'boss' ? bn : n.k === 'hard' ? 'Next: a hard fight' : 'Next: a fight'}</h3>${fcHtml(n.foes)}</div>${foesHtml(n.foes)}${n.k === 'boss' ? `<p>${EL[beatenBy(n.el)].why}. ${n.left ? 'It’s still worn down from last time.' : ''}</p>` : ''}${prizeHtml(n)}</div>`;
+  return `<div class="spot"><h3>${n.k === 'camp' ? S.stop === 2 ? 'The crossroads' : 'Last campfire before the goal' : INFO[n.k][0]}</h3><p>${INFO[n.k][1]}</p></div>`;
+}
+const EVENTS = [
+  { t: 'A mailbox in the middle of nowhere', d: 'The flag is up. There’s paper and a pencil inside.', o: [['Write to someone you miss', { calm: 5 }, 'You write about the road. Miles away still feels a little closer.'], ['Write to a friend who went home', { calm: 2, heal: .2 }, 'You tell them how far you got. You can almost hear them cheering.']] },
+  { t: 'New town, no names', d: 'Everyone here knows everyone. Nobody knows you.', o: [['Say hello first', { heal: .3, calm: 1 }, 'It’s awkward for about a minute. Then somebody brings soup.'], ['Find the kid sitting alone', { calm: 4 }, 'They know exactly how it feels. You trade jokes until dark.']] },
+  { t: 'The bridge is out', d: 'You could climb down, or take a day to fix it for whoever comes next.', o: [['Climb down together', { lv: 1, hurt: 4 }, 'Scraped knees, and somebody learned something.'], ['Fix it', { calm: 3 }, 'It isn’t pretty. It will hold.']] },
+  { t: 'An argument about the map', d: 'Two of your friends stopped talking an hour ago.', o: [['Let each one finish talking', { bond: 1 }, 'It turns out they were both just tired. They walk side by side now.'], ['Make them laugh', { calm: 3, heal: .1 }, 'It doesn’t settle anything, but the road feels shorter.']] },
+  { t: 'A very loud night', d: 'Wind, thunder, and something knocking. Nobody can sleep.', o: [['Breathe slowly, all together', { calm: 5 }, 'In for four, out for four. The storm gets tired before you do.'], ['Pack up and walk through it', { lv: 1, worry: 2 }, 'Nobody enjoyed it, but somebody came out tougher.']] },
+  { t: 'An orchard with an honor box', d: 'Apples, a jar of coins, and nobody watching.', o: [['Pay and eat well', { heal: .4 }, 'Best apples in the country.'], ['Leave a note and pack some for later', { heal: .2, calm: 2 }, 'Somebody will smile at that tomorrow.']] },
+  { t: 'An old soldier on a porch', d: 'She walked this road once. She asks if you want to hear about it.', o: [['Ask what she wishes she’d known', { lv: 1 }, '“That I could ask for help on day one,” she says, “and not day ninety.”'], ['Help her stack firewood', { calm: 2, heal: .2 }, 'You work. She hums. It’s a good afternoon.']] },
+  { t: 'Footprints going the other way', d: 'Somebody turned back here. The prints are fresh.', o: [['Leave a trail marker for them', { calm: 3 }, 'If they try again, they’ll know someone was rooting for them.'], ['Talk about who misses home', { bond: 1 }, 'Everyone does. It’s easier once it’s said out loud.']] }];
+function effect(o) {
+  const r = [], us = all(); if (o.calm) { us.forEach(u => calm(u, o.calm)); r.push('Everyone is calmer') } if (o.heal) { us.forEach(u => heal(u, maxHp(u) * o.heal)); r.push('Everyone recovers some stamina') }
+  if (o.hurt) { us.forEach(u => u.hp = Math.max(1, u.hp - o.hurt)); r.push(`Everyone loses ${o.hurt} stamina`) } if (o.worry) { us.forEach(u => u.worry = Math.min(9, u.worry + o.worry)); r.push('Everyone worries a little more') }
+  if (o.lv) { const u = any(us); levelUp(u); r.push(`${nm(u.id)} is now level ${u.lv}`) }
+  if (o.bond) { const p = []; us.forEach((a, i) => us.slice(i + 1).forEach(b => { if (!bonded(a.u, b.u)) p.push([a, b]) })); if (p.length) { const [a, b] = any(p); S.bonds.push([a.u, b.u]); r.push(`${nm(a.id)} and ${nm(b.id)} are closer. When they walk together they can use ${duoName(a, b)}`) } else { us.forEach(u => calm(u, 4)); r.push('Everyone is calmer') } }
+  return r.join('. ') + '.';
+}
+const next = () => { spot = null; pickB = null; advance(); show() };
+function show() {
+  if (S.mode === 'path') fill(); save(); still_(); $('app').classList.toggle('plan', S.mode === 'path'); const p = $('pn'); p.parentNode.scrollTop = 0; ({
+    path() {
+      const dr = () => {
+        const fork = atFork(), seg = S.stop < 3 ? 0 : 1, now = fork ? null : here()[here().length > 1 ? S.lane : 0], ok = fork ? spot && spot.g === seg : !spot, n = fork ? ok ? here()[spot.l] : null : now, t = p.parentNode.scrollTop;
+        const f = spot ? [0, 1].flatMap(i => S.map[spot.g * 3 + i][spot.l].foes || []) : now?.foes;
+        p.innerHTML = `<div class="two"><div class="lft">${mapHtml()}${wheel()}${spotHtml(now)}</div><div class="rgt" id="rgt">${lineHtml(f)}<p class="sub">${pickB ? `Now tap who ${nm(all().find(u => u.u === pickB).id)} trades places with.` : `Tap two friends to swap them.${f ? ' ▲ counts creatures they’re strong against, ▼ creatures strong against them.' : ''}`}</p></div></div><div class="foot row"><button class="go" id="go" ${ok || !fork ? '' : 'disabled'}>${fork ? ok ? 'Take this road' : spot ? spot.g < seg ? 'Already behind you' : 'After the crossroads' : 'Pick a road' : spot ? 'Back' : n.foes ? 'Walk in' : 'Stop here'}</button><button id="pty">Company</button><button id="quit" title="Your walk is saved">Quit</button></div>`;
+        p.parentNode.scrollTop = t;
+        const toLine = () => { if (innerWidth < 900) document.querySelector('.spot').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }) };
+        p.querySelectorAll('.road').forEach(e => e.onclick = () => { const g = +e.dataset.g, l = +e.dataset.l; spot = spot && spot.g === g && spot.l === l ? null : { g, l }; dr(); if (spot) toLine() });
+        $('goal').onclick = () => { spot = null; dr() };
+        onCards(u => { if (pickB && pickB !== u.u) { swap(all().find(x => x.u === pickB), u); pickB = null; save(); still_() } else pickB = pickB ? null : u.u; dr() });
+        $('go').onclick = () => { if (!fork && spot) { spot = null; return dr() } S.lane = fork ? spot.l : here().length > 1 ? S.lane : 0; spot = null; pickB = null; enter(n) }; $('pty').onclick = party; $('quit').onclick = () => { save(); title() };
+      }; dr();
+    },
+    heir() {
+      const g = waiting()[0], L = HEROES[g.id].lesson; p.innerHTML = `<h2>${nm(g.id)} went home to rest</h2>${S.fell ? '<p class="combo">The line broke, but the friends who were resting carry on.</p>' : ''}<p>Before leaving, ${nm(g.id)} taught someone <b>${L.n}</b>: ${L.d.toLowerCase()}.${g.keep.length ? ` It comes with everything ${nm(g.id)} learned from ${list(g.keep.map(nm))}.` : ''} Who carries it?</p><div class="cards">${all().map(u => card(u, u.keep.length ? `Carries ${u.keep.length} already` : `Level ${u.lv}`)).join('')}</div>`;
+      onCards(u => { inherit(g, u); if (waiting().length) return show(); S.fell = false; settle() });
+    },
+    up() {
+      p.innerHTML = `<h2>${S.wasBoss ? 'You did it. ' : ''}Who stepped up today?</h2><p class="sub">${S.ups > 1 ? 'Pick two friends, one at a time. ' : ''}They gain a level: hits harder, more stamina.${S.herbs ? ' Everyone also recovered 25% stamina.' : ''}</p><div class="cards">${all().map(u => card(u, `Level ${u.lv} to ${u.lv + 1}. ${u.hp} of ${maxHp(u)} stamina`)).join('')}</div>`;
+      onCards(u => { levelUp(u); SFX.heal(); S.ups--; if (!S.ups) S.herbs = false; settle() });
+    },
+    stranger() {
+      const full = all().length >= COMPANY, pt = all().map(u => u.id), boss = S.map[6][0];
+      p.innerHTML = `<h2>${S.offer.length < 3 ? 'Someone wants to walk with you' : 'Three travelers share a wall in the shade'}</h2><p class="sub">${full ? 'Seven is as many as you can feed. If someone joins, one of your friends goes home and passes on what they know.' : `Pick who fits your company. ${FOES[boss.foes[0]].n} is ahead, and it’s ${EL[boss.el].n} ${el_(boss.el)}.`}</p><div class="cards">${S.offer.map((o, i) => {
+        const h = HEROES[o.id], c = combosWith(o.id, pt).slice(0, 3);
+        return `<button class="str" data-i="${i}"><span class="f">${fig(o.id)}</span><span><b>${h.n} ${el_(h.el)}</b><span class="sub">${EL[h.el].n}. ${h.job}, level ${o.lv}${o.back ? '. Rested and back on the road!' : ''}</span><span>${o.back ? 'You’ve walked together before.' : h.line}</span><span>${o.quirk.n}: ${o.quirk.d.toLowerCase()}</span>${c.map(x => `<span class="combo">${ic(x.tag)} ${x.as} (${nm(x.a)}) sets up ${x.bs} (${nm(x.b)})</span>`).join('')}</span></button>` }).join('')}</div><div class="row"><button id="no">${full ? 'Keep the company we have' : 'Walk on without them'}</button></div>`;
+      $('no').onclick = next; p.querySelectorAll('[data-i]').forEach(e => e.onclick = () => {
+        const o = S.offer[+e.dataset.i]; if (full) { p.innerHTML = `<h2>Who goes home so ${nm(o.id)} can join?</h2><div class="cards">${all().map(u => card(u, `Level ${u.lv}`)).join('')}</div><div class="row"><button id="no">Never mind</button></div>`; $('no').onclick = show; onCards(u => { recruit(o, u.u); S.ups = 0; S.mode = 'heir'; show() }); return }
+        recruit(o); say(`${nm(o.id)} joins you`, '', 1600); SFX.brave(); S.offer = S.offer.filter(x => x !== o); if (all().length < LINE && S.offer.length) show(); else next();
+      });
+    },
+    camp() {
+      const c = S.camp, pr = all().length > 1 && all().some((a, i) => all().slice(i + 1).some(b => !bonded(a.u, b.u)));
+      p.innerHTML = `<h2>${c.left ? `${c.left} thing${c.left > 1 ? 's' : ''} before dark` : 'The fire is low'}</h2><div class="cards">${[['rest', 'Rest', 'Everyone recovers 40% of their stamina'], ['talk', 'Talk it out', 'Everyone loses 6 worry'], ['train', 'Practice', 'One friend gains a level'], ['story', 'Swap stories', 'Two friends learn a move they do together'], ['q', 'Fireside question', c.q ? 'Already asked tonight' : 'Get it right for one more thing to do']].map(([k, a, b]) => `<button data-k="${k}" ${k === 'q' ? c.q ? 'disabled' : '' : !c.left || k === 'story' && !pr ? 'disabled' : ''}>${k === 'q' ? ic('q') : ''}<span><b>${a}</b>${b}</span></button>`).join('')}</div><div class="row"><button class="go" id="on">${c.left ? 'Skip the rest and walk on' : 'Walk on'}</button></div>`;
+      $('on').onclick = next; p.querySelectorAll('[data-k]').forEach(e => e.onclick = async () => {
+        const k = e.dataset.k; if (k === 'q') { const r = A ? await A.ask({ game: GAME, title: 'Fireside question', accent: ACC }) : null; c.q = 1; if (r?.correct) c.left++; return show() }
+        if (k === 'train') { p.innerHTML = `<h2>Who practices?</h2><div class="cards">${all().map(u => card(u, `Level ${u.lv} to ${u.lv + 1}`)).join('')}</div>`; return onCards(u => { campAct('train', u); show() }) }
+        if (k === 'story') { pickA = null; const dr = () => { p.innerHTML = `<h2>${pickA ? `Who does ${nm(pickA.id)} sit with?` : 'Who wants to talk?'}</h2><div class="cards">${all().filter(u => pickA ? u !== pickA && !bonded(u.u, pickA.u) : all().some(b => b !== u && !bonded(u.u, b.u))).map(u => card(u, pickA ? `Learn ${duoName(pickA, u)}` : hd(u).job)).join('')}</div>`; onCards(u => { if (!pickA) { pickA = u; dr() } else { campAct('story', pickA, u); say(duoName(pickA, u), 'Use it together, once per fight', 2000); show() } }) }; return dr() }
+        campAct(k); SFX.heal(); show();
+      });
+    },
+    event() {
+      const e = EVENTS[S.ev]; if (S.evOut) p.innerHTML = `<h2>${e.t}</h2><p>${e.o[S.evOut.i][2]}</p><p class="combo">${S.evOut.t}</p><div class="row"><button class="go" id="on">Walk on</button></div>`, $('on').onclick = next;
+      else { p.innerHTML = `<h2>${e.t}</h2><p>${e.d}</p><div class="row">${e.o.map((o, i) => `<button class="grow" data-i="${i}"><b>${o[0]}</b></button>`).join('')}</div>`; p.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; S.evOut = { i, t: effect(e.o[i][1]) }; show() }) }
+    },
+    land() {
+      p.innerHTML = `<h2>Out of the ${LANDS[S.land].n}</h2><p>Everyone rests until they feel like themselves again. The beacon looks bigger than it did.</p><p class="combo">${A ? `${ic('coin')} ${S.paid} Courage Coins. ` : ''}Next: ${LANDS[S.land + 1].n}. ${LANDS[S.land + 1].sub}</p><div class="row"><button class="go" id="on">Keep walking</button></div>`; $('on').onclick = () => { nextLand(); show() };
+    },
+    home() {
+      p.innerHTML = `<h2>You reached the beacon</h2><p>${list(all().map(u => nm(u.id)))} climb the stairs together. From up here you can see the whole road.</p>${A ? `<p class="combo">${ic('coin')} ${S.paid} Courage Coins</p>` : ''}${story()}<div class="row"><button class="go" id="on">Keep walking</button><button id="end">Finish here</button></div>`; $('on').onclick = () => { nextLand(); show() }; $('end').onclick = () => { S = null; save(); title() };
+    },
+    over() {
+      p.innerHTML = `<h2>The road ends here, for now</h2><p>You walked ${S.miles} ${S.miles === 1 ? 'stop' : 'stops'} with ${S.met.length} friends and landed ${S.combos} combos.${S.best ? ' Your farthest yet!' : ''}</p>${S.paid ? `<p class="combo">${ic('coin')} ${S.paid} Courage Coins</p>` : ''}${story()}<div class="row"><button class="go" id="on">Start a new walk</button><button id="end">Title screen</button></div>`; $('on').onclick = () => { S = null; save(); pickParty() }; $('end').onclick = () => { S = null; save(); title() };
+    }
+  })[S.mode]();
+}
+const story = () => { const g = S.gone.filter(x => x.heir || S.mode === 'over'); return g.length ? `<h3>What stayed with you</h3><ul class="lst">${g.slice(-10).map(x => `<li>${bu(x.id)}<span><b>${nm(x.id)}</b>, ${LANDS[x.land].n}: ${HEROES[x.id].lesson.n.toLowerCase()}${x.heir ? `. Passed to ${nm(x.heir)}` : ''}</span></li>`).join('')}</ul>` : '' };
+function rec() { A?.recordResult?.(GAME, S.miles * 10 + S.combos, `${LANDS[S.land].n}, ${S.met.length} friends`); S.best = S.miles > sv.best; sv.best = Math.max(sv.best, S.miles) }
+function finish() { S.mode = 'over'; S.B = null; S.gone.forEach(g => g.heir = g.heir || ''); S.paid = A ? pay(Math.min(25, S.miles)) : 0; rec(); show() }
+function party() {
+  $('pn').innerHTML = `<h2>Your company</h2><div class="cards">${all().map(u => `<div class="str box">${bu(u.id)}<span><b>${nm(u.id)} ${el_(HEROES[u.id].el)}</b><span class="sub">${EL[HEROES[u.id].el].n}, level ${u.lv}. ${u.hp} of ${maxHp(u)} stamina, ${u.worry} worry</span><span>${hd(u).sk.map(s => `${s.n}${s.tag ? ' ' + ic(s.tag) : s.pay ? ' needs ' + ic(s.pay.tag) : ''}`).join(', ')}</span><span>${u.quirk.n}: ${u.quirk.d.toLowerCase()}</span>${u.keep.map(k => `<span class="combo">${HEROES[k].lesson.n}, from ${nm(k)}</span>`).join('')}${S.bonds.filter(b => b.includes(u.u)).map(b => `<span>Close with ${nm(all().find(x => x.u === b.find(y => y !== u.u)).id)}</span>`).join('')}</span></div>`).join('')}</div><div class="foot row"><button class="go" id="on">Back to the map</button></div>`;
+  $('on').onclick = show;
+}
+function enter(n) {
+  const k = n.k; if (n.foes) return fight(n);
+  S.mode = k; if (k === 'stranger') makeStrangers(n.el); if (k === 'camp') S.camp = { left: 3, q: 0 }; if (k === 'event') { let e; do e = R(EVENTS.length); while ((S.evs || []).includes(e)); S.ev = e; S.evs = [...(S.evs || []), e].slice(-6); S.evOut = null } show();
+}
+
+/* ---- title and setup ---- */
+function title() {
+  $('title').hidden = false; $('tArt').innerHTML = scene(3).replaceAll('sky', 'tsky').replace('0 0 1200 600', '200 0 1000 600') + `<div class="mar">${['juno', 'ilo', 'tam', 'bram'].map(i => fig(i)).join('')}</div>`; $('app').classList.remove('plan'); const run = sv.run?.v && sv.run.mode !== 'over';
+  $('tBtn').innerHTML = `<button class="go" id="t1">${run ? 'Keep walking' : 'Start walking'}</button>${run ? '<button id="t2">New walk</button>' : ''}<button id="t3">How to play</button>${/\/arcade\//.test(location.pathname) ? '<a href="../">Back to the Arcade</a>' : ''}`;
+  $('t1').onclick = () => { if (run) { $('title').hidden = true; resume() } else pickParty() }; if (run) $('t2').onclick = pickParty; $('t3').onclick = () => $('help').showModal();
+}
+function resume() { spot = null; pickB = null; setRun(upgrade(sv.run)); shown = -1; if (S.mode === 'fight' && S.B) { if (S.B.done) return after(); still_(); turn() } else show() }
+function pickParty() {
+  $('title').hidden = true; $('app').classList.add('plan'); spot = null; setRun(null); Object.keys(els).forEach(k => { els[k].remove(); delete els[k] }); document.querySelectorAll('.fire').forEach(x => x.remove());
+  $('order').innerHTML = ''; shown = 0; $('bg').innerHTML = scene(0); document.documentElement.style.setProperty('--p', PAL[0].p); $('where').innerHTML = '<b>Who comes along?</b><span>Pick five</span>'; $('bSound').innerHTML = ic(!A || A.sound() ? 'sound' : 'mute');
+  draft = { ids: [], lv: draft?.lv || A?.age?.() || 'middle' }; const all = Object.keys(HEROES), have = i => STARTERS.includes(i) || sv.met.includes(i);
+  const dr = () => {
+    const c = []; draft.ids.forEach((id, i) => c.push(...combosWith(id, draft.ids.slice(0, i))));
+    $('units').innerHTML = draft.ids.map((id, i) => `<div class="u hero" style="left:calc(50% + ${1.5 - i} * var(--w))"><div class="fig">${fig(id)}</div></div>`).join('');
+    $('pn').innerHTML = `<div class="row"><h2 class="grow">Pick your first five</h2></div><div class="row"><button id="auto">Pick for me</button>${draft.ids.length ? '<button id="clr">Clear</button>' : ''}<span class="sub">${draft.ids.length ? 'Tap a chosen friend again to remove them.' : 'Tap five friends below.'}</span></div><p>${draft.ids.length < 2 ? '' : c.length ? `<span class="combo">Combos: ${[...new Set(c.map(x => `${x.as}, then ${x.bs}`))].slice(0, 4).join('; ')}</span>` : '<span class="sub">These friends have no combos together yet. Try another mix.</span>'}</p>
+    <div class="row" role="group" aria-label="Difficulty">${Object.entries(LEVELS).map(([k, l]) => `<button class="grow" data-l="${k}" aria-pressed="${draft.lv === k}" style="${draft.lv === k ? 'border-color:var(--gold);background:rgba(255,211,94,.2)' : ''}"><b>${l.n}</b></button>`).join('')}</div><p class="sub">${LEVELS[draft.lv].d} Four walk, first picked in front. The fifth rests until you need them.</p>${wheel()}
+    <div class="cards">${all.map(id => have(id) ? `<button data-id="${id}" class="${draft.ids.includes(id) ? 'on' : ''}" aria-pressed="${draft.ids.includes(id)}">${bu(id)}<span><b>${nm(id)} ${el_(HEROES[id].el)}</b>${HEROES[id].job}${draft.ids.includes(id) ? draft.ids.indexOf(id) > 3 ? ', resting' : `, place ${draft.ids.indexOf(id) + 1}` : ''}</span></button>` : `<button disabled>${bu(id).replace('class="bu"', 'class="bu" style="filter:brightness(0)"')}<span><b>Someone new</b>Meet them on the road first</span></button>`).join('')}</div><div class="foot row"><button class="go" id="on" ${draft.ids.length < 5 ? 'disabled' : ''}>${draft.ids.length < 5 ? `Pick ${5 - draft.ids.length}${draft.ids.length ? ' more' : ''}` : 'Set out'}</button></div>`;
+    $('pn').querySelectorAll('[data-id]').forEach(e => e.onclick = () => { const id = e.dataset.id, i = draft.ids.indexOf(id), t = $('panel').scrollTop; if (i >= 0) draft.ids.splice(i, 1); else if (draft.ids.length < 5) draft.ids.push(id); else return say('Five to start', 'Tap someone to swap them out'); dr(); $('panel').scrollTop = t });
+    $('pn').querySelectorAll('[data-l]').forEach(e => e.onclick = () => { draft.lv = e.dataset.l; dr() });
+    $('auto').onclick = () => { draft.ids = ['bram', 'oda', 'tam', 'ilo', 'wren']; dr() }; if ($('clr')) $('clr').onclick = () => { draft.ids = []; dr() };
+    $('on').onclick = () => { $('units').innerHTML = ''; newRun(draft.ids.slice(), draft.lv); shown = -1; show() };
+  }; dr();
+}
+$('bHelp').onclick = () => $('help').showModal(); $('helpX').onclick = () => $('help').close(); $('bSound').onclick = () => { if (A) A.setSound(!A.sound()); $('bSound').innerHTML = ic(!A || A.sound() ? 'sound' : 'mute') };
+if (/\/arcade\//.test(location.pathname)) $('arc').hidden = false;
+(async () => { title(); if (A) await A.whoIsPlaying(); load(); title() })();
+}
+
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});</script>
+</body>
+</html>

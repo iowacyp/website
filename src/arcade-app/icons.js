@@ -1,4 +1,4 @@
-/* CYP Arcade icon set: original drawings shared by Storm Breaker and Loot Legends (no emoji).
+/* CYP Arcade icon set: original drawings shared by Storm Breaker and Deeper Still (no emoji).
    In HTML:   <svg class="gi"><use href="#g-sword"/></svg>   (or CYPIcons.html('sword'))
    On canvas: CYPIcons.draw(ctx, 'sword', centerX, centerY, size)
    To add an icon, add a 24x24 drawing to ART below. */

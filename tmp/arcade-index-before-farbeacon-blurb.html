@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CYP Arcade | Iowa CYP</title>
+<meta name="description" content="Free games for military kids and teens from the Iowa Army National Guard Child & Youth Program.">
+<meta name="theme-color" content="#0d0a2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CYP Arcade">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0a2b;--bg2:#160f45;--ink:#f4f1ff;--sub:#bdb6e6;--gold:#ffd319;--pink:#ff3cac;--cyan:#2de2e6;--line:rgba(255,255,255,.14);
+  --pix:"Press Start 2P",ui-monospace,monospace;--body:Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px;background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(ellipse at 50% -10%,#3a1d8a 0%,transparent 55%),radial-gradient(ellipse at 100% 40%,rgba(255,60,172,.18),transparent 45%),radial-gradient(ellipse at 0% 70%,rgba(45,226,230,.14),transparent 45%),var(--bg)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding-left:calc(16px + var(--sl));padding-right:calc(16px + var(--sr))}
+.hidden{display:none!important}
+.pix{font-family:var(--pix);letter-spacing:.02em}
+@keyframes blink{50%{opacity:0}}
+@keyframes flicker{0%,19%,21%,23%,100%{opacity:1}20%,22%{opacity:.55}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(13,10,43,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding-top:var(--st);border-bottom:2px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:62px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none}
+.brand img{width:38px;height:38px;border-radius:10px;box-shadow:0 0 14px rgba(255,211,25,.5)}
+.brand b{font-family:var(--pix);font-size:13px;color:var(--gold);text-shadow:0 0 10px rgba(255,211,25,.6)}
+.led{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;background:#05030f;border:2px solid #3b2f7a;
+  font-family:var(--pix);font-size:12px;color:#ff5470;text-shadow:0 0 8px rgba(255,84,112,.8)}
+.led small{font-size:8px;color:#9d93d6;text-shadow:none}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;border-radius:10px;padding:0 12px;background:rgba(255,255,255,.08);border:2px solid var(--line);color:#fff;font-weight:700}
+.chip .av{font-size:22px}
+button.chip:hover{border-color:var(--cyan)}
+.install{background:var(--gold);color:#1b1240;border-color:var(--gold);font-weight:900}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="icons/icon-192.png" alt=""><b>CYP ARCADE</b></a>
+    <span class="led" id="coins" title="Courage Coins work in every game"><small>COINS</small><span id="coinN">0000</span></span>
+    <button class="chip" id="who" type="button" aria-label="Switch player"><span class="av" id="whoAv">🙂</span><span id="whoName">Player</span></button>
+    <button class="chip install hidden" id="install" type="button">Install</button>
+  </div>
+</header>
+
+<style>
+.marquee{text-align:center;padding:34px 0 10px}
+.sign{display:inline-block;padding:18px 26px 16px;border-radius:18px;border:4px solid var(--pink);background:rgba(10,6,30,.7);
+  box-shadow:0 0 18px rgba(255,60,172,.6),inset 0 0 18px rgba(255,60,172,.35)}
+.sign h1{margin:0;font-family:var(--pix);font-size:clamp(26px,7vw,54px);line-height:1.15;color:#fff;
+  text-shadow:0 0 6px #fff,0 0 16px var(--pink),0 0 32px var(--pink);animation:flicker 6s infinite}
+.sign h1 span{color:var(--gold);text-shadow:0 0 6px #fff,0 0 16px var(--gold),0 0 32px #ff9a1f}
+.sign p{margin:10px 0 0;font-family:var(--pix);font-size:10px;color:var(--cyan);text-shadow:0 0 8px var(--cyan)}
+.hello{margin:22px auto 0;font-size:clamp(20px,4.4vw,28px);font-weight:900;max-width:30ch}
+.press{display:block;margin-top:10px;font-family:var(--pix);font-size:12px;color:var(--gold);animation:blink 1.1s steps(1) infinite}
+.select{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:18px}
+.select span{font-family:var(--pix);font-size:10px;color:var(--sub);margin-right:4px}
+.lvl{min-height:46px;min-width:104px;border-radius:10px;border:3px solid #4a3ca0;background:#1b1450;color:#fff;font-weight:900;padding:0 12px}
+.lvl[aria-pressed=true]{border-color:var(--cyan);background:#0e3a4d;box-shadow:0 0 14px rgba(45,226,230,.6)}
+</style>
+<section class="marquee wrap" aria-labelledby="sign">
+  <div class="sign"><h1 id="sign">CYP <span>ARCADE</span></h1><p>FREE PLAY · NO QUARTERS NEEDED</p></div>
+  <div class="hello" id="hi">Ready, Player 1?</div>
+  <a class="score-jump" href="#my-scores">My Scores</a>
+  <div class="select" role="group" aria-label="My age"><span>PLAYER SELECT</span><div id="ages" class="select" style="margin:0"></div></div>
+</section>
+
+<style>
+.floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px;padding:26px 0 10px}
+.cab{--c:var(--cyan);position:relative;display:flex;flex-direction:column;text-decoration:none;color:#fff;border-radius:20px 20px 12px 12px;
+  background:linear-gradient(180deg,#22195c,#140e3b);border:3px solid var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent),0 10px 0 #07051a;transition:transform .15s,box-shadow .15s}
+.cab:hover,.cab:focus-visible{transform:translateY(-4px);box-shadow:0 0 30px var(--c),0 14px 0 #07051a}
+.cab .mq{margin:10px 10px 0;padding:10px 8px;border-radius:10px;text-align:center;background:#07051a;border:2px solid color-mix(in srgb,var(--c) 60%,transparent)}
+.cab .mq b{display:block;font-family:var(--pix);font-size:13px;line-height:1.35;color:#fff;text-shadow:0 0 6px var(--c),0 0 14px var(--c)}
+.cab .scr{position:relative;margin:10px 16px 0;aspect-ratio:4/3;border-radius:14px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 40%,#0a0820),#05030f 75%);
+  border:6px solid #0a0820;box-shadow:inset 0 0 26px rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cab .scr::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,transparent 2px 4px);pointer-events:none}
+.cab .scr img{width:52%;max-width:128px;border-radius:22px;box-shadow:0 0 24px var(--c);animation:bob 2.4s ease-in-out infinite}
+.cab .tag{position:absolute;top:8px;right:8px;z-index:2;font-family:var(--pix);font-size:9px;color:#1b1240;background:var(--gold);padding:5px 7px;border-radius:6px;box-shadow:0 0 10px var(--gold)}
+.cab .star{position:absolute;top:8px;left:8px;z-index:2;font-size:12px;font-weight:900;background:rgba(0,0,0,.6);border:1px solid var(--gold);color:var(--gold);padding:3px 7px;border-radius:6px}
+.cab .pnl{margin:12px 10px 0;padding:10px 12px;border-radius:10px;background:linear-gradient(180deg,#2c2275,#1a1350);display:flex;align-items:center;gap:10px}
+.stick{width:16px;height:30px;position:relative;flex:none}
+.stick::before{content:"";position:absolute;left:5px;top:8px;width:6px;height:20px;background:#ccc;border-radius:3px}
+.stick::after{content:"";position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.btns{display:flex;gap:6px}
+.btns i{width:14px;height:14px;border-radius:50%;background:var(--pink);box-shadow:0 0 6px var(--pink)}
+.btns i:nth-child(2){background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.btns i:nth-child(3){background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.cab .age{margin-left:auto;font-size:12px;font-weight:700;color:var(--sub)}
+.cab p{margin:12px 16px 0;font-size:15px;color:#e5e0ff;flex:1}
+.cab .go{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 16px 16px;min-height:48px;border-radius:10px;
+  background:var(--c);color:#0b0826;font-family:var(--pix);font-size:13px}
+.cab .go::before{content:"";width:22px;height:6px;border-radius:3px;background:#0b0826;opacity:.55}
+@media (max-width:560px){
+  .floor{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-top:18px}
+  .cab .mq{margin:8px 8px 0;padding:8px 4px}.cab .mq b{font-size:10px}
+  .cab .scr{margin:8px 8px 0;border-width:4px}.cab .scr img{width:62%}
+  .cab .pnl{margin:8px 8px 0;padding:6px 8px;gap:6px}.btns i{width:10px;height:10px}.stick{transform:scale(.8)}
+  .cab .age{font-size:11px}
+  .cab p{margin:8px 10px 0;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .cab .go{margin:10px 8px 10px;min-height:44px;font-size:11px}.cab .go::before{display:none}
+  .cab .tag{font-size:8px;padding:4px 5px}.cab .star{font-size:10px;padding:2px 5px}
+}
+</style>
+<main class="wrap" id="main">
+  <div class="floor" id="games" aria-label="Games"></div>
+</main>
+
+<style>
+.band{padding:34px 0}
+.band h2{font-family:var(--pix);font-size:clamp(15px,3.4vw,22px);line-height:1.4;margin:0 0 8px}
+.band .lede{margin:0 0 16px;color:var(--sub);max-width:62ch}
+.bonus{display:flex;gap:16px;align-items:center;flex-wrap:wrap;text-decoration:none;color:#fff;padding:18px;border-radius:18px;
+  background:linear-gradient(90deg,rgba(255,211,25,.14),rgba(255,60,172,.12));border:3px dashed var(--gold)}
+.bonus img{width:72px;height:72px;border-radius:18px;flex:none;box-shadow:0 0 16px rgba(255,211,25,.6)}
+.bonus div{flex:1;min-width:220px}
+.bonus b{font-size:20px}
+.bonus p{margin:4px 0 0;color:#e5e0ff}
+.bonus .go2{font-family:var(--pix);font-size:11px;background:var(--gold);color:#1b1240;padding:14px 16px;border-radius:10px}
+</style>
+<style>
+.score-jump{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--cyan);font-weight:800}
+.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.score-card{border:2px solid var(--line);border-radius:14px;background:#1b1450;padding:14px}
+.score-card h3{margin:0 0 8px;color:var(--gold);font-size:1rem}
+.score-card ul{list-style:none;margin:0;padding:0;max-height:18rem;overflow:auto}
+.score-card li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.score-card li small{display:block;color:var(--sub)}
+.score-card p{margin:4px 0;color:var(--sub)}
+.legacy-scores{margin-top:14px;color:var(--sub)}
+.legacy-scores summary{cursor:pointer;min-height:44px;align-content:center}
+</style>
+<section class="band wrap" id="my-scores" aria-labelledby="scoresTitle">
+  <h2 id="scoresTitle">My Scores</h2>
+  <p class="lede" id="scoresNote"></p>
+  <div class="score-grid" id="scoreCards"></div>
+  <details class="legacy-scores" id="olderScores" hidden>
+    <summary>Older scores saved on this device</summary>
+    <p>These records were saved before scores were tied to a player profile.</p>
+    <div class="score-grid" id="legacyScoreCards"></div>
+  </details>
+</section>
+<section class="band" aria-labelledby="bonusH">
+  <div class="wrap">
+    <h2 id="bonusH" style="color:var(--gold);text-shadow:0 0 12px rgba(255,211,25,.6)">BONUS ROUND: PLAY WITH YOUR FAMILY</h2>
+    <p class="lede">A longer game for older kids and grown-ups to play together. It has its own sign-up.</p>
+    <a class="bonus" href="/build-your-future/"><img src="/build-your-future/game/icons/icon-192.png" alt="" onerror="this.remove()"><div><b>Build Your Future</b><p>Get your first job, make money choices, and see what kind of future you can build.</p></div><span class="go2">OPEN</span></a>
+  </div>
+</section>
+
+<style>
+.counter{border-radius:22px;padding:18px;background:linear-gradient(180deg,#1d1554,#120c38);border:3px solid var(--cyan);box-shadow:0 0 20px rgba(45,226,230,.35)}
+.counter .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.counter .head .led{margin-left:auto}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.prize{position:relative;background:rgba(255,255,255,.05);border:2px solid var(--line);border-radius:16px;padding:14px 10px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.prize.own{border-color:var(--gold);box-shadow:0 0 14px rgba(255,211,25,.35)}
+.prize svg{width:80px;height:80px;filter:drop-shadow(0 0 8px rgba(255,255,255,.15))}
+.prize.locked svg{filter:grayscale(1);opacity:.4}
+.prize b{font-size:15px;line-height:1.2}
+.prize small{font-size:13px;color:var(--sub);line-height:1.3}
+.price{position:absolute;top:8px;right:8px;font-family:var(--pix);font-size:9px;color:#1b1240;background:#fff;border-radius:6px;padding:4px 6px;transform:rotate(6deg)}
+.buy{min-height:44px;border-radius:10px;border:0;background:var(--gold);color:#1b1240;font-weight:900;padding:0 12px;width:100%;margin-top:auto}
+.buy:disabled{background:rgba(255,255,255,.1);color:var(--sub);cursor:default}
+.buy.sure{background:#fff;animation:blink 1s steps(1) infinite}
+.got{font-family:var(--pix);font-size:9px;color:var(--gold);margin-top:auto;padding:12px 0}
+</style>
+<section class="band" aria-labelledby="badgeH">
+  <div class="wrap">
+    <div class="counter">
+      <div class="head"><h2 id="badgeH" style="margin:0;color:var(--cyan);text-shadow:0 0 12px rgba(45,226,230,.6)">PRIZE COUNTER</h2><span class="led"><small>YOU HAVE</small><span id="coinN2">0</span></span></div>
+      <p class="lede">Trade your Courage Coins for patches. Which one will you get first? <b id="badgeCount" style="color:var(--gold)"></b></p>
+      <div class="shelf" id="badges"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.parents{background:#f6f3ff;color:#1e1a3a}
+.parents h2{font-family:var(--body);font-weight:900;font-size:26px;color:#1e1a3a}
+.parents .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.parents h3{margin:0 0 6px;font-size:18px}
+.parents p,.parents li{color:#4a4566;font-size:15px}
+.parents ul{margin:0;padding-left:18px}
+.kid{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #d8d2ee}
+.kid .av{font-size:24px}
+.kid div{flex:1}
+.kid small{display:block;color:#4a4566}
+.mini{min-height:44px;border-radius:12px;border:2px solid #d8d2ee;background:#fff;color:#1e1a3a;font-weight:800;padding:0 12px}
+footer{padding-top:18px;padding-bottom:calc(24px + var(--sb));font-size:14px;color:var(--sub)}
+</style>
+<section class="band parents" aria-labelledby="parH">
+  <div class="wrap">
+    <h2 id="parH">For grown-ups</h2>
+    <div class="grid">
+      <div>
+        <h3>Players on this device</h3>
+        <div id="kids"></div>
+        <p style="margin-top:10px"><button class="mini" type="button" id="addKid">+ Add a player</button></p>
+      </div>
+      <div>
+        <h3>How it works</h3>
+        <ul>
+          <li>Each child has their own coins, progress, and age group.</li>
+          <li>Every game asks short questions about feelings, coping skills, and military family life. Right answers earn Courage Coins. Wrong answers never cost anything, and those questions come back later so they stick.</li>
+          <li>Coins only buy badges and in-game extras. There are no ads, chat, or purchases.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What we record</h3>
+        <p>Games save progress on this device. To count program hours, the arcade sends Iowa CYP each child’s first name, age group, and which games they played each month. It’s tied to the email you signed up with.</p>
+        <p>Questions? Visit <a href="/contact/">iowacyp.com/contact</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<footer class="wrap">Iowa Army National Guard Child &amp; Youth Program · <a href="/">iowacyp.com</a></footer>
+
+<style>
+#modal{position:fixed;inset:0;z-index:60;background:rgba(5,3,15,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+#modal .box{width:min(440px,100%);background:#1b1450;color:#fff;border:3px solid var(--cyan);border-radius:20px;padding:18px;box-shadow:0 0 30px rgba(45,226,230,.5)}
+#modal h3{margin:0 0 8px;font-size:20px}
+#modal ol{padding-left:20px;margin:8px 0}
+#modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#modal .ok{min-height:46px;border:0;border-radius:10px;background:var(--cyan);color:#0b0826;font-weight:900;padding:0 18px}
+/* "Who's playing?" card from arcade-core, dressed for the arcade */
+body .cypp-back{background:rgba(5,3,15,.78)}
+body .cypp-card{background:#1b1450;color:#fff;border:3px solid var(--pink);box-shadow:0 0 30px rgba(255,60,172,.5);font-family:var(--body)}
+body .cypp-card h2{font-family:var(--pix);font-size:15px;line-height:1.5;color:var(--gold);text-shadow:0 0 10px rgba(255,211,25,.6)}
+body .cypp-p{background:#241b66;color:#fff;border-color:#4a3ca0}
+body .cypp-p.on{background:#0e3a4d;border-color:var(--cyan)}
+body .cypp-add input{background:#0d0a2b;color:#fff;border-color:#4a3ca0}
+body .cypp-ages button{background:#241b66;color:#fff;border-color:#4a3ca0}
+body .cypp-ages button.on{background:var(--cyan);color:#0b0826;border-color:var(--cyan)}
+body .cypp-btn{background:var(--pink);color:#fff}
+body .cypp-btn.ghost{background:#2c2275;color:#fff}
+body .cypp-note{color:var(--sub)}
+</style>
+<div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box"><h3 id="mTitle"></h3><div id="mBody"></div><div class="row"><button class="ok" type="button" id="mOk">Got it</button></div></div></div>
+
+<script src="arcade-core.js"></script>
+<script src="questions.js"></script>
+<script>
+{
+  const A = window.CYPArcade;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Each game gets its own cabinet color.
+  const GAMES = [
+    { key: 'worryStorm', href: 'worry-storm/', icon: 'worry-storm/icon-192.png?v=2', name: 'Storm Breaker', ages: 'Ages 5–17', c: '#ffd319', text: 'Worries are coming from everywhere! Dodge, power up, and see how long you can last.', isNew: true },
+    { key: 'braveQuest', href: 'brave-quest/', icon: 'brave-quest/icon-192.png?v=2', name: 'Loot Legends', ages: 'Ages 5–17', c: '#ff8a1f', text: 'Pick your hero, fight through torchlit dungeons, and claim legendary loot.', isNew: true },
+    { key: 'outerReach', href: 'outer-reach/', icon: 'outer-reach/icon-192.png', name: 'Outer Reach', ages: 'Ages 10–17', c: '#9b5cff', text: 'Fly your own ship across 120 star systems. Trade, explore, build a fleet, and crack a very old mystery.', isNew: true },
+    { key: 'bridgeWorks', href: 'bridge-works/', icon: 'bridge-works/icon-192.png', name: 'Bridge Works', ages: 'Ages 8–17', c: '#ff6b3d', text: 'Design a bridge, send a truck across, and see if it holds. When it breaks, build it better.', isNew: true },
+    { key: 'lightFingers', href: 'light-fingers/', icon: 'light-fingers/icon-192.png', name: 'Light Fingers', ages: 'Ages 8–17', c: '#ff4d5e', text: 'A gem is missing! Read the clues, work out where everyone was, and catch the thief.', isNew: true },
+    { key: 'clearstone', href: 'clearstone/', icon: 'clearstone/icon-192.png', name: 'Clearstone', ages: 'Ages 7–17', c: '#4fd18b', text: 'Spin the cube, dive inside, and drop stones into place. Clear it all to free the hidden crystal.', isNew: true },
+    { key: 'farBeacon', href: 'far-beacon/', icon: 'far-beacon/icon-192.png', name: 'Far Beacon', ages: 'Ages 8–17', c: '#5b9dff', text: 'Gather a crew, pick your road, and fight your way to the last light. Friends come and go. Keep walking.', isNew: true },
+    { key: 'holdSteady', href: 'hold-steady/', icon: 'hold-steady/icons/icon-192.png', name: 'Hold the Line', ages: 'Ages 6–18', c: '#2de2e6', text: 'Build your defenses and stop wave after wave before they break through. How many maps can you beat?' },
+    { key: 'missionReady', href: 'mission-ready/', icon: 'mission-ready/icons/icon-192.png', name: 'Pop Squad', ages: 'Ages 5–14', c: '#ff3cac', text: 'Aim, match, and pop! Clear the board and help your family make it all the way to homecoming.' }
+  ];
+
+  // Patches: shape, ring color, cost. Cosmetic only.
+  const BADGES = [
+    { id: 'courage', name: 'Courage', text: 'Doing the right thing even when you’re scared.', shape: 'star', c: '#c8102e', cost: 25 },
+    { id: 'kindness', name: 'Kindness', text: 'Helping someone helps you feel better too.', shape: 'heart', c: '#e0558f', cost: 25 },
+    { id: 'calm', name: 'Calm', text: 'Slow breaths tell your body it’s safe.', shape: 'wave', c: '#2d7fb0', cost: 25 },
+    { id: 'teamwork', name: 'Teamwork', text: 'Every teammate brings a different strength.', shape: 'chevron', c: '#2f6b3a', cost: 40 },
+    { id: 'patience', name: 'Patience', text: 'Good things can take time.', shape: 'leaf', c: '#1f9a8a', cost: 40 },
+    { id: 'family', name: 'Family Strong', text: 'Families are stronger when everyone pitches in.', shape: 'house', c: '#c98a00', cost: 40 },
+    { id: 'homecoming', name: 'Homecoming', text: 'Big feelings at homecoming are normal.', shape: 'heart', c: '#d6a32b', cost: 60 },
+    { id: 'drill', name: 'Drill Weekend', text: 'Your Guard member trains so they’re ready.', shape: 'chevron', c: '#6b7d3a', cost: 60 },
+    { id: 'corn', name: 'Iowa Grown', text: 'Iowa kids are tough and kind.', shape: 'leaf', c: '#e0b21e', cost: 60 },
+    { id: 'hawkeye', name: 'Hawkeye State', text: 'Proud to be from Iowa.', shape: 'star', c: '#1e1e1e', cost: 80 },
+    { id: 'purple', name: 'Purple Up', text: 'Honoring military kids every April.', shape: 'star', c: '#7b4fc9', cost: 80 },
+    { id: 'guard', name: 'Citizen-Soldier', text: 'The Guard serves Iowa and the nation.', shape: 'shield', c: '#3f7d45', cost: 100 },
+    { id: 'explorer', name: 'Brave Explorer', text: 'Trying new things takes courage.', shape: 'compass', c: '#e2673a', cost: 100 },
+    { id: 'bright', name: 'Bright Idea', text: 'Asking questions is how you grow.', shape: 'sun', c: '#f2b705', cost: 120 },
+    { id: 'wise', name: 'Wise Owl', text: 'Every question you try makes you wiser.', shape: 'book', c: '#8a5a2b', cost: 150 },
+    { id: 'legend', name: 'Arcade Legend', text: 'Kept showing up and kept trying.', shape: 'shield', c: '#c9a227', cost: 250 }
+  ];
+  const SHAPES = {
+    star: '<polygon points="50,24 57,42 77,43 61,55 67,74 50,63 33,74 39,55 23,43 43,42" fill="#fff"/>',
+    heart: '<path d="M50 74 C28 58 24 46 30 37 C36 28 47 30 50 39 C53 30 64 28 70 37 C76 46 72 58 50 74Z" fill="#fff"/>',
+    wave: '<path d="M24 46 q7-9 13 0 t13 0 t13 0 t13 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M24 60 q7-9 13 0 t13 0 t13 0 t13 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>',
+    chevron: '<path d="M30 40 L50 30 L70 40 M30 54 L50 44 L70 54 M30 68 L50 58 L70 68" stroke="#fff" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>',
+    leaf: '<path d="M50 74 C30 62 28 40 50 24 C72 40 70 62 50 74Z" fill="#fff"/><path d="M50 72 V34" stroke="rgba(0,0,0,.25)" stroke-width="3"/>',
+    house: '<path d="M28 50 L50 30 L72 50 V72 H28Z" fill="#fff"/><rect x="44" y="56" width="12" height="16" fill="rgba(0,0,0,.25)"/>',
+    shield: '<path d="M50 24 L72 32 V50 C72 63 62 71 50 76 C38 71 28 63 28 50 V32Z" fill="#fff"/><polygon points="50,38 54,47 63,47 56,53 59,62 50,57 41,62 44,53 37,47 46,47" fill="rgba(0,0,0,.28)"/>',
+    compass: '<circle cx="50" cy="50" r="22" fill="none" stroke="#fff" stroke-width="5"/><polygon points="50,30 56,50 50,70 44,50" fill="#fff"/>',
+    sun: '<circle cx="50" cy="50" r="13" fill="#fff"/><g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M50 22v8M50 70v8M22 50h8M70 50h8M30 30l6 6M64 64l6 6M70 30l-6 6M36 64l-6 6"/></g>',
+    book: '<path d="M26 34 Q38 28 50 36 Q62 28 74 34 V70 Q62 64 50 72 Q38 64 26 70Z" fill="#fff"/><path d="M50 36 V72" stroke="rgba(0,0,0,.25)" stroke-width="3"/>'
+  };
+  const patch = b => '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="' + b.c + '"/><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-dasharray="4 4"/>' + SHAPES[b.shape] + '</svg>';
+  const ledNum = n => String(Math.max(0, Math.floor(n))).padStart(4, '0');
+
+  const SCORE_LABELS = {
+    worryStorm: ['star earned', 'stars earned'],
+    outerReach: ['system discovered', 'systems discovered'],
+    bridgeWorks: ['medal earned', 'medals earned'],
+    lightFingers: ['case solved', 'cases solved'],
+    clearstone: ['puzzle cleared', 'puzzles cleared']
+  };
+  const scoreDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  function scoreCard(game, rows) {
+    const labels = SCORE_LABELS[game.key] || ['point', 'points'];
+    const entries = rows.filter(row => row && Number.isFinite(row.score));
+    const list = entries.map(row => {
+      const date = Number.isFinite(row.at) && Math.abs(row.at) <= 8640000000000000 ? scoreDate.format(row.at) : '';
+      const score = row.score.toLocaleString();
+      const result = game.key === 'braveQuest' ? 'Floor ' + score : score + ' ' + labels[row.score === 1 ? 0 : 1];
+      return '<li><div><b>' + result +
+        '</b><small>' + esc(row.detail || '') + '</small></div>' + (date ? '<small>' + esc(date) + '</small>' : '') + '</li>';
+    }).join('');
+    return '<article class="score-card"><h3>' + esc(game.name) + '</h3>' +
+      (list ? '<ul>' + list + '</ul>' : '<p>No scores saved yet.</p>') + '</article>';
+  }
+
+  function deviceScores(slug, includeEndless) {
+    try {
+      const data = JSON.parse(localStorage.getItem('iowacyp-records-' + slug));
+      if (!data) return [];
+      const readRows = (key, detail) => (Array.isArray(data[key]) ? data[key] : [])
+        .filter(row => row && !row.profiled && Number.isFinite(row.s))
+        .map(row => ({ score: row.s, detail, at: row.at }));
+      return readRows(Array.isArray(data.legacyScores) ? 'legacyScores' : 'scores', 'High score')
+        .concat(includeEndless ? readRows(Array.isArray(data.legacyEndless) ? 'legacyEndless' : 'endless', 'Endless high score') : []);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function renderScores(player, games) {
+    const history = A.resultHistory?.() || {};
+    const heroes = Object.values(games.braveQuest?.heroes || {}).filter(Boolean);
+    const deepest = Math.max(0, ...heroes.map(hero => Number(hero.deepest) || 0));
+    const systems = Object.keys(games.outerReach?.vis || {}).length;
+    const milestones = { braveQuest: deepest, outerReach: systems };
+    $('scoresNote').textContent = 'Recent results for ' + player.name + ' on this device.';
+    $('scoreCards').innerHTML = GAMES.map(game => {
+      const rows = Array.isArray(history[game.key]) ? history[game.key].filter(row => row && Number.isFinite(row.score)) : [];
+      const saved = milestones[game.key];
+      const best = rows.reduce((max, row) => Math.max(max, row.score), 0);
+      return scoreCard(game, saved > best ? [{ score: saved, detail: 'Saved progress' }, ...rows] : rows);
+    }).join('');
+    const older = { holdSteady: deviceScores('hold-steady', false), missionReady: deviceScores('mission-ready', true) };
+    const legacyCards = GAMES.filter(game => older[game.key]?.length).map(game => scoreCard(game, older[game.key]));
+    $('olderScores').hidden = !legacyCards.length;
+    $('legacyScoreCards').innerHTML = legacyCards.join('');
+  }
+
+  let sure = null;
+  function render(state = A.get()) {
+    const p = A.player(), age = A.age(), coins = A.coins();
+    $('whoAv').textContent = p.avatar || '🙂'; $('whoName').textContent = p.name;
+    $('coinN').textContent = ledNum(coins); $('coinN2').textContent = ledNum(coins);
+    $('coins').setAttribute('aria-label', coins + ' Courage Coins');
+    $('hi').textContent = 'Ready, ' + p.name + '?';
+    renderScores(p, state?.games || A.get().games);
+    $('ages').innerHTML = A.AGE_ORDER.map(k => '<button type="button" class="lvl" data-age="' + k + '" aria-pressed="' + (age === k) + '">' + A.AGES[k].label + '</button>').join('');
+    const d = new Date(), month = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    const played = new Set(A.playReport(month).filter(r => r.child === p.id).map(r => r.game));
+    $('games').innerHTML = GAMES.map(g => '<a class="cab" href="' + g.href + '" style="--c:' + g.c + '" aria-label="Play ' + esc(g.name) + '">' +
+      '<div class="mq"><b>' + esc(g.name.toUpperCase()) + '</b></div>' +
+      '<div class="scr">' + (g.isNew ? '<span class="tag">NEW!</span>' : '') + (played.has(g.key) ? '<span class="star">★ Played</span>' : '') + '<img src="' + g.icon + '" alt=""></div>' +
+      '<div class="pnl"><span class="stick"></span><span class="btns"><i></i><i></i><i></i></span><span class="age">' + g.ages + '</span></div>' +
+      '<p>' + esc(g.text) + '</p><span class="go">PLAY</span></a>').join('');
+    const owned = A.owned();
+    $('badgeCount').textContent = 'You have ' + BADGES.filter(b => owned.includes('badge-' + b.id)).length + ' of ' + BADGES.length + '.';
+    $('badges').innerHTML = BADGES.map(b => {
+      const has = owned.includes('badge-' + b.id);
+      return '<div class="prize' + (has ? ' own' : ' locked') + '">' + (has ? '' : '<span class="price">' + b.cost + '</span>') + patch(b) + '<b>' + esc(b.name) + '</b><small>' + esc(b.text) + '</small>' +
+        (has ? '<span class="got">★ IT’S YOURS ★</span>' : '<button type="button" class="buy' + (sure === b.id ? ' sure' : '') + '" data-buy="' + b.id + '"' + (coins < b.cost ? ' disabled' : '') + '>' + (sure === b.id ? 'Tap again to get it!' : coins < b.cost ? 'Need ' + (b.cost - coins) + ' more' : 'Get it for ' + b.cost) + '</button>') + '</div>';
+    }).join('');
+    $('kids').innerHTML = A.players().map(k => '<div class="kid"><span class="av">' + esc(k.avatar || '🙂') + '</span><div><b>' + esc(k.name) + (k.active ? ' (playing now)' : '') + '</b><small>' + (k.age ? A.AGES[k.age].label : 'Age not set') + ' · ' + k.coins + ' coins</small></div>' + (k.active ? '' : '<button type="button" class="mini" data-rm="' + k.id + '" aria-label="Remove ' + esc(k.name) + '">Remove</button>') + '</div>').join('');
+  }
+
+  $('ages').addEventListener('click', e => { const b = e.target.closest('[data-age]'); if (!b) return; A.setAge(b.dataset.age); render(); });
+  $('who').addEventListener('click', () => A.whoIsPlaying({ force: true }).then(render));
+  $('addKid').addEventListener('click', () => A.whoIsPlaying({ force: true, add: true }).then(render));
+  $('badges').addEventListener('click', e => {
+    const b = e.target.closest('[data-buy]'); if (!b || b.disabled) return;
+    const id = b.dataset.buy;
+    if (sure !== id) { sure = id; render(); return; }
+    const badge = BADGES.find(x => x.id === id);
+    if (A.buy('badge-' + id, badge.cost)) sure = null;
+    render();
+  });
+  $('kids').addEventListener('click', e => {
+    const b = e.target.closest('[data-rm]'); if (!b) return;
+    const k = A.players().find(x => x.id === b.dataset.rm);
+    if (b.dataset.sure) { A.removePlayer(k.id); render(); return; }
+    b.dataset.sure = '1'; b.textContent = 'Tap again to remove ' + k.name;
+  });
+  A.onChange(render);
+
+  // Install: one app for the whole arcade
+  let deferred = null;
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const iOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const modal = (title, html) => { $('mTitle').textContent = title; $('mBody').innerHTML = html; $('modal').classList.remove('hidden'); $('mOk').focus(); };
+  $('mOk').addEventListener('click', () => $('modal').classList.add('hidden'));
+  $('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modal').classList.add('hidden'); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').classList.add('hidden'); });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('install').classList.remove('hidden'); });
+  addEventListener('appinstalled', () => { deferred = null; $('install').classList.add('hidden'); });
+  if (!standalone() && iOS()) $('install').classList.remove('hidden');
+  $('install').addEventListener('click', async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => null); deferred = null; $('install').classList.add('hidden'); return; }
+    modal('Put the CYP Arcade on your home screen', '<ol><li>Tap the <b>Share</b> button in Safari.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p>Every game lives inside the one app.</p>');
+  });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+  // First visit on this device: ask for the child's first name and age instead of using "Player 1".
+  const first = A.players();
+  const start = first.length === 1 && first[0].name === 'Player 1'
+    ? A.whoIsPlaying({ force: true, add: true }).then(() => { const now = A.players(); if (now.length > 1 && first[0].coins === 0) A.removePlayer(first[0].id); })
+    : A.whoIsPlaying();
+  start.then(() => { render(); A.syncPlays(); });
+  render();
+}
+</script>
+</body>
+</html>

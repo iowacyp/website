@@ -367,6 +367,22 @@
     },
     saveGame: function (name, data) { update(function (s) { s.games[name] = clone(data); }); },
 
+    // Results belong to the active profile and stay on this device.
+    recordResult: function (game, score, detail) {
+      if (!Number.isFinite(score) || score < 0) return false;
+      update(function (s) {
+        var results = s.arcade.results;
+        if (!isObj(results)) results = s.arcade.results = {};
+        var history = Array.isArray(results[game]) ? results[game] : [];
+        results[game] = [{ score: Math.floor(score), detail: String(detail || ''), at: Date.now() }].concat(history).slice(0, 20);
+      });
+      return true;
+    },
+    resultHistory: function () {
+      var s = read();
+      return clone(isObj(s.arcade.results) ? s.arcade.results : {});
+    },
+
     // Questions
     registerQuestions: registerQuestions,
     questions: function (f) { return questions(f).slice(); },

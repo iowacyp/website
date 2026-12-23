@@ -148,7 +148,12 @@
 
 [[redirects]]
   from = "/arcade/game/clearstone/"
-  to = "/.netlify/functions/arcade?page=clearstone"
+  to = "/arcade/game/"
+  status = 302
+
+[[redirects]]
+  from = "/arcade/game/far-beacon/"
+  to = "/.netlify/functions/arcade?page=far-beacon"
   status = 200
 
 [[redirects]]

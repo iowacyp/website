@@ -1,0 +1,119 @@
+--- a/pages/EOMBuilderPage.js
++++ b/pages/EOMBuilderPage.js
+@@ -13,7 +13,7 @@
+   parseDateAtLocalNoon,
+   saveFilterState,
+ } from "../lib/utils.js"
+-import { CYP_EVENT_TYPE_OPTIONS, isMeetingEvent, resolveCanonicalEventType } from "../lib/eventType.js"
++import { CYP_EVENT_TYPE_OPTIONS, isMeetingEvent, isVirtualEvent, resolveCanonicalEventType } from "../lib/eventType.js"
+ import { socialPlanningHours, summarizeNewsletterEmails } from "../lib/outreachReporting.js"
+ 
+ const MONTHS = [
+@@ -404,6 +404,16 @@
+ function isSpecifiedEventType(value) {
+   const normalized = normalizeText(value).toLowerCase()
+   return Boolean(normalized) && normalized !== "unspecified"
++}
++
++function buildEventBlockHeader({ name, date, type, deliveryMethod, status }) {
++  return [
++    `Event: ${name}`,
++    `Date: ${formatDateMMM(date)}`,
++    ...(isSpecifiedEventType(type) ? [`Program Type: ${type}`] : []),
++    ...(deliveryMethod ? [`Delivery Method: ${deliveryMethod}`] : []),
++    `Reporting Status: ${status}`,
++  ]
+ }
+ 
+ function buildVolunteerInformationLine(volunteerCountRaw, volunteerHoursRaw) {
+@@ -1630,14 +1640,13 @@
+       const reportingStatus = eventIsCompleted
+         ? "Included in monthly totals (Completed)"
+         : `Not included in monthly totals (${normalizeText(eventRow?.event_status) || "Not completed"})`
+-      const eventBlock = [
+-        `Event: ${eventName}`,
+-        `Date: ${formatDateMMM(eventRow?.start_date)}`,
+-        `Reporting Status: ${reportingStatus}`,
+-      ]
+-      if (isSpecifiedEventType(eventType)) {
+-        eventBlock.splice(2, 0, `Program Type: ${eventType}`)
+-      }
++      const eventBlock = buildEventBlockHeader({
++        name: eventName,
++        date: eventRow.start_date,
++        type: eventType,
++        deliveryMethod: isVirtualEvent(eventRow) ? "Virtual" : null,
++        status: reportingStatus,
++      })
+       eventBlock.push(`Attendance Total: ${eventAttendanceTotal || "Not available"}`)
+       if (attendanceSource) {
+         eventBlock.push(`Attendance Source: ${attendanceSource}`)
+@@ -1811,8 +1820,8 @@
+       .slice(0, 5)
+ 
+     const summaryLines = [
+-      `Total Events (All): ${monthlyEvents.length + stpSummitEventCount}`,
+-      `Completed Events: ${completedEvents.length + completedStpSummitEventCount}`,
++      `Total Events (All): ${monthlyEvents.length + stpSummitEventCount + virtualGames.length}`,
++      `Completed Events: ${completedEvents.length + completedStpSummitEventCount + virtualGames.length}`,
+       `Total Attendance: ${totalAttendance}`,
+       `Volunteers Present: ${totalVolunteerCount}`,
+       "Attendance by Branch + Age:",
+@@ -1822,22 +1831,34 @@
+       `Travel Total: ${formatCurrency(travelTotal)}`,
+     ]
+ 
+-    const virtualGameLines = [
+-      `Virtual Game Programming Hours: ${virtualGames.length}`,
+-      ...virtualGames.map((game) => {
+-        const { name, signups, kids, missingCounts } = game
+-        const participation = missingCounts === signups ? "unavailable" : String(kids)
+-        const missing = missingCounts ? ` (${missingCounts} of ${signups} signups without a child count)` : ""
+-        return `- ${name} | Programming Hours: 1 | Family signups: ${signups} | Expected youth: ${participation}${missing} | ${describeVirtualGameAges(game)}`
+-      }),
+-    ]
+     for (const game of virtualGames) {
++      const { name, signups, kids, missingCounts } = game
++      const type = "Day Camp"
++      const deliveryMethod = "Virtual"
++      const hours = 1
++      const startDate = context.endDate
++      const participation = missingCounts === signups ? "Not available" : String(kids)
++      const missing = missingCounts ? ` (${missingCounts} of ${signups} signups without a child count)` : ""
++      eventBlockTexts.push([
++        ...buildEventBlockHeader({
++          name,
++          date: startDate,
++          type,
++          deliveryMethod,
++          status: "Included in monthly totals (Programming hours only)",
++        }),
++        "Attendance Total: Not available",
++        `Family Signups: ${signups}`,
++        `Expected Youth: ${participation}${missing}`,
++        `Expected Youth by Age: ${describeVirtualGameAges(game)}`,
++        buildProgrammingHoursLine(hours),
++      ].join("\n"))
+       workbookEvents.push({
+-        // The worksheet age columns use different cutoffs and represent attendance.
+-        name: `${game.name} (expected youth by age: ${describeVirtualGameAges(game)})`,
+-        startDate: context.endDate,
+-        deliveryMethod: "Virtual",
+-        hours: 1,
++        name,
++        type,
++        startDate,
++        deliveryMethod,
++        hours,
+         attendance: [],
+       })
+     }
+@@ -1917,7 +1938,7 @@
+       : []
+ 
+     const headerBlock = `${context.monthLabel} ${context.fiscalYearLabel} EOM Report`
+-    const eventSectionBlock = lineBreakSection("Event Blocks", [eventBlocks, "", ...virtualGameLines])
++    const eventSectionBlock = lineBreakSection("Event Blocks", [eventBlocks])
+     const socialBlock = lineBreakSection("Social Media and Outreach Block", socialBlockLines)
+     const referralsBlock = lineBreakSection("Referrals Block", referralsBlockLines)
+     const trainingsBlock = lineBreakSection("Trainings Block", trainingsBlockLines)

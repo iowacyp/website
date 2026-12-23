@@ -20,7 +20,7 @@ const PAGES = {
   'outer-reach': 'outer-reach.html',
   'bridge-works': 'bridge-works.html',
   'light-fingers': 'light-fingers.html',
-  clearstone: 'clearstone.html',
+  'far-beacon': 'far-beacon.html',
   questions: 'questions.html',
 };
 const privateDirectory = path.resolve(__dirname, '..', 'private', 'arcade');
@@ -73,7 +73,7 @@ function pageFor(event) {
   if (/\/arcade\/game\/(app\/[^/\s]+\/)?manifest\.webmanifest(\s|$)/.test(requested)) return 'manifest';
   if (/\/arcade\/game\/app\/[^/\s]+\//.test(requested)) return 'app';
   if (/\/arcade\/game\/questions\.html(\s|$)/.test(requested)) return 'questions';
-  const game = /\/arcade\/game\/(worry-storm|brave-quest|hold-steady|mission-ready|outer-reach|bridge-works|light-fingers|clearstone)\/?(\s|$)/.exec(requested);
+  const game = /\/arcade\/game\/(worry-storm|brave-quest|hold-steady|mission-ready|outer-reach|bridge-works|light-fingers|far-beacon)\/?(\s|$)/.exec(requested);
   return game ? game[1] : 'index';
 }
 function appTokenFor(event) {
@@ -148,7 +148,7 @@ async function handler(event) {
 
   // Pages load shared files by relative path, so they must be addressed with a trailing slash.
   const pathname = event.rawUrl ? new URL(event.rawUrl).pathname : String(event.path || '');
-  if (/^\/arcade\/game(\/(worry-storm|brave-quest|hold-steady|mission-ready|outer-reach|bridge-works|light-fingers|clearstone))?$/.test(pathname)) return redirect(`${pathname}/`);
+  if (/^\/arcade\/game(\/(worry-storm|brave-quest|hold-steady|mission-ready|outer-reach|bridge-works|light-fingers|far-beacon))?$/.test(pathname)) return redirect(`${pathname}/`);
 
   const access = tokenFromHeaders(event.headers, secret);
   if (!access) return redirect(SIGNUP_PATH);

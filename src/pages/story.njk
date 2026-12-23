@@ -30,6 +30,9 @@ eleventyComputed:
   <div class="container grid gap-10 py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)] lg:py-16">
     <div class="space-y-6 text-lg leading-relaxed text-slate-700">
       {% for paragraph in story.body %}<p>{{ paragraph }}</p>{% endfor %}
+      {% if story.id == 'summer-camp-2026' %}
+        <a class="btn-primary inline-flex items-center gap-2" href="/summer-camp/">See upcoming summer camp details</a>
+      {% endif %}
       {% if story.relatedLink %}
         <a class="btn-primary inline-flex items-center gap-2" href="{{ story.relatedLink.url }}">{{ story.relatedLink.label }} <span aria-hidden="true">&rarr;</span></a>
       {% endif %}
